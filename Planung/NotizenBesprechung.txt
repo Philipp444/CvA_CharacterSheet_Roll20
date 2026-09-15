@@ -1,0 +1,32 @@
+Accessibility
+
+Ressourcen in "Kopfzeile" über den tab reitern
+
+2 würfel buttons (einer mit pop-up einer würfelt direkt)
+
+Talentreiter
+
+Talent-Modifikatoren können beim erstellen einer Fertigkeit zugeordnet werden
+
+Rast-Button
+
+NSC-Bogen simpel halten
+
+Würfeltemplate
+
+
+Kopfreiter:
+Ressourcen (Stamina,..., LP, Rüstung?)
+
+Tabs:
+Fertigkeiten
+Kampf - Grundzauber/Waffen/Rüstung?
+Ausrüstung - (Ausgerüstet -> Kampfreiter)
+Talente - (Favorit -> Kampfliste)
+ - Modifizierbar
+ - Fertigkeit verlinkt
+ - Ressourcen verlinkt (ein- und ausschaltbar)
+Gaben
+Backstory
+
+
