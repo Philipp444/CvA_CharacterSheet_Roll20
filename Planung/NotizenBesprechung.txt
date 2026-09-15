@@ -1,5 +1,7 @@
 Accessibility
 
+Soll wie Buchleiste aussehen
+
 Ressourcen in "Kopfzeile" über den tab reitern
 
 2 würfel buttons (einer mit pop-up einer würfelt direkt)
