@@ -21,14 +21,14 @@ Kopfreiter:
 Ressourcen (Stamina,..., LP, Rüstung?)
 
 Tabs:
-Fertigkeiten
-Kampf - Grundzauber/Waffen/Rüstung?
-Ausrüstung - (Ausgerüstet -> Kampfreiter)
-Talente - (Favorit -> Kampfliste)
+Fertigkeiten - Fertigkeiten/Markiert:Prägung/Ausbildung/Sterbewert
+Kampf - Grundzauber/Waffen/Ausgerüstet/Favoriten/Sterbewert?
+Ausrüstung - Waffen/Rüstung/Verbrauchsmittel/Magische Gegenstand/Geld/Inventar (Ausgerüstet -> Kampfreiter)
+Talente - Talentbäume (als Tabs - blanko Felder für Talente) (Favorit -> Kampfliste)
  - Modifizierbar
  - Fertigkeit verlinkt
  - Ressourcen verlinkt (ein- und ausschaltbar)
-Gaben
-Backstory
+Gaben - erweiterbar (automatik)
+Backstory - Chronik/Persönlichkeit/Alter/Göße/Geschlecht/Backstory
 
 
