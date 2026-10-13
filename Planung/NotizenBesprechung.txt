@@ -1,6 +1,6 @@
 Accessibility
 
-Soll wie Buchleiste aussehen
+Soll wie Buchseite aussehen
 
 Ressourcen in "Kopfzeile" über den tab reitern
 
@@ -24,7 +24,7 @@ Tabs:
 Fertigkeiten - Fertigkeiten/Markiert:Prägung/Ausbildung/Sterbewert
 Kampf - Grundzauber/Waffen/Ausgerüstet/Favoriten/Sterbewert?
 Ausrüstung - Waffen/Rüstung/Verbrauchsmittel/Magische Gegenstand/Geld/Inventar (Ausgerüstet -> Kampfreiter)
-Talente - Talentbäume (als Tabs - blanko Felder für Talente) (Favorit -> Kampfliste)
+Talente - Talentbäume (als Tabs - blanko Felder für Talente) / Leitfertigkeit / (Favorit -> Kampfliste)
  - Modifizierbar
  - Fertigkeit verlinkt
  - Ressourcen verlinkt (ein- und ausschaltbar)
