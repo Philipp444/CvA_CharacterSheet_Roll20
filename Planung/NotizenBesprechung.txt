@@ -31,4 +31,40 @@ Talente - Talentbäume (als Tabs - blanko Felder für Talente) / Leitfertigkeit 
 Gaben - erweiterbar (automatik)
 Backstory - Chronik/Persönlichkeit/Alter/Göße/Geschlecht/Backstory
 
+Fertigkeiten:
+- Anmerkungsfeld
 
+Talente:
+- Gaben
+
+Ausrüstungsfelder:
+- Magisch
+    - Passiv
+    - Zauber (Talent +1 RP)
+    - Nutzungsfeld (Text standardisiert ist zu komplex)
+    - Ladung?
+- Verbrauchsgegenstände
+- Waffen
+- Rüstung
+- Textfeld
+- Geld
+
+
+Talentfelder:
+- Passiv
+- Boni
+- Zauber
+- Text (Doppelschlag, Zurückdrängen) -> Würfelbar + Text im Chat
+- Herstellung (wahrscheinlich nur Text)
+
+
+Gabenfelder:
+- Sprachen/Schriften
+- Passiv
+- Text
+- Volksmerkmal
+- Verbilligte Gaben
+
+
+Bio
+- Notizen
