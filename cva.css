@@ -1,0 +1,106 @@
+
+/*----------------- Main Layout ------------------*/
+
+/* A CSS Grid example using "grid-template-areas"
+  https://developer.mozilla.org/en-US/docs/Web/CSS/grid-template-areas
+*/
+
+main {
+    display: grid;
+    background-color: #071C2C;
+    color: #FDFAF1;
+    width: 100%;
+    height: 100%;
+    grid-gap: 4px;
+    grid-template-columns: auto;
+    grid-template-rows: auto;
+    grid-template-areas:"header header header bio"
+                      "attributes armor rest bio"
+                      "tabs tabs tabs tabs";
+}
+
+/*----------------- GENERAL CSS ------------------*/
+
+section {
+    padding: 5px;
+}
+
+/* CSS Flexbox styling, used for adjusting how content inside section behaves */
+
+.f-col {
+    display: flex;
+    flex-direction: column;
+}
+.f-row {
+    display: flex;
+    flex-direction: row;
+}
+.wrap {
+    display: flex;
+    flex-wrap: wrap;
+}
+.nowrap {
+    display: flex;
+    flex-wrap: nowrap;
+}
+.f-center {
+    align-items: center;
+    justify-content: center;
+}
+
+.attributes{
+    display: flex;;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    grid-area: attributes;
+}
+
+h1{
+    color: #D69A18;
+}
+
+.armor{
+    grid-area: armor;
+}
+
+.bio{
+    grid-area: bio;
+}
+
+footer{
+    grid-area: footer;
+}
+
+.rest{
+    grid-area: rest;
+}
+.header{
+    grid-area: header;
+}
+.small{
+    color: #BBBFC2;
+    font-size: 1rem;
+}
+input {
+    color: #FDFAF1;
+    background-color: #071C2C;
+    border: none;
+}
+
+.bordered{
+    border: 1px solid #FDFAF1;
+    margin: 4px;
+}
+
+.tabs{
+    grid-area: tabs;
+    height: 500px;
+}
+
+.tablePlaceholder{
+    border: 1px solid #FDFAF1;
+    margin: 4px;
+    width: 200px;
+    height: 100px;
+}
