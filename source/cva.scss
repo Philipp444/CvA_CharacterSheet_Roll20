@@ -1,6 +1,7 @@
 @use 'k-scaffold' as k;
 @use 'scss/variablen';
 @use 'scss/basis';
+@use 'scss/ikonen';
 @use 'scss/tabs';
 @use 'scss/kopf';
 @use 'scss/tabellen';
@@ -14,6 +15,7 @@
 .ui-dialog .tab-content .charsheet {
   @include k.defaultStyles;
   @include basis.basis;
+  @include ikonen.ikonen;
   @include kopf.kopf;
   @include tabs.tabs;
   @include tabellen.tabellen;

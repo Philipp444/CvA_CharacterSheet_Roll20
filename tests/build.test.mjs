@@ -190,10 +190,10 @@ describe('Build', () => {
       expect(ohne).toEqual([]);
     });
 
-    test('Icons sind inline-SVG', () => {
+    test('Icons sind CSS-Masken-Spans (kein Inline-SVG, kein img)', () => {
       const tab = doc().querySelector('.cva-fertigkeiten');
       expect(tab).not.toBeNull();
-      expect(tab.querySelectorAll('svg').length).toBeGreaterThan(36 * 3);
+      expect(tab.querySelectorAll('span.ikon[aria-hidden="true"]').length).toBeGreaterThan(36 * 3);
       expect(tab.querySelector('img')).toBeNull();
     });
   });
@@ -494,5 +494,47 @@ describe('Select-Beschriftungen (Nachbesserung Task 9)', () => {
     const d = doc();
     expect(texte(d.querySelector('select[name="attr_g1_t1_typ"]'))).toEqual(['Leer', 'Boni', 'Text', 'Zauber']);
     expect(texte(d.querySelector('select[name="attr_g3_t4_typ"]'))).toEqual(['Leer', 'Passiv']);
+  });
+});
+
+describe('Icons als CSS-Masken (Fix-Runde Task 9)', () => {
+  const ICONS = ['arrow', 'book', 'dice', 'gear', 'hammer', 'plus', 'skull', 'star-empty', 'star'];
+  test('kein Inline-SVG im Bogen, Icons als leere aria-hidden-Spans', () => {
+    const html = lies('cva.html');
+    expect(html).not.toMatch(/<svg/i);
+    const d = new JSDOM(html).window.document;
+    const ikonen = [...d.querySelectorAll('span.ikon')];
+    expect(ikonen.length).toBeGreaterThan(100);
+    for (const i of ikonen) {
+      expect(i.getAttribute('aria-hidden')).toBe('true');
+      expect(i.innerHTML).toBe('');
+      expect([...i.classList].some((k) => ICONS.includes(k.replace(/^ikon-/, '')))).toBe(true);
+    }
+    // Wuerfelknoepfe behalten ihre Beschriftung
+    const knopf = d.querySelector('button[name="act_fertigkeit-athletik-wuerfeln"]');
+    expect(knopf.querySelector('span.ikon.ikon-dice')).not.toBeNull();
+    expect(knopf.getAttribute('aria-label')).toBe('Athletik würfeln');
+    // Stern: leer + gefuellt
+    const stern = d.querySelector('fieldset.repeating_waffen .favorit-stern');
+    expect(stern.querySelector('.ikon-star-empty')).not.toBeNull();
+    expect(stern.querySelector('.ikon-star')).not.toBeNull();
+  });
+  test('cva.css definiert jedes Icon einmal als mask-image mit data:-URI', () => {
+    const css = lies('cva.css');
+    for (const n of ICONS) {
+      const re = new RegExp(String.raw`\.ikon-${n}\s*\{[^}]*-webkit-mask-image:\s*url\("data:image/svg\+xml;utf8,[^"]+"\)[^}]*[^-]mask-image:\s*url\("data:image/svg\+xml;utf8,`);
+      expect(css, n).toMatch(re);
+    }
+    expect(css).toMatch(/\.ikon\s*\{[^}]*background-color:\s*currentColor/);
+    expect(css).toMatch(/mask-size:\s*contain/);
+  });
+});
+
+describe('Baum-Reiter Barrierefreiheit (Fix-Runde Task 9)', () => {
+  test('Reiter-Knopf: sichtbarer Baumname ist der Name, kein überschreibendes aria-label', () => {
+    const d = new JSDOM(lies('cva.html')).window.document;
+    const k = d.querySelector('fieldset.repeating_talentbaeume button[name="act_talentbaum-waehlen"]');
+    expect(k.hasAttribute('aria-label')).toBe(false);
+    expect(k.getAttribute('title')).toBe('Talentbaum anzeigen');
   });
 });

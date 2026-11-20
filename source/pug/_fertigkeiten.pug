@@ -4,7 +4,7 @@
     .fb
       //- Zahnrad-Schalter steht VOR dem Inhalt, damit CSS (~) die Notizfelder einblenden kann.
       +checkbox({name:attr.key + '_anmerkungen', value:1, class:'fb-anm'})(title='Anmerkungen ' + attr.name + ' anzeigen' aria-label='Anmerkungen ' + attr.name + ' anzeigen')
-      include ../assets/gear.svg
+      span.ikon.ikon-gear(aria-hidden='true')
       .fb-kopf
         .fz-name
           span.fb-titel= attr.name

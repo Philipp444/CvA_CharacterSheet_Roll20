@@ -112,7 +112,7 @@
     flex: 0 0 64px;
     min-width: 64px;
 
-    svg {
+    .ikon {
       display: block;
       width: 18px;
       height: 18px;
@@ -238,7 +238,7 @@
     display: block;
     width: 100%;
 
-    svg {
+    .ikon {
       display: block;
       width: 16px;
       height: 16px;
@@ -246,7 +246,7 @@
     }
   }
 
-  .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad svg {
+  .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad .ikon {
     outline: 2px solid var(--cva-secondary);
   }
 
@@ -317,7 +317,7 @@
     }
   }
 
-  .tl-zahnrad svg {
+  .tl-zahnrad .ikon {
     display: block;
     width: 24px;
     height: 24px;
@@ -339,7 +339,7 @@
     color: var(--cva-secondary);
   }
 
-  .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad svg {
+  .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad .ikon {
     outline: 2px solid var(--cva-secondary);
   }
 
@@ -414,14 +414,14 @@
     font-size: 20px;
     font-weight: 700;
 
-    svg {
+    .ikon {
       width: 18px;
       height: 18px;
       transform: rotate(-90deg);
     }
   }
 
-  .tl-grad-offen:checked ~ .tl-grad-titel svg {
+  .tl-grad-offen:checked ~ .tl-grad-titel .ikon {
     transform: none;
   }
 

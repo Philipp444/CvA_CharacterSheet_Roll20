@@ -172,7 +172,7 @@
     width: 16px;
     height: 16px;
 
-    svg {
+    .ikon {
       width: 16px;
       height: 16px;
       opacity: 0.35;
@@ -198,7 +198,7 @@
     cursor: pointer;
   }
 
-  .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad svg {
+  .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad .ikon {
     opacity: 1;
   }
 
@@ -261,28 +261,29 @@
       cursor: pointer;
     }
 
-    svg {
+    .ikon {
       position: absolute;
       width: 16px;
       height: 16px;
       pointer-events: none;
     }
 
-    // star-empty: Umriss; star: gefuellt, nur wenn angehakt
-    svg + svg {
+    // star-empty: Umriss; star: gefuellt (gold), nur wenn angehakt
+    .ikon-star {
       display: none;
     }
 
-    input:checked ~ svg {
+    input:checked ~ .ikon-star-empty {
       display: none;
     }
 
-    input:checked ~ svg + svg {
+    input:checked ~ .ikon-star {
       display: block;
       color: var(--cva-secondary);
     }
 
-    input:focus-visible ~ svg:first-of-type {
+    input:focus-visible ~ .ikon-star-empty,
+    input:focus-visible ~ .ikon-star {
       outline: 2px solid var(--cva-secondary);
     }
   }
@@ -377,8 +378,8 @@
     left: 0;
   }
 
-  .rz-zeile > svg,
-  .vz-zeile > svg {
+  .rz-zeile > .ikon,
+  .vz-zeile > .ikon {
     position: absolute;
     width: 24px;
     height: 24px;
@@ -387,18 +388,18 @@
     transform: rotate(-90deg);
   }
 
-  .rz-zeile > svg {
+  .rz-zeile > .ikon {
     top: 2px;
     right: 2px;
   }
 
-  .vz-zeile > svg {
+  .vz-zeile > .ikon {
     top: 2px;
     left: 0;
   }
 
-  .rz-zeile > input:checked + svg,
-  .vz-zeile > input:checked + svg {
+  .rz-zeile > input:checked + .ikon,
+  .vz-zeile > input:checked + .ikon {
     transform: none;
   }
 
@@ -407,8 +408,8 @@
     display: block;
   }
 
-  .rz-zeile > input:focus-visible + svg,
-  .vz-zeile > input:focus-visible + svg {
+  .rz-zeile > input:focus-visible + .ikon,
+  .vz-zeile > input:focus-visible + .ikon {
     outline: 2px solid var(--cva-secondary);
   }
 
@@ -540,7 +541,7 @@
     font-size: 14px;
     cursor: pointer;
 
-    svg {
+    .ikon {
       display: block;
       width: 16px;
       height: 16px;

@@ -41,7 +41,7 @@ const talentbaumWaehlen = ({ trigger, attributes, sections }) => {
 const talentbaumHinzufuegen = ({ attributes, sections }) => {
   const ids = talentbaumIds(attributes, sections);
   const id = generateRowID();
-  attributes[`${TALENT_SECTION}_${id}_name`] = `Talentbaum ${ids.length + 1}`;
+  attributes[`${TALENT_SECTION}_${id}_name`] = regeln.neuerTalentbaumName(ids.map((x) => attributes[`${TALENT_SECTION}_${x}_name`]));
   talentTabSetzen(attributes, id, [...ids, id]);
 };
 

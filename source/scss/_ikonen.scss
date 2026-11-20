@@ -1,0 +1,32 @@
+// Icons als CSS-Masken: jedes SVG aus source/assets steht genau EINMAL im CSS (data:-URI, erzeugt vom
+// Sass-Import 'cva-ikonen' in k.config.mjs). Im HTML stehen nur leere Spans span.ikon.ikon-<name>.
+// Die Farbe kommt ueber `color` (background-color: currentColor), Zustaende (gold, aktiv, gedimmt) bleiben so erhalten.
+@use 'sass:map';
+@use 'cva-ikonen' as daten;
+
+@mixin ikonen {
+  .ikon {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    background-color: currentColor;
+    vertical-align: middle;
+    pointer-events: none;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  @each $name, $ikon in daten.$ikonen {
+    .ikon-#{$name} {
+      width: map.get($ikon, 'b');
+      height: map.get($ikon, 'h');
+      -webkit-mask-image: url("#{map.get($ikon, 'uri')}");
+      mask-image: url("#{map.get($ikon, 'uri')}");
+    }
+  }
+}

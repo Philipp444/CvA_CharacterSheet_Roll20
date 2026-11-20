@@ -29,3 +29,4 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 - [ ] Erlernt aus: Talent ausgegraut, keine Würfelknöpfe; Stern lässt sich trotzdem setzen.
 - [ ] Grundzauber: "Grundzauber hinzufügen" legt eine Karte an (zwei Spalten); Zahnrad blendet Kosten ein; Würfeln nutzt W der Fertigkeit. Löschen über Roll20 "Modify".
 - [ ] Bei vielen Bäumen (> 6) brechen die Reiter sauber in eine zweite Zeile um.
+- [ ] Icons (Würfel, Sterne, Totenkopf/Hammer/Buch, Zahnrad) werden angezeigt (CSS mask-image mit data:-URI)

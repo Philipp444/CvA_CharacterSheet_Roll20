@@ -522,3 +522,14 @@ describe('Talente (Task 9)', () => {
     expect(regeln.talentTabZustand(undefined, [])).toEqual({ aktiv: 'grundzauber', ist: {} });
   });
 });
+
+describe('neuerTalentbaumName (Fix-Runde Task 9)', () => {
+  const n = (x) => regeln.neuerTalentbaumName(x);
+  test('höchste Nummer + 1, keine Duplikate nach Löschen', () => {
+    expect(n([])).toBe('Talentbaum 1');
+    expect(n(['Schwerter', 'Nekromantie'])).toBe('Talentbaum 1');
+    expect(n(['Talentbaum 1', 'Talentbaum 3'])).toBe('Talentbaum 4');
+    expect(n([' talentbaum 2 ', undefined, null, 5])).toBe('Talentbaum 3');
+    expect(n(['Talentbaum 2b', 'Mein Talentbaum 7'])).toBe('Talentbaum 1');
+  });
+});

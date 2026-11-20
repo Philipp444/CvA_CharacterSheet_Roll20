@@ -51,18 +51,18 @@
       z-index: 1;
     }
 
-    svg {
+    .ikon {
       width: 14px;
       height: 14px;
       opacity: 0.35;
       pointer-events: none;
     }
 
-    input[type='checkbox']:checked + svg {
+    input[type='checkbox']:checked + .ikon {
       opacity: 1;
     }
 
-    input[type='checkbox']:focus-visible + svg {
+    input[type='checkbox']:focus-visible + .ikon {
       outline: 2px solid var(--cva-secondary);
       outline-offset: 2px;
     }
@@ -89,7 +89,7 @@
     background: transparent;
     cursor: pointer;
 
-    svg {
+    .ikon {
       width: 14px;
       height: 14px;
       pointer-events: none;
@@ -131,7 +131,7 @@
 
     // Zahnrad (Checkbox + SVG direkt hintereinander) oben rechts in der Kopfzeile
     > .fb-anm,
-    > svg {
+    > .ikon {
       position: absolute;
       top: 6px;
       right: 6px;
@@ -146,7 +146,7 @@
       cursor: pointer;
     }
 
-    > svg {
+    > .ikon {
       box-sizing: border-box;
       padding: 1px;
       color: var(--cva-surface);
@@ -154,11 +154,11 @@
       pointer-events: none;
     }
 
-    > .fb-anm:checked + svg {
+    > .fb-anm:checked + .ikon {
       opacity: 1;
     }
 
-    > .fb-anm:focus-visible + svg {
+    > .fb-anm:focus-visible + .ikon {
       outline: 2px solid var(--cva-secondary);
       outline-offset: 2px;
     }

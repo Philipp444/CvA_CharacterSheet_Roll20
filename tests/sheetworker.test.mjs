@@ -295,7 +295,7 @@ describe('Talente (Task 9)', () => {
     expect(b.log.fehler).toEqual([]);
     expect(b.werte.talente_aktiv).toBe('-Ntest');
     expect(Number(b.werte['repeating_talentbaeume_-Ntest_ist_aktiv'])).toBe(1);
-    expect(b.werte['repeating_talentbaeume_-Ntest_name']).toBe('Talentbaum 3');
+    expect(b.werte['repeating_talentbaeume_-Ntest_name']).toBe('Talentbaum 1');
     expect(Number(b.werte[`${B1}ist_aktiv`])).toBe(0);
     expect(Number(b.werte[`${B2}ist_aktiv`])).toBe(0);
 

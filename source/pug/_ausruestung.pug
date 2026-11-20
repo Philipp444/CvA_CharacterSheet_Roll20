@@ -44,7 +44,7 @@
                 +wuerfelKnoepfe({name:'waffe', beschriftung:'Waffe'})
                 //- Zahnrad-Icon (die Checkbox liegt ueber der Zeile, siehe oben)
                 span.wz-zahnrad
-                  include ../assets/gear.svg
+                  span.ikon.ikon-gear(aria-hidden='true')
           .wz-optionen
             label.wz-opt
               span Fertigkeit
@@ -66,7 +66,7 @@
       each zone in [['kopf','Kopf','6'],['torso','Torso','4-5'],['arme','Arme','2-3'],['beine','Beine','1']]
         .rz-zeile
           +checkbox({name:'ruestung_' + zone[0] + '_offen', value:1, class:'rz-offen'})(title='Beschreibung ' + zone[1] + ' aufklappen' aria-label='Beschreibung ' + zone[1] + ' aufklappen')
-          include ../assets/arrow.svg
+          span.ikon.ikon-arrow(aria-hidden='true')
           .rz
             .rz-z.rz-zone= zone[1]
             .rz-z.rz-wurf= zone[2]
@@ -167,7 +167,7 @@
       +fieldset({name:'verbrauch'})
         .vz-zeile
           +checkbox({name:'offen', value:1, class:'vz-offen'})(title='Beschreibung aufklappen' aria-label='Beschreibung aufklappen')
-          include ../assets/arrow.svg
+          span.ikon.ikon-arrow(aria-hidden='true')
           .vz
             .vz-z.vz-name
               +text({name:'name'})(title='Name des Verbrauchsgegenstands' aria-label='Name des Verbrauchsgegenstands')

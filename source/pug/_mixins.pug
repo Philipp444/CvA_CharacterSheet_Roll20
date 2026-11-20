@@ -21,22 +21,16 @@ mixin kopfText(name, label)
 mixin wuerfelKnoepfe({name, beschriftung})
   span.wuerfel-knoepfe
     +action({name:name + '_wuerfeln', title:beschriftung + ' würfeln', class:'wuerfel-knopf wuerfel-weiss', trigger:{triggeredFuncs:['wuerfelnDirekt']}})(aria-label=beschriftung + ' würfeln')
-      include ../assets/dice.svg
+      span.ikon.ikon-dice(aria-hidden='true')
     +action({name:name + '_panel', title:beschriftung + ' mit Modifikatoren würfeln', class:'wuerfel-knopf wuerfel-gold', trigger:{triggeredFuncs:['panelOeffnen']}})(aria-label=beschriftung + ' mit Modifikatoren würfeln')
-      include ../assets/dice.svg
+      span.ikon.ikon-dice(aria-hidden='true')
 
 //- Checkbox, die als Icon dargestellt wird (echte Checkbox -> per Tastatur bedienbar).
 //- ikon: skull | hammer | book
 mixin ikonSchalter(name, ikon, titel)
-  span.ikon-schalter(class='ikon-' + ikon)
+  span.ikon-schalter(class='schalter-' + ikon)
     +checkbox({name:name, value:1})(title=titel aria-label=titel)
-    case ikon
-      when 'skull'
-        include ../assets/skull.svg
-      when 'hammer'
-        include ../assets/hammer.svg
-      when 'book'
-        include ../assets/book.svg
+    span.ikon(class='ikon-' + ikon aria-hidden='true')
 
 //- ---- Task 7: wiederverwendbare Bausteine (Ausruestung, spaeter Gaben/Talente/Kampf) ----
 
@@ -52,8 +46,8 @@ mixin favoritStern(prefix)
   - prefix = prefix || '';
   span.favorit-stern
     +checkbox({name:prefix + 'favorit', value:1})(title='Favorit' aria-label='Favorit')
-    include ../assets/star-empty.svg
-    include ../assets/star.svg
+    span.ikon.ikon-star-empty(aria-hidden='true')
+    span.ikon.ikon-star(aria-hidden='true')
 
 //- Buff-Felder: <prefix>buff_art, buff_wert, buff_text, fertigkeiten (hidden), fertigkeiten_anzeige (readonly)
 //- + Zahnrad (Aktion picker_oeffnen -> Picker). `klassen` kommt auf beide Zellen (z. B. 't-glyphe t-relikt').
@@ -76,7 +70,7 @@ mixin buffFelder(prefix, klassen)
       +hidden({name:prefix + 'fertigkeiten'})
       +text({name:prefix + 'fertigkeiten_anzeige'})(readonly title='Gewählte Fertigkeiten' aria-label='Gewählte Fertigkeiten')
       +action({name:prefix + 'picker_oeffnen', title:'Fertigkeiten auswählen', class:'picker-knopf', trigger:{triggeredFuncs:['pickerOeffnen']}})(aria-label='Fertigkeiten auswählen')
-        include ../assets/gear.svg
+        span.ikon.ikon-gear(aria-hidden='true')
 
 //- Kosten: <prefix>kosten (Zahl), kosten_ressource (st|fo|ma|my|rp), kosten_abziehen (Standard an).
 mixin kostenFelder(prefix)
@@ -114,4 +108,4 @@ mixin wFeld(prefix)
 mixin klappPfeil(name, titel)
   span.klapp-pfeil
     +checkbox({name:name, value:1})(title=titel aria-label=titel)
-    include ../assets/arrow.svg
+    span.ikon.ikon-arrow(aria-hidden='true')

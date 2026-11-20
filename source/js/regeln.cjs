@@ -247,6 +247,16 @@ const regeln = (() => {
     return { aktiv: treffer || 'grundzauber', ist };
   };
 
+  // Name fuer einen neuen Baum: hoechste vorhandene Nummer "Talentbaum N" + 1 (nach Loeschen keine Duplikate).
+  const neuerTalentbaumName = (namen) => {
+    let max = 0;
+    for (const n of namen || []) {
+      const m = String(n === undefined || n === null ? '' : n).trim().match(/^talentbaum\s+(\d+)$/i);
+      if (m) max = Math.max(max, parseInt(m[1], 10));
+    }
+    return `Talentbaum ${max + 1}`;
+  };
+
   const ABZUG = ['st', 'fo', 'ma', 'my'];
   const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
 
@@ -301,7 +311,7 @@ const regeln = (() => {
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
-    talentSlots, zeilenIds, talentTabZustand,
+    talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };
 })();
 
