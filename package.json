@@ -1,0 +1,27 @@
+{
+  "name": "cva-charakterbogen",
+  "version": "1.0.0",
+  "description": "Roll20-Charakterbogen Chroniken von Arvenis (K-Scaffold)",
+  "scripts": {
+    "build": "k-build",
+    "watch": "k-build --watch",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Philipp444/CvA_CharacterSheet_Roll20.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Philipp444/CvA_CharacterSheet_Roll20/issues"
+  },
+  "homepage": "https://github.com/Philipp444/CvA_CharacterSheet_Roll20#readme",
+  "devDependencies": {
+    "@kurohyou/k-scaffold": "2.8.0",
+    "vitest": "5.1.1"
+  },
+  "private": true
+}

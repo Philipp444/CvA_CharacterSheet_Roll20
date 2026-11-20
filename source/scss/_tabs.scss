@@ -1,0 +1,45 @@
+// Tab-Leiste nach Figma "Entwurf": 6 gleich breite Reiter, 1-px-Linien in Surface,
+// aktiver Reiter gold. Sichtbarkeit der Inhalte regelt k.defaultStyles (.k-active-tab).
+@mixin tabs {
+  .tabs__nav-list {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--cva-surface);
+  }
+
+  .tabs__nav-item {
+    flex: 1 1 0;
+    margin: 0;
+    list-style: none;
+    border-left: 1px solid var(--cva-surface);
+
+    &:first-child {
+      border-left: 0;
+    }
+  }
+
+  .tabs__button {
+    width: 100%;
+    padding: 12px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &.k-active-button {
+      color: var(--cva-secondary);
+      font-weight: 700;
+    }
+  }
+
+  .tabs__body {
+    min-height: 200px;
+    border: 1px solid var(--cva-surface);
+    border-top: 0;
+    padding: 16px;
+  }
+}

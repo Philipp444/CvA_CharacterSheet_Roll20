@@ -1,0 +1,15 @@
+// Farben aus dem Figma-Designdokument
+$primary: #071C2C;
+$secondary: #D69A18;
+$background: #E8E2D2;
+$surface: #FDFAF1;
+$text-light: #BBBFC2;
+
+// Als CSS-Variablen fuer alle Partials und spaetere Roll-Template-Styles
+@mixin variablen {
+  --cva-primary: #{$primary};
+  --cva-secondary: #{$secondary};
+  --cva-background: #{$background};
+  --cva-surface: #{$surface};
+  --cva-text-light: #{$text-light};
+}

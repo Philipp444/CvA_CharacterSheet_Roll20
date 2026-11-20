@@ -1,0 +1,10 @@
+@use 'k-scaffold' as k;
+@use 'scss/variablen';
+@use 'scss/basis';
+@use 'scss/tabs';
+
+.ui-dialog .tab-content .charsheet {
+  @include k.defaultStyles;
+  @include basis.basis;
+  @include tabs.tabs;
+}

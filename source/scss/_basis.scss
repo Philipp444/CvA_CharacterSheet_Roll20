@@ -1,0 +1,14 @@
+@use 'variablen' as v;
+
+@mixin basis {
+  @include v.variablen;
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+  font-family: 'Inter', sans-serif;
+  font-size: 16px;
+  padding: 16px;
+
+  .cva-kopf {
+    margin-bottom: 16px;
+  }
+}

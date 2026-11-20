@@ -1,0 +1,33 @@
+//- Einstieg des Charakterbogens "Chroniken von Arvenis".
+//- Reihenfolge: k-scaffold, Schrift, Kopf, Tabs, (spaeter: Panel, Picker, Rolltemplate), kscript ZULETZT.
+include k-scaffold
+
++googleFont('Inter:wght@400;700')
+
+div.cva
+  //- Kopfbereich (immer sichtbar) -- Task 4
+  #kopf.cva-kopf
+    include pug/_kopf.pug
+
+  //- Tab-Leiste und -Inhalte; jeder Tab bindet genau eine Partial ein
+  +tabs({name:'cva-tabs', defaultActiveTab:'fertigkeiten'})
+    +tab({name:'fertigkeiten', button:{content:'Fertigkeiten'}})
+      include pug/_fertigkeiten.pug
+    +tab({name:'kampf', button:{content:'Kampf'}})
+      include pug/_kampf.pug
+    +tab({name:'ausruestung', button:{content:'Ausrüstung'}})
+      include pug/_ausruestung.pug
+    +tab({name:'gaben', button:{content:'Gaben'}})
+      include pug/_gaben.pug
+    +tab({name:'talente', button:{content:'Talente'}})
+      include pug/_talente.pug
+    +tab({name:'bio', button:{content:'Bio'}})
+      include pug/_bio.pug
+
+  //- Spaetere Einhaengepunkte: Wurf-Panel (_panel), Picker (_picker)
+
+//- Roll-Template (Chat) -- spaeter: include pug/_rolltemplate.pug
+
+//- kscript muss das letzte Mixin sein. Sheetworker-JS wird als Rohtext eingebunden.
++kscript('cva')
+  include js/_index.js
