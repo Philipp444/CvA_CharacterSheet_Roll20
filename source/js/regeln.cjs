@@ -145,6 +145,11 @@ const regeln = (() => {
     // (Aktionsname mit Bindestrichen, z. B. repeating_waffen_-Nabc_waffe-wuerfeln).
     const r = name.match(/^(repeating_[^_]+)_([^_]+)_.+-(?:wuerfeln|panel)$/);
     if (r) return `${r[1]}:${r[2]}`;
+    // Text-Knopf (In den Chat): Gabe/Talent-Zeile bzw. festes Volks-/Kulturmerkmal
+    const t = name.match(/^(repeating_[^_]+)_([^_]+)_text-senden$/);
+    if (t) return `${t[1]}:${t[2]}`;
+    const fest = name.match(/^(volksmerkmal|kulturmerkmal)-text-senden$/);
+    if (fest) return fest[1];
     const m = name.match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
     if (!m) return null;
     const f = D.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
@@ -187,6 +192,22 @@ const regeln = (() => {
   const feldText = (text) => {
     const t = templateText(text);
     return t.endsWith('}') || t.endsWith(']') ? `${t} ` : t;
+  };
+
+  // Kosten automatisch abziehen: Standard AN (leer/undefiniert), nur ausdruecklich aus ('0', 0, false, 'off') ist aus.
+  const kostenAbziehenAn = (wert) => {
+    if (wert === undefined || wert === null || wert === '') return true;
+    return istAn(wert);
+  };
+
+  // Chat-String fuer reine Text-Eintraege (Gabe Typ Text, Volksmerkmal, Text-Talente): Name, optional Typ, Beschreibung. Kein Wurf.
+  const textTemplate = (name, beschreibung, typText) => {
+    const t = ['&{template:cva}', `{{name=${feldText(name)}}}`];
+    if (typText) t.push(`{{info=${feldText(typText)}}}`);
+    if (beschreibung !== undefined && beschreibung !== null && String(beschreibung) !== '') {
+      t.push(`{{beschreibung=${feldText(beschreibung)}}}`);
+    }
+    return t.join(' ');
   };
 
   const ABZUG = ['st', 'fo', 'ma', 'my'];
@@ -242,7 +263,7 @@ const regeln = (() => {
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
-    fertigkeitW, pickerZielAusKnopf, feldText, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
+    fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
   };
 })();
 

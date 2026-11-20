@@ -1,0 +1,152 @@
+// Gaben-Tab nach docs/design/GabenTab.png. Zellen (.mg-*), Buff-/Fertigkeitsfelder, Stern und Picker-Knopf
+// stammen aus dem Ausruestung-Mixin; hier nur Layout und Feldstil.
+@mixin gaben {
+  .cva-gaben {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    @media (max-width: 899px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    input[type='text'],
+    input[type='number'],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 1px 3px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 16px;
+      text-align: left;
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: -2px;
+      }
+    }
+
+    select {
+      text-align-last: left;
+      -moz-appearance: auto;
+
+      option {
+        background: var(--cva-primary);
+        color: var(--cva-surface);
+      }
+    }
+
+    input[readonly] {
+      color: var(--cva-text-light);
+    }
+
+    .buff-wert input[type='number'] {
+      text-align: center;
+    }
+
+    input[type='checkbox'] {
+      width: auto;
+    }
+  }
+
+  .gb-links,
+  .gb-rechts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .gb-titel {
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .gb-verbilligt input[type='text'] {
+    padding: 2px 6px;
+  }
+
+  .gb-kopf {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+
+    input[type='text'] {
+      flex: 1 1 auto;
+      padding-left: 0;
+    }
+  }
+
+  .gb-volk textarea {
+    display: block;
+    min-height: 140px;
+    padding: 6px;
+    resize: vertical;
+  }
+
+  .gb-zeile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    span {
+      flex: 0 0 auto;
+    }
+  }
+
+  .cva-gaben .repcontrol {
+    justify-content: flex-start;
+  }
+
+  .gabe .mg-beschreibung input[type='text'] {
+    font-size: 16px;
+  }
+
+  // Typ-Umschaltung der Gaben: versteckter Spiegel des Typ-Selects
+  .gb-gaben .t-passiv {
+    display: none;
+  }
+
+  .gb-gaben .t-text {
+    display: none;
+  }
+
+  .gb-gaben .typ-wert[value='passiv'] ~ .gabe .t-passiv {
+    display: flex;
+  }
+
+  .gb-gaben .typ-wert[value='text'] ~ .gabe .t-text {
+    display: inline-block;
+  }
+
+  .gb-gaben .mg-beschreibung select {
+    flex: 0 0 96px;
+    width: 96px;
+    text-align: right;
+    text-align-last: right;
+  }
+}

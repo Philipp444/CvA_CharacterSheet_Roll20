@@ -1619,14 +1619,17 @@
 .ui-dialog .tab-content .charsheet .ar-block {
   border: 1px solid var(--cva-surface);
 }
-.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol {
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol,
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol {
   display: flex;
   justify-content: center;
   gap: 8px;
   padding: 2px;
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol .btn,
-.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol button {
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol button,
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol .btn,
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol button {
   margin: 0;
   padding: 0 14px;
   border: 0;
@@ -1636,7 +1639,8 @@
   font-family: inherit;
   font-size: 14px;
 }
-.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontainer {
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontainer,
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontainer {
   margin: 0;
 }
 .ui-dialog .tab-content .charsheet .wz-z,
@@ -1685,21 +1689,13 @@
   position: relative;
   border-bottom: 1px solid var(--cva-surface);
 }
+.ui-dialog .tab-content .charsheet .wz-wert {
+  min-height: 28px;
+}
 .ui-dialog .tab-content .charsheet .wz-zahnrad {
-  position: relative;
   display: inline-flex;
   width: 16px;
   height: 16px;
-}
-.ui-dialog .tab-content .charsheet .wz-zahnrad input[type=checkbox] {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .wz-zahnrad svg {
   width: 16px;
@@ -1708,10 +1704,25 @@
   color: var(--cva-surface);
   pointer-events: none;
 }
-.ui-dialog .tab-content .charsheet .wz-zahnrad input:checked + svg {
+.ui-dialog .tab-content .charsheet .wz-werk {
+  justify-content: flex-end;
+  padding-right: 6px;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad svg {
   opacity: 1;
 }
-.ui-dialog .tab-content .charsheet .wz-zahnrad input:focus-visible + svg {
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
   outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .wz-optionen {
@@ -1722,7 +1733,7 @@
   border-top: 1px dashed var(--cva-text-light);
   font-size: 14px;
 }
-.ui-dialog .tab-content .charsheet .wz-zeile:has(.wz-zahnrad input:checked) .wz-optionen {
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:checked ~ .wz-optionen {
   display: flex;
 }
 .ui-dialog .tab-content .charsheet .wz-opt {
@@ -2118,6 +2129,138 @@
 }
 .ui-dialog .tab-content .charsheet .ar-rechts .geld-box + .geld-box {
   border-top: 0;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 899px) {
+  .ui-dialog .tab-content .charsheet .cva-gaben {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=text],
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=number],
+.ui-dialog .tab-content .charsheet .cva-gaben select,
+.ui-dialog .tab-content .charsheet .cva-gaben textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=text]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .cva-gaben input[type=text]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=number]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=number]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben select::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben select::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben textarea::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-gaben textarea::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=text]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-gaben select:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-gaben textarea:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben select {
+  text-align-last: left;
+  -moz-appearance: auto;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben select option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-gaben input[readonly] {
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .cva-gaben .buff-wert input[type=number] {
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben input[type=checkbox] {
+  width: auto;
+}
+.ui-dialog .tab-content .charsheet .gb-links,
+.ui-dialog .tab-content .charsheet .gb-rechts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .gb-titel {
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .gb-verbilligt input[type=text] {
+  padding: 2px 6px;
+}
+.ui-dialog .tab-content .charsheet .gb-kopf {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .gb-kopf input[type=text] {
+  flex: 1 1 auto;
+  padding-left: 0;
+}
+.ui-dialog .tab-content .charsheet .gb-volk textarea {
+  display: block;
+  min-height: 140px;
+  padding: 6px;
+  resize: vertical;
+}
+.ui-dialog .tab-content .charsheet .gb-zeile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .gb-zeile:last-child {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .gb-zeile span {
+  flex: 0 0 auto;
+}
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol {
+  justify-content: flex-start;
+}
+.ui-dialog .tab-content .charsheet .gabe .mg-beschreibung input[type=text] {
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben .t-passiv {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben .t-text {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben .typ-wert[value=passiv] ~ .gabe .t-passiv {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben .typ-wert[value=text] ~ .gabe .t-text {
+  display: inline-block;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben .mg-beschreibung select {
+  flex: 0 0 96px;
+  width: 96px;
+  text-align: right;
+  text-align-last: right;
 }
 .ui-dialog .tab-content .charsheet .cva-picker {
   display: none;

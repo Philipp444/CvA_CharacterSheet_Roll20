@@ -138,12 +138,12 @@ describe('Sheetworker-Rauchtest', () => {
 
   test('Picker: öffnen lädt die Liste, übernehmen schreibt Liste und Anzeige', async () => {
     const b = bogenLaden({
-      attrs: { 'repeating_magisch_-Np1_fertigkeiten': 'athletik,zaehigkeit', 'repeating_magisch_-Np1_name': 'X' },
+      attrs: { 'repeating_magisch_-np1_fertigkeiten': 'athletik,zaehigkeit', 'repeating_magisch_-np1_name': 'X' },
     });
     await new Promise((r) => setTimeout(r, 10));
-    await klick(b, 'repeating_magisch_-Np1_picker-oeffnen');
+    await klick(b, 'repeating_magisch_-np1_picker-oeffnen');
     expect(b.log.fehler).toEqual([]);
-    expect(b.werte.picker_ziel).toBe('repeating_magisch_-Np1_fertigkeiten');
+    expect(b.werte.picker_ziel).toBe('repeating_magisch_-np1_fertigkeiten');
     expect(b.werte.picker_offen).toBe(1);
     expect(b.werte.picker_athletik).toBe(1);
     expect(b.werte.picker_zaehigkeit).toBe(1);
@@ -151,16 +151,16 @@ describe('Sheetworker-Rauchtest', () => {
     b.werte.picker_musik = '1';
     await klick(b, 'picker-uebernehmen');
     expect(b.log.fehler).toEqual([]);
-    expect(b.werte['repeating_magisch_-Np1_fertigkeiten']).toBe('athletik,zaehigkeit,musik');
-    expect(b.werte['repeating_magisch_-Np1_fertigkeiten_anzeige']).toBe('Athletik, Zähigkeit, Musik');
+    expect(b.werte['repeating_magisch_-np1_fertigkeiten']).toBe('athletik,zaehigkeit,musik');
+    expect(b.werte['repeating_magisch_-np1_fertigkeiten_anzeige']).toBe('Athletik, Zähigkeit, Musik');
     expect(b.werte.picker_offen).toBe(0);
   });
 
   test('Picker abbrechen ändert die Zeile nicht', async () => {
-    const b = bogenLaden({ attrs: { 'repeating_magisch_-Np1_fertigkeiten': 'athletik', picker_offen: '1', picker_ziel: 'repeating_magisch_-Np1_fertigkeiten', picker_musik: '1' } });
+    const b = bogenLaden({ attrs: { 'repeating_magisch_-np1_fertigkeiten': 'athletik', picker_offen: '1', picker_ziel: 'repeating_magisch_-np1_fertigkeiten', picker_musik: '1' } });
     await new Promise((r) => setTimeout(r, 10));
     await klick(b, 'picker-abbrechen');
-    expect(b.werte['repeating_magisch_-Np1_fertigkeiten']).toBe('athletik');
+    expect(b.werte['repeating_magisch_-np1_fertigkeiten']).toBe('athletik');
     expect(b.werte.picker_offen).toBe(0);
   });
 
@@ -181,5 +181,77 @@ describe('Sheetworker-Rauchtest', () => {
     await klick(b, 'repeating_magisch_-Na1_artefakt-benutzen');
     expect(b.werte['repeating_magisch_-Na1_verwendungen']).toBe(0);
     expect(b.log.startRoll[1]).toContain('Keine Verwendungen übrig');
+  });
+
+  test('Picker auf Kulturmerkmal (festes Ziel): Roundtrip', async () => {
+    const b = bogenLaden({ attrs: { kulturmerkmal_fertigkeiten: 'seefahrt_fischen', kulturmerkmal_name: 'Heiße Flammen' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'kulturmerkmal-picker-oeffnen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.picker_ziel).toBe('kulturmerkmal_fertigkeiten');
+    expect(b.werte.picker_seefahrt_fischen).toBe(1);
+    b.werte.picker_wuchtwaffen = '1';
+    await klick(b, 'picker-uebernehmen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.kulturmerkmal_fertigkeiten).toBe('seefahrt_fischen,wuchtwaffen');
+    expect(b.werte.kulturmerkmal_fertigkeiten_anzeige).toBe('Seefahrt & Fischen, Wuchtwaffen');
+    expect(b.werte.picker_offen).toBe(0);
+  });
+
+  test('Picker übernehmen: gelöschte Zeile wird nicht neu angelegt (Geisterzeile)', async () => {
+    const b = bogenLaden({ attrs: { picker_offen: '1', picker_ziel: 'repeating_magisch_-Ngone_fertigkeiten', picker_musik: '1' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'picker-uebernehmen');
+    expect(b.log.fehler).toEqual([]);
+    expect(Object.keys(b.werte).filter((n) => n.includes('-Ngone'))).toEqual([]);
+    expect(b.werte.picker_offen).toBe(0);
+  });
+
+  test('Text-Gabe in den Chat: Name und Beschreibung escaped, kein Wurf', async () => {
+    const b = bogenLaden({
+      attrs: { 'repeating_gaben_-Ng1_typ': 'text', 'repeating_gaben_-Ng1_name': 'Gabe }} [[1]]', 'repeating_gaben_-Ng1_beschreibung': 'Zeile 1\nZeile 2 @{x}' },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_gaben_-Ng1_text-senden');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(1);
+    const t = b.log.startRoll[0];
+    expect(t).toContain('{{name=Gabe } } &#91;&#91;1&#93;&#93;}}');
+    expect(t).toContain('{{beschreibung=Zeile 1%NEWLINE%Zeile 2 &#64;{x} }}');
+    expect(t).not.toContain('erfolge');
+    expect(b.log.finishRoll).toHaveLength(1);
+  });
+
+  test('Volksmerkmal in den Chat', async () => {
+    const b = bogenLaden({ attrs: { volksmerkmal_name: 'Infravision', volksmerkmal_beschreibung: 'Wärme sehen' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'volksmerkmal-text-senden');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toBe('&{template:cva} {{name=Infravision}} {{info=Volksmerkmal}} {{beschreibung=Wärme sehen}}');
+  });
+
+  test('Talisman: leeres kosten_abziehen zählt als an', async () => {
+    const b = bogenLaden({
+      attrs: {
+        athletik_fw: '2', staerke: '1', mana: '5',
+        'repeating_magisch_-Nt2_typ': 'talisman', 'repeating_magisch_-Nt2_name': 'G', 'repeating_magisch_-Nt2_fertigkeit': 'athletik',
+        'repeating_magisch_-Nt2_kosten': '2', 'repeating_magisch_-Nt2_kosten_ressource': 'ma', 'repeating_magisch_-Nt2_kosten_abziehen': '',
+      },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Nt2_talisman-wuerfeln');
+    expect(b.werte.mana).toBe(3);
+  });
+
+  test('Artefakt: leeres kosten_abziehen zählt als an', async () => {
+    const b = bogenLaden({
+      attrs: {
+        mana: '5', 'repeating_magisch_-Na2_typ': 'artefakt', 'repeating_magisch_-Na2_name': 'S', 'repeating_magisch_-Na2_verwendungen': '1',
+        'repeating_magisch_-Na2_kosten': '2', 'repeating_magisch_-Na2_kosten_ressource': 'ma', 'repeating_magisch_-Na2_kosten_abziehen': '',
+      },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Na2_artefakt-benutzen');
+    expect(b.werte.mana).toBe(3);
   });
 });

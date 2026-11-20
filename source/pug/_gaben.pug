@@ -1,1 +1,56 @@
-//- Platzhalter: wird von einem spaeteren Task gefuellt (gaben).
+//- Gaben-Tab nach docs/design/GabenTab.png: links Verbilligte Gaben, Volksmerkmal, Gaben-Liste;
+//- rechts Sprachen/Schriften und Kulturmerkmal.
+.cva-gaben
+  .gb-links
+    section.ar-block.gb-verbilligt
+      .gb-titel Verbilligte Gaben
+      +text({name:'verbilligte_gaben'})(title='Verbilligte Gaben' aria-label='Verbilligte Gaben')
+
+    //- Volksmerkmal (fest): Name, Favorit, Beschreibung; "In den Chat" schickt Name + Beschreibung
+    section.ar-block.gb-volk
+      .gb-kopf
+        +text({name:'volksmerkmal_name'})(title='Volksmerkmal (Name)' aria-label='Volksmerkmal (Name)' placeholder='Volksmerkmal')
+        +favoritStern('volksmerkmal_')
+        +action({name:'volksmerkmal_text_senden', title:'Volksmerkmal in den Chat', class:'artefakt-knopf', trigger:{triggeredFuncs:['textSenden']}})(aria-label='Volksmerkmal in den Chat') In den Chat
+      +textarea({name:'volksmerkmal_beschreibung'})(title='Volksmerkmal (Beschreibung)' aria-label='Volksmerkmal (Beschreibung)')
+
+    //- Gaben-Liste: Typ passiv (Buff, Fertigkeit/en) oder text (nur Beschreibung + In den Chat)
+    section.ar-block.gb-gaben
+      +fieldset({name:'gaben'})
+        input.typ-wert(type='hidden' name='attr_typ' value='passiv')
+        .mg.gabe
+          .mg-reihe
+            .mg-z.mg-name
+              .mg-l Name
+              .mg-namefeld
+                +text({name:'name'})(title='Name der Gabe' aria-label='Name der Gabe')
+                +favoritStern()
+            +buffFelder('', 't-passiv')
+          .mg-beschreibung
+            +text({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
+            +action({name:'text_senden', title:'Gabe in den Chat', class:'artefakt-knopf t-text', trigger:{triggeredFuncs:['textSenden']}})(aria-label='Gabe in den Chat') In den Chat
+            +select({name:'typ'})(title='Typ der Gabe' aria-label='Typ der Gabe')
+              +option({value:'passiv', selected:''}) Passiv
+              +option({value:'text'}) Text
+
+  .gb-rechts
+    section.ar-block.gb-sprachen
+      label.gb-zeile
+        span Sprachen:
+        +text({name:'sprachen'})(title='Sprachen' aria-label='Sprachen')
+      label.gb-zeile
+        span Schriften:
+        +text({name:'schriften'})(title='Schriften' aria-label='Schriften')
+
+    //- Kulturmerkmal (fest): Name, Favorit, Buff, Fertigkeit/en, Beschreibung
+    section.ar-block.gb-kultur
+      .mg.gabe
+        .mg-reihe
+          .mg-z.mg-name
+            .mg-l Kulturmerkmal
+            .mg-namefeld
+              +text({name:'kulturmerkmal_name'})(title='Kulturmerkmal (Name)' aria-label='Kulturmerkmal (Name)')
+              +favoritStern('kulturmerkmal_')
+          +buffFelder('kulturmerkmal_')
+        .mg-beschreibung
+          +text({name:'kulturmerkmal_beschreibung'})(title='Kulturmerkmal (Beschreibung)' aria-label='Kulturmerkmal (Beschreibung)' placeholder='Beschreibung')

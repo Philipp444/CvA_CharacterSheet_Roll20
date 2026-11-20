@@ -444,3 +444,39 @@ describe('pickerZielAusKnopf', () => {
     expect(z('fertigkeit-athletik-wuerfeln')).toBeNull();
   });
 });
+
+describe('textTemplate (Task 8)', () => {
+  test('Name und Beschreibung im Template cva', () => {
+    expect(regeln.textTemplate('Heiße Flammen', 'Deine Feuerzauber richten +1 Schaden an.'))
+      .toBe('&{template:cva} {{name=Heiße Flammen}} {{beschreibung=Deine Feuerzauber richten +1 Schaden an.}}');
+  });
+  test('Typtext als info, leere Beschreibung entfällt', () => {
+    expect(regeln.textTemplate('X', '', 'Gabe')).toBe('&{template:cva} {{name=X}} {{info=Gabe}}');
+  });
+  test('Sonderzeichen werden entschärft', () => {
+    const t = regeln.textTemplate('A}} [[1d6]]', 'x ]] @{a} %{b} &{template:x}\nzwei }');
+    expect(t).not.toMatch(/\[\[|\]\]|@\{|%\{/);
+    expect(t).toContain('%NEWLINE%');
+    expect(t).not.toContain('}}}');
+    expect(t.match(/\{\{[a-z]+=/g)).toEqual(['{{name=', '{{beschreibung=']);
+    expect(t.endsWith('} }}')).toBe(true);
+  });
+  test('leere Eingaben ergeben keinen Absturz', () => {
+    expect(regeln.textTemplate(undefined, null)).toBe('&{template:cva} {{name=}}');
+  });
+});
+
+describe('kostenAbziehenAn (Task 8)', () => {
+  test('Standard an, nur explizit aus ist aus', () => {
+    for (const v of ['', undefined, null, '1', 1, 'on', true]) expect(regeln.kostenAbziehenAn(v), String(v)).toBe(true);
+    for (const v of ['0', 0, false, 'off']) expect(regeln.kostenAbziehenAn(v), String(v)).toBe(false);
+  });
+});
+
+describe('quelleAusKnopf text-senden (Task 8)', () => {
+  test('Gabe, Volks- und Kulturmerkmal', () => {
+    expect(regeln.quelleAusKnopf('repeating_gaben_-Ng1_text-senden')).toBe('repeating_gaben:-Ng1');
+    expect(regeln.quelleAusKnopf({ trigger: { name: 'clicked:volksmerkmal-text-senden' } })).toBe('volksmerkmal');
+    expect(regeln.quelleAusKnopf('kulturmerkmal-text-senden')).toBe('kulturmerkmal');
+  });
+});

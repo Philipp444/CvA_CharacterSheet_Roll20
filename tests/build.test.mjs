@@ -300,3 +300,55 @@ describe('Ausrüstung-Tab und Picker (Task 7)', () => {
     expect(el.hasAttribute('checked')).toBe(true);
   });
 });
+
+describe('Gaben-Tab (Task 8)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const namen = (d) => new Set([...d.querySelectorAll('[name]')].map((e) => e.getAttribute('name')));
+
+  test('feste Attribute vorhanden', () => {
+    const n = namen(doc());
+    const erwartet = ['verbilligte_gaben', 'sprachen', 'schriften', 'volksmerkmal_name', 'volksmerkmal_beschreibung', 'volksmerkmal_favorit',
+      'kulturmerkmal_name', 'kulturmerkmal_favorit', 'kulturmerkmal_beschreibung', 'kulturmerkmal_buff_art', 'kulturmerkmal_buff_wert',
+      'kulturmerkmal_buff_text', 'kulturmerkmal_fertigkeiten', 'kulturmerkmal_fertigkeiten_anzeige'];
+    for (const e of erwartet) expect(n.has(`attr_${e}`), e).toBe(true);
+  });
+
+  test('repeating_gaben: Felder und Typ-Select passiv|text', () => {
+    const d = doc();
+    const feld = (f) => d.querySelector(`fieldset.repeating_gaben [name="attr_${f}"]`);
+    for (const f of ['name', 'typ', 'favorit', 'beschreibung', 'buff_art', 'buff_wert', 'buff_text', 'fertigkeiten', 'fertigkeiten_anzeige']) {
+      expect(feld(f), f).not.toBeNull();
+    }
+    const werte = [...d.querySelectorAll('fieldset.repeating_gaben select[name="attr_typ"] option')].map((o) => o.getAttribute('value'));
+    expect(werte).toEqual(['passiv', 'text']);
+    expect(d.querySelector('fieldset.repeating_gaben input.typ-wert[name="attr_typ"]')).not.toBeNull();
+  });
+
+  test('Knöpfe: Picker für Gaben und Kulturmerkmal, In den Chat für Gabe und Volksmerkmal', () => {
+    const d = doc();
+    expect(d.querySelector('fieldset.repeating_gaben button[name="act_picker-oeffnen"]')).not.toBeNull();
+    expect(d.querySelector('button[name="act_kulturmerkmal-picker-oeffnen"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_gaben button[name="act_text-senden"]')).not.toBeNull();
+    expect(d.querySelector('button[name="act_volksmerkmal-text-senden"]')).not.toBeNull();
+  });
+
+  test('alle Eingaben und Knöpfe im Tab haben Titel oder aria-label', () => {
+    const ohne = [...doc().querySelectorAll('.cva-gaben :is(input, button, select, textarea)')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('Nachbesserung: Waffen-Optionen ohne :has, Kopf-Rüstungsfelder mit Titel', () => {
+    const d = doc();
+    expect(lies('cva.css')).not.toContain(':has(');
+    const zeile = d.querySelector('fieldset.repeating_waffen .wz-zeile');
+    // Checkbox ist direktes Kind der Zeile und steht vor .wz-optionen (Geschwister-Selektor ~)
+    const box = zeile.querySelector(':scope > input[name="attr_optionen"]');
+    expect(box).not.toBeNull();
+    expect(box.compareDocumentPosition(zeile.querySelector(':scope > .wz-optionen')) & 4).toBeTruthy();
+    for (const n of ['kopf_kopf_sr', 'kopf_krit', 'kopf_notiz']) {
+      expect(d.querySelector(`[name="attr_${n}"]`).getAttribute('title'), n).toMatch(/\S/);
+    }
+  });
+});

@@ -70,7 +70,7 @@ const repeatingWurfDaten = (q, daten_, attributes) => {
       ...basis, ...fertigkeit(g('fertigkeit')), gs: gsWert(g('gs')), typText: 'Talisman',
       kosten: {
         wert: g('kosten'), ressource: g('kosten_ressource') || 'st',
-        abziehen: abziehen === undefined || abziehen === '' ? true : regeln.istAn(abziehen),
+        abziehen: regeln.kostenAbziehenAn(abziehen),
       },
     };
   }
@@ -154,7 +154,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
   if (uebrig <= 0) {
     felder.push(`{{info=${regeln.feldText(`Verwendungen: 0/${max}`)}}}`, '{{warnung=Keine Verwendungen übrig}}');
   } else {
-    const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: g('kosten_abziehen') === undefined || regeln.istAn(g('kosten_abziehen')) };
+    const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')) };
     const warnung = kostenAbbuchen({ kosten }, {}, attributes);
     attributes[`${p}verwendungen`] = uebrig - 1;
     attributes.set();
@@ -168,4 +168,29 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
   startRoll(`&{template:cva} ${felder.join(' ')}`, (roll) => finishRoll(roll.rollId));
 };
 
-k.registerFuncs({ wuerfelnDirekt, panelOeffnen, artefaktBenutzen });
+// Text-Daten eines Eintrags (Gabe, Volks-/Kulturmerkmal) -> {name, beschreibung, typText} oder null.
+// Task 9 ergaenzt Text-Talente (art 'talent').
+const textDatenLaden = (quelle, attributes) => {
+  const q = regeln.quelleParsen(quelle);
+  if (!q) return null;
+  if (q.art === 'fest') {
+    const typ = q.key === 'volksmerkmal' ? 'Volksmerkmal' : 'Kulturmerkmal';
+    return { name: attributes[`${q.key}_name`] || typ, beschreibung: attributes[`${q.key}_beschreibung`] || '', typText: typ };
+  }
+  if (q.art === 'repeating' && q.section === 'repeating_gaben') {
+    const p = `${q.section}_${q.rowId}_`;
+    return { name: attributes[`${p}name`] || 'Gabe', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Gabe' };
+  }
+  return null;
+};
+
+// Aktion textSenden: schickt Name + Beschreibung ohne Wuerfel in den Chat (Template cva).
+// Die Quelle kommt aus dem Knopfnamen (regeln.quelleAusKnopf: text-senden).
+const textSenden = ({ trigger, attributes }) => {
+  const quelle = quelleAusKnopf(trigger);
+  const t = quelle && textDatenLaden(quelle, attributes);
+  if (!t) return;
+  startRoll(regeln.textTemplate(t.name, t.beschreibung, t.typText), (roll) => finishRoll(roll.rollId));
+};
+
+k.registerFuncs({ wuerfelnDirekt, panelOeffnen, artefaktBenutzen, textSenden });

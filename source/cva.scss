@@ -5,6 +5,7 @@
 @use 'scss/kopf';
 @use 'scss/tabellen';
 @use 'scss/ausruestung';
+@use 'scss/gaben';
 @use 'scss/panel';
 @use 'scss/rolltemplate';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
@@ -17,5 +18,6 @@
   @include tabellen.tabellen;
   @include tabellen.fertigkeiten;
   @include ausruestung.ausruestung;
+  @include gaben.gaben;
   @include panel.panel;
 }
