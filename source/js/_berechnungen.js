@@ -3,7 +3,9 @@
    - <key>_fw und Attribut (staerke, ...) -> affects: <key>_gw
    - <key>_gw hat calculation: 'berechneGw'
    - reflexe_gw / wahrnehmung_gw -> affects: initiative (calculation: 'berechneInitiative')
-   - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast') */
+   - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast')
+   - jeder <key>_gw -> affects: W-Felder aller Eintraege (berechneW); Fertigkeits-Select -> eigenes W
+   - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung) */
 
 // Werte einer Fertigkeit aus K-Scaffold-`attributes` (oder einem Objekt) lesen: {gw, fuenfZaehlt, name} | null.
 // Task 6 nutzt dies fuer Wuerfe.
@@ -30,4 +32,17 @@ const berechneInitiative = ({ attributes }) =>
 const berechneTraglast = ({ attributes }) =>
   regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw);
 
-k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast });
+// W = GW der gewaehlten Fertigkeit des Eintrags (Zeilenprefix aus dem Attributnamen, z. B. repeating_waffen_<id>_).
+const berechneW = ({ trigger, attributes }) => {
+  const prefix = trigger.name.replace(/^attr_/, '').replace(/w$/, '');
+  const w = fertigkeitWerte(attributes[`${prefix}fertigkeit`], attributes);
+  return w ? w.gw : 0;
+};
+
+// Kopf-Rüstungsanzeige spiegelt die Ruestung im Ausruestungs-Tab (kopf_torso_sr <- ruestung_torso_sr).
+const spiegelRuestung = ({ trigger, attributes }) => {
+  const quelle = attributes[trigger.name.replace(/^attr_/, '').replace(/^kopf_/, 'ruestung_')];
+  return quelle === undefined || quelle === null ? '' : quelle;
+};
+
+k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast, berechneW, spiegelRuestung });

@@ -1542,3 +1542,678 @@
 .ui-dialog .tab-content .charsheet .fb > .fb-anm:checked ~ .fb-zeilen .fz-notiz {
   display: block;
 }
+.ui-dialog .tab-content .charsheet .cva-ausruestung {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 160px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1099px) {
+  .ui-dialog .tab-content .charsheet .cva-ausruestung {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+  .ui-dialog .tab-content .charsheet .cva-ausruestung .ar-mitte {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}
+@media (max-width: 699px) {
+  .ui-dialog .tab-content .charsheet .cva-ausruestung {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=text],
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=number],
+.ui-dialog .tab-content .charsheet .cva-ausruestung select,
+.ui-dialog .tab-content .charsheet .cva-ausruestung textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=text]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .cva-ausruestung input[type=text]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=number]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=number]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung select::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung select::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung textarea::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-ausruestung textarea::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=text]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-ausruestung select:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-ausruestung textarea:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung select {
+  text-align-last: center;
+  -moz-appearance: auto;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung select option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung input[readonly] {
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .ar-links,
+.ui-dialog .tab-content .charsheet .ar-mitte,
+.ui-dialog .tab-content .charsheet .ar-rechts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .ar-block {
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol .btn,
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol button {
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung .repcontainer {
+  margin: 0;
+}
+.ui-dialog .tab-content .charsheet .wz-z,
+.ui-dialog .tab-content .charsheet .rz-z,
+.ui-dialog .tab-content .charsheet .vz-z {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2px 3px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .wz {
+  display: grid;
+  grid-template-columns: minmax(80px, 1.4fr) repeat(6, minmax(28px, 0.35fr)) minmax(70px, 1.2fr) 32px 68px;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .wz .wz-z {
+  border-right: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .wz .wz-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .wz-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .wz-kopf .wz-name,
+.ui-dialog .tab-content .charsheet .wz-kopf .wz-mod {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .wz-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .wz-name input[type=text] {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .wz-werk,
+.ui-dialog .tab-content .charsheet .mg-werk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile {
+  position: relative;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .wz-zahnrad {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.ui-dialog .tab-content .charsheet .wz-zahnrad input[type=checkbox] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .wz-zahnrad svg {
+  width: 16px;
+  height: 16px;
+  opacity: 0.35;
+  color: var(--cva-surface);
+  pointer-events: none;
+}
+.ui-dialog .tab-content .charsheet .wz-zahnrad input:checked + svg {
+  opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .wz-zahnrad input:focus-visible + svg {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .wz-optionen {
+  display: none;
+  gap: 16px;
+  align-items: center;
+  padding: 2px 6px 4px;
+  border-top: 1px dashed var(--cva-text-light);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile:has(.wz-zahnrad input:checked) .wz-optionen {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .wz-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .wz-opt select {
+  width: auto;
+  min-width: 160px;
+}
+.ui-dialog .tab-content .charsheet .wz-opt input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .favorit-stern {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  align-items: center;
+  justify-content: center;
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input[type=checkbox] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern svg {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern svg + svg {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input:checked ~ svg {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input:checked ~ svg + svg {
+  display: block;
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input:focus-visible ~ svg:first-of-type {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .rz {
+  display: grid;
+  grid-template-columns: 56px 56px minmax(80px, 1fr) 42px 42px 90px 28px;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .rz .rz-z {
+  border-right: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .rz .rz-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .rz-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .rz-zeile {
+  position: relative;
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile:last-child {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile .rz-zone,
+.ui-dialog .tab-content .charsheet .rz-zeile .rz-wurf {
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .rz-text {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .rz-text .rz-zone {
+  border-right: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .rz-text input {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .rz-name input {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .rz-beschr,
+.ui-dialog .tab-content .charsheet .vz-beschr {
+  display: none;
+  padding: 2px 6px 4px 60px;
+  border-top: 1px dashed var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .rz-beschr input,
+.ui-dialog .tab-content .charsheet .vz-beschr input {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .vz-beschr {
+  padding-left: 6px;
+  font-size: 12px;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox],
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox] {
+  position: absolute;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox] {
+  top: 2px;
+  right: 2px;
+}
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox] {
+  top: 2px;
+  left: 0;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > svg,
+.ui-dialog .tab-content .charsheet .vz-zeile > svg {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  color: var(--cva-surface);
+  pointer-events: none;
+  transform: rotate(-90deg);
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > svg {
+  top: 2px;
+  right: 2px;
+}
+.ui-dialog .tab-content .charsheet .vz-zeile > svg {
+  top: 2px;
+  left: 0;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input:checked + svg,
+.ui-dialog .tab-content .charsheet .vz-zeile > input:checked + svg {
+  transform: none;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input:checked ~ .rz-beschr,
+.ui-dialog .tab-content .charsheet .vz-zeile > input:checked ~ .vz-beschr {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input:focus-visible + svg,
+.ui-dialog .tab-content .charsheet .vz-zeile > input:focus-visible + svg {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .magisch .mg {
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .mg-reihe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.ui-dialog .tab-content .charsheet .mg-z {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  padding: 2px 3px;
+  border-right: 1px solid var(--cva-surface);
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .mg-name {
+  flex: 1 1 140px;
+}
+.ui-dialog .tab-content .charsheet .mg-kurz {
+  flex: 0 0 48px;
+}
+.ui-dialog .tab-content .charsheet .mg-mittel {
+  flex: 1 1 100px;
+}
+.ui-dialog .tab-content .charsheet .mg-kosten {
+  flex: 0 0 150px;
+}
+.ui-dialog .tab-content .charsheet .mg-verwendung {
+  flex: 2 1 220px;
+}
+.ui-dialog .tab-content .charsheet .mg-werk {
+  flex: 0 0 52px;
+  flex-direction: row;
+  justify-content: center;
+}
+.ui-dialog .tab-content .charsheet .mg-l {
+  color: var(--cva-text-light);
+  font-size: 12px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .mg-namefeld {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .mg-namefeld input[type=text] {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kosten-felder {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.ui-dialog .tab-content .charsheet .kosten-felder input[type=number] {
+  flex: 1 1 36px;
+}
+.ui-dialog .tab-content .charsheet .kosten-felder select {
+  flex: 0 0 48px;
+  width: 48px;
+}
+.ui-dialog .tab-content .charsheet .kosten-felder input[type=checkbox] {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .buff-z {
+  flex: 1 1 130px;
+}
+.ui-dialog .tab-content .charsheet .fert-z {
+  flex: 1 1 150px;
+}
+.ui-dialog .tab-content .charsheet .buff-wert {
+  display: flex;
+  gap: 2px;
+}
+.ui-dialog .tab-content .charsheet .buff-wert select {
+  flex: 1 1 70px;
+}
+.ui-dialog .tab-content .charsheet .buff-wert input[type=number] {
+  flex: 0 0 36px;
+  width: 36px;
+}
+.ui-dialog .tab-content .charsheet .fert-wahl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .picker-knopf,
+.ui-dialog .tab-content .charsheet .artefakt-knopf {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-secondary);
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .picker-knopf svg,
+.ui-dialog .tab-content .charsheet .artefakt-knopf svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+.ui-dialog .tab-content .charsheet .picker-knopf:hover, .ui-dialog .tab-content .charsheet .picker-knopf:focus-visible,
+.ui-dialog .tab-content .charsheet .artefakt-knopf:hover,
+.ui-dialog .tab-content .charsheet .artefakt-knopf:focus-visible {
+  outline: 1px solid var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .artefakt-knopf {
+  border: 1px solid var(--cva-secondary);
+  padding: 0 8px;
+}
+.ui-dialog .tab-content .charsheet .verw-felder {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .verw-zahl {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .verw-zahl input[type=number] {
+  width: 34px;
+}
+.ui-dialog .tab-content .charsheet .mg-beschreibung {
+  display: flex;
+  align-items: center;
+  padding: 2px 3px;
+}
+.ui-dialog .tab-content .charsheet .mg-beschreibung input[type=text] {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .mg-beschreibung select {
+  flex: 0 0 96px;
+  width: 96px;
+  text-align: right;
+  text-align-last: right;
+}
+.ui-dialog .tab-content .charsheet .magisch .t-talisman,
+.ui-dialog .tab-content .charsheet .magisch .t-glyphe,
+.ui-dialog .tab-content .charsheet .magisch .t-artefakt,
+.ui-dialog .tab-content .charsheet .magisch .t-relikt {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .magisch .typ-wert[value=talisman] ~ .mg .t-talisman {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .magisch .typ-wert[value=glyphe] ~ .mg .t-glyphe {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .magisch .typ-wert[value=artefakt] ~ .mg .t-artefakt {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .magisch .typ-wert[value=relikt] ~ .mg .t-relikt {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .vz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 36px;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .vz .vz-z {
+  border-right: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .vz .vz-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .vz-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .vz-kopf .vz-name {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .vz-zeile {
+  position: relative;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .vz-zeile:last-child {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .vz-zeile .vz-name input {
+  padding-left: 26px;
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .anderes-titel {
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 18px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .anderes textarea {
+  display: block;
+  min-height: 220px;
+  padding: 6px;
+  text-align: left;
+  resize: vertical;
+}
+.ui-dialog .tab-content .charsheet .geld-box {
+  border: 1px solid var(--cva-surface);
+  padding: 4px 6px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .geld-box input[type=number] {
+  font-size: 32px;
+  -moz-appearance: auto;
+}
+.ui-dialog .tab-content .charsheet .geld-box input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .geld-box input[type=number]::-webkit-outer-spin-button {
+  display: inline-block;
+  opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .traglast-box input[type=number] {
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .traglast-box input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .traglast-box input[type=number]::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .geld-label {
+  color: var(--cva-text-light);
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .ar-rechts {
+  gap: 0;
+}
+.ui-dialog .tab-content .charsheet .ar-rechts .geld-box + .geld-box {
+  border-top: 0;
+}
+.ui-dialog .tab-content .charsheet .cva-picker {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .picker-offen[value="1"] ~ .cva-picker {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .cva-picker,
+.ui-dialog .tab-content .charsheet .cva-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 28, 44, 0.7);
+}
+.ui-dialog .tab-content .charsheet .cva-overlay-karte {
+  box-sizing: border-box;
+  width: min(92vw, 760px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 16px 20px;
+  border: 2px solid var(--cva-secondary);
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-overlay-titel {
+  margin: 0 0 12px;
+  color: var(--cva-secondary);
+  font-size: 24px;
+  font-weight: 400;
+  text-transform: none;
+}
+.ui-dialog .tab-content .charsheet .cva-overlay-knoepfe {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ui-dialog .tab-content .charsheet .cva-knopf {
+  box-sizing: border-box;
+  min-width: 96px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--cva-secondary);
+  border-radius: 0;
+  background: var(--cva-secondary);
+  color: var(--cva-primary);
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .cva-knopf:hover, .ui-dialog .tab-content .charsheet .cva-knopf:focus-visible {
+  outline: 2px solid var(--cva-surface);
+  outline-offset: 1px;
+}
+.ui-dialog .tab-content .charsheet .cva-knopf-zweit {
+  background: transparent;
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .picker-raster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+@media (max-width: 699px) {
+  .ui-dialog .tab-content .charsheet .picker-raster {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ui-dialog .tab-content .charsheet .picker-raster h4 {
+  margin: 0 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--cva-surface);
+  color: var(--cva-secondary);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: none;
+}
+.ui-dialog .tab-content .charsheet .picker-eintrag {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .picker-eintrag input[type=checkbox] {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .picker-alle {
+  font-size: 16px;
+}

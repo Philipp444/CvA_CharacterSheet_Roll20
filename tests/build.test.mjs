@@ -162,14 +162,14 @@ describe('Build', () => {
 
     test('Trigger-Verdrahtung (Cascade) nutzt Attributnamen, nicht Titel', () => {
       const html = lies('cva.html');
-      const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
+    const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
       expect(casc('athletik_fw').affects).toEqual(['athletik_gw']);
       expect(casc('staerke').affects).toContain('athletik_gw');
       expect(casc('athletik_gw').calculation).toBe('berechneGw');
-      expect(casc('athletik_gw').affects).toEqual(['traglast']);
-      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast']);
-      expect(casc('reflexe_gw').affects).toEqual(['initiative']);
-      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative']);
+      expect(casc('athletik_gw').affects).toEqual(['traglast', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+      expect(casc('reflexe_gw').affects).toEqual(['initiative', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
       expect(casc('initiative').calculation).toBe('berechneInitiative');
       expect(casc('traglast').calculation).toBe('berechneTraglast');
     });
@@ -212,5 +212,91 @@ describe('Roll-Template', () => {
   test('CSS für das Template, Wurf-Funktionen im Bogen', () => {
     expect(lies('cva.css')).toContain('.sheet-rolltemplate-cva');
     expect(lies('cva.html')).toContain('wurfAusfuehren');
+  });
+});
+
+describe('Ausrüstung-Tab und Picker (Task 7)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const namen = (d) => new Set([...d.querySelectorAll('[name]')].map((e) => e.getAttribute('name')));
+
+  test('feste Attribute vorhanden', () => {
+    const n = namen(doc());
+    const erwartet = ['ruestung_krit', 'ruestung_notiz', 'anderes', 'ruki', 'dalsin', 'tolvar', 'traglast',
+      'picker_offen', 'picker_ziel', 'picker_alle'];
+    for (const z of ['kopf', 'torso', 'arme', 'beine']) {
+      for (const f of ['name', 'sr', 'gk', 'kategorie', 'beschreibung', 'offen']) erwartet.push(`ruestung_${z}_${f}`);
+    }
+    for (const e of erwartet) expect(n.has(`attr_${e}`), e).toBe(true);
+  });
+
+  test('Sections vorhanden mit Feldern', () => {
+    const d = doc();
+    const feld = (sec, f) => d.querySelector(`fieldset.repeating_${sec} [name="attr_${f}"]`);
+    for (const f of ['name', 'favorit', 'ap', 'pa', 'gs', 'rw', 'gk', 'kx', 'modifikatoren', 'fertigkeit', 'erprobt', 'w']) {
+      expect(feld('waffen', f), `waffen ${f}`).not.toBeNull();
+    }
+    for (const f of ['name', 'typ', 'favorit', 'beschreibung', 'kosten', 'kosten_ressource', 'kosten_abziehen', 'ap', 'gs', 'rw',
+      'schadensart', 'fertigkeit', 'w', 'buff_art', 'buff_wert', 'buff_text', 'fertigkeiten', 'fertigkeiten_anzeige',
+      'verwendungen_text', 'verwendungen', 'verwendungen_max', 'ladekosten', 'ladezeitpunkt']) {
+      expect(feld('magisch', f), `magisch ${f}`).not.toBeNull();
+    }
+    for (const f of ['name', 'anzahl', 'beschreibung', 'offen', 'favorit']) expect(feld('verbrauch', f), `verbrauch ${f}`).not.toBeNull();
+  });
+
+  test('Typ-Select hat genau 4 Werte; Kategorie 3; Buff-Art 4; Ressource 5', () => {
+    const d = doc();
+    const werte = (sel) => [...d.querySelectorAll(`${sel} option`)].map((o) => o.getAttribute('value'));
+    expect(werte('fieldset.repeating_magisch select[name="attr_typ"]')).toEqual(['talisman', 'glyphe', 'artefakt', 'relikt']);
+    expect(werte('fieldset.repeating_magisch select[name="attr_buff_art"]')).toEqual(['wuerfel', 'erfolg', 'schaden', 'sonstiges']);
+    expect(werte('select[name="attr_ruestung_kopf_kategorie"]')).toEqual(['leicht', 'mittel', 'schwer']);
+    expect(werte('fieldset.repeating_magisch select[name="attr_kosten_ressource"]')).toEqual(['st', 'fo', 'ma', 'my', 'rp']);
+  });
+
+  test('Picker: 37 Checkboxen, alle 36 Keys, Knöpfe', () => {
+    const d = doc();
+    const boxen = [...d.querySelectorAll('.cva-picker input[type="checkbox"]')].map((e) => e.getAttribute('name'));
+    expect(boxen).toHaveLength(37);
+    for (const f of daten.FERTIGKEITEN) expect(boxen, f.key).toContain(`attr_picker_${f.key}`);
+    expect(d.querySelector('button[name="act_picker-uebernehmen"]')).not.toBeNull();
+    expect(d.querySelector('button[name="act_picker-abbrechen"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_magisch button[name="act_picker-oeffnen"]')).not.toBeNull();
+  });
+
+  test('Geld-Beschriftungen und Tolvar', () => {
+    const text = doc().querySelector('.cva-ausruestung').textContent;
+    for (const t of ['Ruki (Bronze)', 'Dalsin (Silber)', 'Tolvar (Gold)', 'Traglast']) expect(text).toContain(t);
+    expect(text).not.toContain('Tovar');
+  });
+
+  test('Würfelknöpfe in Waffen und Magie, Artefakt-Knopf', () => {
+    const d = doc();
+    expect(d.querySelector('fieldset.repeating_waffen button[name="act_waffe-wuerfeln"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_waffen button[name="act_waffe-panel"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_magisch button[name="act_talisman-wuerfeln"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_magisch button[name="act_artefakt-benutzen"]')).not.toBeNull();
+  });
+
+  test('alle Eingaben und Knöpfe im Tab und Picker haben Titel oder aria-label', () => {
+    const d = doc();
+    const ohne = [...d.querySelectorAll('.cva-ausruestung :is(input, button, select, textarea), .cva-picker :is(input, button)')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('W-Verdrahtung: jeder GW und die Fertigkeits-Auswahl lösen W aus', () => {
+    const html = lies('cva.html');
+    const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n.replaceAll('$', '\\$')}":(\\{[^}]*\\})`))[1]);
+    expect(casc('musik_gw').affects).toEqual(['repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+    expect(casc('repeating_waffen_$x_fertigkeit').affects).toEqual(['repeating_waffen_$x_w']);
+    expect(casc('repeating_magisch_$x_fertigkeit').affects).toEqual(['repeating_magisch_$x_w']);
+    expect(casc('repeating_waffen_$x_w').calculation).toBe('berechneW');
+    expect(casc('kopf_torso_sr').calculation).toBe('spiegelRuestung');
+    expect(casc('ruestung_torso_sr').affects).toEqual(['kopf_torso_sr']);
+  });
+
+  test('Standard: Kosten automatisch abziehen ist angehakt', () => {
+    const el = doc().querySelector('fieldset.repeating_magisch input[name="attr_kosten_abziehen"]');
+    expect(el.hasAttribute('checked')).toBe(true);
   });
 });

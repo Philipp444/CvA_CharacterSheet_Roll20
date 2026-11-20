@@ -24,9 +24,7 @@
             .fz-zahl
               +number({name:f.key + '_fw', value:0, trigger:{affects:[f.key + '_gw']}})(title=f.name + ' Fertigkeitswert (FW)' aria-label=f.name + ' Fertigkeitswert (FW)')
             .fz-zahl
-              +number({name:f.key + '_gw', value:1, trigger:{calculation:'berechneGw', affects:f.key === 'reflexe' || f.key === 'wahrnehmung' ? ['initiative'] : (f.key === 'athletik' || f.key === 'zaehigkeit' ? ['traglast'] : [])}})(readonly title=f.name + ' Gesamtwert (GW)' aria-label=f.name + ' Gesamtwert (GW)')
+              +number({name:f.key + '_gw', value:1, trigger:{calculation:'berechneGw', affects:[...(f.key === 'reflexe' || f.key === 'wahrnehmung' ? ['initiative'] : (f.key === 'athletik' || f.key === 'zaehigkeit' ? ['traglast'] : [])), ...W_FELDER]}})(readonly title=f.name + ' Gesamtwert (GW)' aria-label=f.name + ' Gesamtwert (GW)')
             +wuerfelKnoepfe({name:'fertigkeit_' + f.key, beschriftung:f.name})
             .fz-notiz
               +text({name:f.key + '_notiz'})(title='Anmerkung ' + f.name aria-label='Anmerkung ' + f.name placeholder='Anmerkung')
-  //- Abgeleitete Werte; Traglast wird erst im Ausruestungs-Tab angezeigt (Task 7)
-  +hidden({name:'traglast', value:6, trigger:{calculation:'berechneTraglast'}})

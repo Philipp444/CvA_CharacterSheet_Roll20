@@ -23,7 +23,10 @@ div.cva
     +tab({name:'bio', button:{content:'Bio'}})
       include pug/_bio.pug
 
-  //- Spaetere Einhaengepunkte: Wurf-Panel (_panel), Picker (_picker)
+  //- Globaler Fertigkeiten-Picker (Overlay)
+  include pug/_picker.pug
+
+  //- Spaetere Einhaengepunkte: Wurf-Panel (_panel)
 
 include pug/_rolltemplate.pug
 
@@ -35,3 +38,4 @@ include pug/_rolltemplate.pug
   include js/_rast.js
   include js/_berechnungen.js
   include js/_wuerfeln.js
+  include js/_picker.js

@@ -1,0 +1,21 @@
+//- Globaler Fertigkeiten-Picker (Overlay). Wird von pickerOeffnen (js/_picker.js) befuellt und geoeffnet.
+//- Sichtbarkeit: versteckter Input picker_offen (Wert 1) + CSS-Geschwister .cva-picker.
++hidden({name:'picker_offen', value:0, class:'picker-offen'})
++hidden({name:'picker_ziel'})
+.cva-picker(role='dialog' aria-label='Fertigkeiten auswählen')
+  .cva-overlay-karte
+    h3.cva-overlay-titel Fertigkeiten auswählen
+    label.picker-eintrag.picker-alle
+      +checkbox({name:'picker_alle', value:1})(title='Alle Fertigkeiten' aria-label='Alle Fertigkeiten')
+      span alle Fertigkeiten
+    .picker-raster
+      each attr in daten.ATTRIBUTE
+        .picker-gruppe
+          h4= attr.name
+          each f in daten.FERTIGKEITEN.filter(x => x.attribut === attr.key)
+            label.picker-eintrag
+              +checkbox({name:'picker_' + f.key, value:1})(title=f.name aria-label=f.name)
+              span= f.name
+    .cva-overlay-knoepfe
+      +action({name:'picker_uebernehmen', title:'Auswahl übernehmen', class:'cva-knopf', trigger:{triggeredFuncs:['pickerUebernehmen']}})(aria-label='Auswahl übernehmen') Übernehmen
+      +action({name:'picker_abbrechen', title:'Auswahl abbrechen', class:'cva-knopf cva-knopf-zweit', trigger:{triggeredFuncs:['pickerAbbrechen']}})(aria-label='Auswahl abbrechen') Abbrechen

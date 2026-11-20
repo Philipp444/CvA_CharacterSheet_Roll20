@@ -380,3 +380,67 @@ describe('wurfTemplate Nachbesserungen', () => {
     expect(wurfTemplate(basis, { sg: -3 }, 1)).not.toContain('{{sg=');
   });
 });
+
+describe('quelleAusKnopf: Repeating-Zeilen (Task 7)', () => {
+  const q = (n) => regeln.quelleAusKnopf(n);
+  test('Trigger-Name einer Waffenzeile (K-Scaffold: ohne act_/clicked:)', () => {
+    expect(q('repeating_waffen_-Nabc123_waffe-wuerfeln')).toBe('repeating_waffen:-Nabc123');
+    expect(q({ name: 'repeating_waffen_-Nabc123_waffe-panel' })).toBe('repeating_waffen:-Nabc123');
+  });
+  test('Event-Form clicked: und Trigger-Objekt', () => {
+    expect(q('clicked:repeating_magisch_-Nx-9_talisman-wuerfeln')).toBe('repeating_magisch:-Nx-9');
+    expect(q({ trigger: { name: 'repeating_magisch_-Nx_talisman-wuerfeln' } })).toBe('repeating_magisch:-Nx');
+  });
+  test('andere Knöpfe der Zeile und Fertigkeiten', () => {
+    expect(q('repeating_magisch_-Nx_fertigkeiten-waehlen')).toBeNull();
+    expect(q('repeating_magisch_-Nx_artefakt-benutzen')).toBeNull();
+    expect(q('fertigkeit-athletik-wuerfeln')).toBe('fertigkeit:athletik');
+  });
+});
+
+describe('Picker-Helfer', () => {
+  test('Liste -> Checkbox-Map', () => {
+    const m = regeln.pickerAusListe('athletik, zaehigkeit');
+    expect(m.picker_athletik).toBe(1);
+    expect(m.picker_zaehigkeit).toBe(1);
+    expect(m.picker_musik).toBe(0);
+    expect(m.picker_alle).toBe(0);
+    expect(Object.keys(m)).toHaveLength(37);
+  });
+  test('alle -> picker_alle an', () => {
+    const m = regeln.pickerAusListe('alle');
+    expect(m.picker_alle).toBe(1);
+    expect(m.picker_athletik).toBe(0);
+  });
+  test('Checkbox-Map -> Liste in Anzeige-Reihenfolge', () => {
+    expect(regeln.pickerZuListe({ picker_musik: '1', picker_athletik: 1, picker_charme: '0' })).toBe('athletik,musik');
+    expect(regeln.pickerZuListe({ picker_alle: 1, picker_musik: 1 })).toBe('alle');
+    expect(regeln.pickerZuListe({})).toBe('');
+  });
+  test('Roundtrip', () => {
+    expect(regeln.pickerZuListe(regeln.pickerAusListe('musik,athletik'))).toBe('athletik,musik');
+  });
+});
+
+describe('fertigkeitW', () => {
+  test('GW der Fertigkeit, 0 ohne Fertigkeit, leere Felder = 0', () => {
+    expect(regeln.fertigkeitW('athletik', { athletik_fw: '2', staerke: '1' })).toBe(3);
+    expect(regeln.fertigkeitW('', {})).toBe(0);
+    expect(regeln.fertigkeitW('quatsch', {})).toBe(0);
+    expect(regeln.fertigkeitW('athletik', { athletik_fw: '', staerke: '' })).toBe(0);
+  });
+});
+
+describe('pickerZielAusKnopf', () => {
+  const z = regeln.pickerZielAusKnopf;
+  test('Repeating-Zeile', () => {
+    expect(z('repeating_magisch_-Np1_picker-oeffnen')).toBe('repeating_magisch_-Np1_fertigkeiten');
+    expect(z({ trigger: { name: 'repeating_gaben_-Ng-2_picker-oeffnen' } })).toBe('repeating_gaben_-Ng-2_fertigkeiten');
+    expect(z('repeating_talentbaeume_-Nx_g1-t3-picker-oeffnen')).toBe('repeating_talentbaeume_-Nx_g1_t3_fertigkeiten');
+  });
+  test('feste Felder mit Prefix', () => {
+    expect(z('kultur-picker-oeffnen')).toBe('kultur_fertigkeiten');
+    expect(z('picker-oeffnen')).toBe('fertigkeiten');
+    expect(z('fertigkeit-athletik-wuerfeln')).toBeNull();
+  });
+});

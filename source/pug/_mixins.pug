@@ -5,15 +5,15 @@
 mixin ressource(name, label, aria)
   .kopf-box.kopf-ressource
     .kopf-wert
-      +number({name:name, value:0, title:aria + ' aktuell'})(aria-label=aria + ' aktuell')
+      +number({name:name, value:0})(title=aria + ' aktuell' aria-label=aria + ' aktuell')
       span.kopf-trenner /
-      +number({name:name + '_max', value:0, title:aria + ' Maximum'})(aria-label=aria + ' Maximum')
+      +number({name:name + '_max', value:0})(title=aria + ' Maximum' aria-label=aria + ' Maximum')
     .kopf-label= label
 
 //- Beschriftetes Kopf-Textfeld (Spezies, Beruf, ...)
 mixin kopfText(name, label)
   .kopf-feld
-    +text({name:name, title:label})(aria-label=label)
+    +text({name:name})(title=label aria-label=label)
     .kopf-label= label
 
 //- Zwei Wuerfel-Knoepfe (Ruling R6): weiss = direkt wuerfeln, gold = mit Modifikatoren (Panel).
@@ -37,3 +37,73 @@ mixin ikonSchalter(name, ikon, titel)
         include ../assets/hammer.svg
       when 'book'
         include ../assets/book.svg
+
+//- ---- Task 7: wiederverwendbare Bausteine (Ausruestung, spaeter Gaben/Talente/Kampf) ----
+
+//- Felder, deren W sich aendert, wenn sich ein GW aendert (K-Scaffold: affects ueber Sections hinweg
+//- berechnet jede Zeile neu). Spaetere Tasks haengen weitere W-Felder hier an.
+//- (kleingeschrieben, weil K-Scaffold affects ohnehin lowercased; sonst entstehen Duplikate)
+- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w'];
+
+//- Favoriten-Stern: echte Checkbox `<prefix>favorit`, als Stern dargestellt (star-empty/star).
+mixin favoritStern(prefix)
+  - prefix = prefix || '';
+  span.favorit-stern
+    +checkbox({name:prefix + 'favorit', value:1})(title='Favorit' aria-label='Favorit')
+    include ../assets/star-empty.svg
+    include ../assets/star.svg
+
+//- Buff-Felder: <prefix>buff_art, buff_wert, buff_text, fertigkeiten (hidden), fertigkeiten_anzeige (readonly)
+//- + Zahnrad (Aktion picker_oeffnen -> Picker). `klassen` kommt auf beide Zellen (z. B. 't-glyphe t-relikt').
+mixin buffFelder(prefix, klassen)
+  - prefix = prefix || '';
+  - klassen = klassen || '';
+  .mg-z.buff-z(class=klassen)
+    .mg-l Buff
+    .buff-wert
+      +select({name:prefix + 'buff_art'})(title='Buff-Art' aria-label='Buff-Art')
+        +option({value:'wuerfel', selected:''}) Würfel
+        +option({value:'erfolg'}) Erfolg
+        +option({value:'schaden'}) Schaden
+        +option({value:'sonstiges'}) Sonstiges
+      +number({name:prefix + 'buff_wert', value:0})(title='Buff-Wert' aria-label='Buff-Wert')
+    +text({name:prefix + 'buff_text'})(title='Buff-Text (bei Sonstiges)' aria-label='Buff-Text (bei Sonstiges)' placeholder='Text')
+  .mg-z.fert-z(class=klassen)
+    .mg-l Fertigkeit/en
+    .fert-wahl
+      +hidden({name:prefix + 'fertigkeiten'})
+      +text({name:prefix + 'fertigkeiten_anzeige'})(readonly title='Gewählte Fertigkeiten' aria-label='Gewählte Fertigkeiten')
+      +action({name:prefix + 'picker_oeffnen', title:'Fertigkeiten auswählen', class:'picker-knopf', trigger:{triggeredFuncs:['pickerOeffnen']}})(aria-label='Fertigkeiten auswählen')
+        include ../assets/gear.svg
+
+//- Kosten: <prefix>kosten (Zahl), kosten_ressource (st|fo|ma|my|rp), kosten_abziehen (Standard an).
+mixin kostenFelder(prefix)
+  - prefix = prefix || '';
+  .kosten-felder
+    +number({name:prefix + 'kosten', value:0})(title='Kosten' aria-label='Kosten')
+    +select({name:prefix + 'kosten_ressource'})(title='Kostenart' aria-label='Kostenart')
+      +option({value:'st', selected:''}) ST
+      +option({value:'fo'}) FO
+      +option({value:'ma'}) MA
+      +option({value:'my'}) MY
+      +option({value:'rp'}) RP
+    +checkbox({name:prefix + 'kosten_abziehen', value:1, checked:''})(title='Kosten automatisch abziehen' aria-label='Kosten automatisch abziehen')
+
+//- Fertigkeits-Auswahl fuer wuerfelbare Eintraege (genau eine): <prefix>fertigkeit, aendert W (<prefix>w).
+mixin fertigkeitWahl(prefix)
+  - prefix = prefix || '';
+  +select({name:prefix + 'fertigkeit', trigger:{affects:[(k.repeatingPrefix + prefix + 'w').toLowerCase()]}})(title='Fertigkeit' aria-label='Fertigkeit')
+    +option({value:'', selected:''}) Keine
+    each f in daten.FERTIGKEITEN
+      +option({value:f.key})= f.name
+
+//- W = GW der gewaehlten Fertigkeit (berechnet, schreibgeschuetzt).
+mixin wFeld(prefix)
+  - prefix = prefix || '';
+  +number({name:prefix + 'w', value:0, trigger:{calculation:'berechneW'}})(readonly title='W (Gesamtwert der Fertigkeit)' aria-label='W (Gesamtwert der Fertigkeit)')
+
+//- Aufklapp-Pfeil: Checkbox + Pfeil-Icon (CSS dreht je nach Zustand).
+mixin klappPfeil(name, titel)
+  span.klapp-pfeil
+    +checkbox({name:name, value:1})(title=titel aria-label=titel)
+    include ../assets/arrow.svg

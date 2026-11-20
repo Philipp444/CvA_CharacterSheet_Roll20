@@ -139,12 +139,49 @@ const regeln = (() => {
   // Akzeptiert Knopfname oder Trigger-/Event-Objekt ({trigger:{name}} oder {name});
   // liefert die Quelle ('fertigkeit:raufen_ringen') oder null. Spaeter fuer Repeating-Zeilen erweiterbar.
   const quelleAusKnopf = (knopf) => {
-    const name = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
-    const m = String(name || '').replace(/^act_/, '').match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
+    const roh = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
+    const name = String(roh || '').replace(/^clicked:/, '').replace(/^act_/, '');
+    // Knopf in einer Repeating-Zeile: K-Scaffold liefert trigger.name = repeating_<section>_<rowId>_<aktion>
+    // (Aktionsname mit Bindestrichen, z. B. repeating_waffen_-Nabc_waffe-wuerfeln).
+    const r = name.match(/^(repeating_[^_]+)_([^_]+)_.+-(?:wuerfeln|panel)$/);
+    if (r) return `${r[1]}:${r[2]}`;
+    const m = name.match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
     if (!m) return null;
     const f = D.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
     return f ? `fertigkeit:${f.key}` : null;
   };
+
+  // Zielattribut des Pickers aus dem Knopfnamen: repeating_<sec>_<id>_picker-oeffnen -> repeating_<sec>_<id>_fertigkeiten;
+  // <prefix>-picker-oeffnen (feste Felder, Prefix mit _ statt -) -> <prefix>_fertigkeiten.
+  const pickerZielAusKnopf = (knopf) => {
+    const roh = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
+    const name = String(roh || '').replace(/^clicked:/, '').replace(/^act_/, '');
+    const r = name.match(/^(repeating_[^_]+_[^_]+_)(.*)picker-oeffnen$/);
+    if (r) return `${r[1]}${r[2].replace(/-/g, '_')}fertigkeiten`;
+    const f = name.match(/^(.*?)-?picker-oeffnen$/);
+    return f ? `${f[1] ? `${f[1].replace(/-/g, '_')}_` : ''}fertigkeiten` : null;
+  };
+
+  // W eines wuerfelbaren Eintrags = GW der gewaehlten Fertigkeit (0 ohne Fertigkeit); werte = flaches Attribut-Objekt.
+  const fertigkeitW = (key, werte = {}) => {
+    const w = fertigkeitWerte(key, werte);
+    return w ? w.gw : 0;
+  };
+
+  // Picker: Komma-Liste <-> Checkbox-Map {picker_<key>: 0|1, picker_alle: 0|1}
+  const pickerAusListe = (liste) => {
+    const keys = keysAusListe(liste);
+    const alle = keys.includes('alle');
+    const m = { picker_alle: alle ? 1 : 0 };
+    for (const f of D.FERTIGKEITEN) m[`picker_${f.key}`] = !alle && keys.includes(f.key) ? 1 : 0;
+    return m;
+  };
+  const pickerZuListe = (map = {}) => {
+    if (istAn(map.picker_alle)) return 'alle';
+    return D.FERTIGKEITEN.filter((f) => istAn(map[`picker_${f.key}`])).map((f) => f.key).join(',');
+  };
+
+  const RUESTUNG_ZONEN = ['kopf', 'torso', 'arme', 'beine'];
 
   // Template-sicherer Feldtext: kein }} / ]], kein haengendes } oder ] vor dem Feldende.
   const feldText = (text) => {
@@ -204,7 +241,8 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt,
+    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
+    fertigkeitW, pickerZielAusKnopf, feldText, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
   };
 })();
 

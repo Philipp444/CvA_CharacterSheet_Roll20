@@ -12,14 +12,14 @@
       +ressource('mystik', 'Mystik (MY)', 'Mystik')
       .kopf-box.kopf-verletzungen
         .kopf-wert
-          +number({name:'verletzungen', value:0, title:'Verletzungen', min:'0'})(aria-label='Verletzungen')
+          +number({name:'verletzungen', value:0, min:'0'})(title='Verletzungen' aria-label='Verletzungen')
         .kopf-label Verletzungen
     table.kopf-ruestung
       tbody
         tr
           td.kopf-vw
             span VW
-            +number({name:'vw', value:1, title:'Verteidigungswert (VW)'})(aria-label='Verteidigungswert (VW)')
+            +number({name:'vw', value:1})(title='Verteidigungswert (VW)' aria-label='Verteidigungswert (VW)')
           th Beine
           th Arme
           th Torso
@@ -34,19 +34,19 @@
           th SR
           each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
             td
-              +number({name:'kopf_' + zone[0] + '_sr', value:0, title:'Schutzrating ' + zone[1]})(readonly aria-label='Schutzrating ' + zone[1])
+              +number({name:'kopf_' + zone[0] + '_sr', value:0, trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Schutzrating ' + zone[1])
         tr
           th Krit
           td(colspan='4')
-            +text({name:'kopf_krit', title:'Kritischer Treffer der Rüstung'})(readonly aria-label='Kritischer Treffer der Rüstung')
+            +text({name:'kopf_krit', trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Kritischer Treffer der Rüstung')
         tr
           th Notiz
           td(colspan='4')
-            +text({name:'kopf_notiz', title:'Rüstungsnotiz'})(readonly aria-label='Rüstungsnotiz')
+            +text({name:'kopf_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Rüstungsnotiz')
     .kopf-rast-init
       .kopf-box.kopf-rast
         .kopf-wert
-          +number({name:'rast_wert', value:3, title:'Rastwert', min:'0'})(aria-label='Rastwert')
+          +number({name:'rast_wert', value:3, min:'0'})(title='Rastwert' aria-label='Rastwert')
         +action({name:'rast', title:'Rast: Ressourcen auffüllen', class:'kopf-rast-knopf', trigger:{triggeredFuncs:['rastHalten']}})(aria-label='Rast: Ressourcen auffüllen') Rast
       .kopf-box.kopf-initiative
         .kopf-wert
@@ -55,7 +55,7 @@
 
 .kopf-rechts
   .kopf-name
-    +text({name:'character_name', title:'Charaktername'})(aria-label='Charaktername' placeholder='Charaktername')
+    +text({name:'character_name'})(title='Charaktername' aria-label='Charaktername' placeholder='Charaktername')
   .kopf-zeile
     +kopfText('spezies', 'Spezies')
     +kopfText('beruf', 'Beruf')
@@ -64,17 +64,17 @@
     +kopfText('kapitel', 'Kapitel')
     .kopf-feld.kopf-ep
       .kopf-ep-werte
-        +number({name:'ep', value:0, title:'Erfahrungspunkte aktuell'})(aria-label='Erfahrungspunkte aktuell')
+        +number({name:'ep', value:0})(title='Erfahrungspunkte aktuell' aria-label='Erfahrungspunkte aktuell')
         span.kopf-trenner /
-        +number({name:'ep_gesamt', value:0, title:'Erfahrungspunkte gesamt'})(aria-label='Erfahrungspunkte gesamt')
+        +number({name:'ep_gesamt', value:0})(title='Erfahrungspunkte gesamt' aria-label='Erfahrungspunkte gesamt')
       .kopf-label Erfahrungspunkte (EP)
   .kopf-punkte
     span.kopf-punkte-label Aktionspunkte (AP)
     span.kopf-kaestchen
       - for (let i = 1; i <= 5; i++)
-        +checkbox({name:'ap_' + i, value:1, title:'Aktionspunkt ' + i})(aria-label='Aktionspunkt ' + i)
+        +checkbox({name:'ap_' + i, value:1})(title='Aktionspunkt ' + i aria-label='Aktionspunkt ' + i)
   .kopf-punkte
     span.kopf-punkte-label Chronikpunkte (CP)
     span.kopf-kaestchen
       - for (let i = 1; i <= 12; i++)
-        +checkbox({name:'cp_' + i, value:1, title:'Chronikpunkt ' + i})(aria-label='Chronikpunkt ' + i)
+        +checkbox({name:'cp_' + i, value:1})(title='Chronikpunkt ' + i aria-label='Chronikpunkt ' + i)

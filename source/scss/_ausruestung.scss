@@ -1,0 +1,689 @@
+// Ausruestung-Tab nach docs/design/AusruestungTab.png (dunkel, helle 1px-Linien).
+@mixin ausruestung {
+  .cva-ausruestung {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 160px;
+    gap: 24px;
+    align-items: start;
+
+    @media (max-width: 1099px) {
+      grid-template-columns: minmax(0, 1fr) 160px;
+
+      .ar-mitte {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+    }
+
+    @media (max-width: 699px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    // Eingabefelder transparent wie in den anderen Tabs
+    input[type='text'],
+    input[type='number'],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 1px 3px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: -2px;
+      }
+    }
+
+    select {
+      text-align-last: center;
+      -moz-appearance: auto;
+
+      option {
+        background: var(--cva-primary);
+        color: var(--cva-surface);
+      }
+    }
+
+    input[readonly] {
+      color: var(--cva-text-light);
+    }
+  }
+
+  .ar-links,
+  .ar-mitte,
+  .ar-rechts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .ar-block {
+    border: 1px solid var(--cva-surface);
+  }
+
+  // Standard-Steuerung der Repeating Sections ("+") als schmale Zeile
+  .cva-ausruestung .repcontrol {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 2px;
+
+    .btn,
+    button {
+      margin: 0;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 14px;
+    }
+  }
+
+  .cva-ausruestung .repcontainer {
+    margin: 0;
+  }
+
+  // ---- gemeinsame Zellen ----
+  .wz-z,
+  .rz-z,
+  .vz-z {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 2px 3px;
+    text-align: center;
+  }
+
+  // ---- Waffen ----
+  .wz {
+    display: grid;
+    grid-template-columns: minmax(80px, 1.4fr) repeat(6, minmax(28px, 0.35fr)) minmax(70px, 1.2fr) 32px 68px;
+    align-items: center;
+
+    .wz-z {
+      border-right: 1px solid var(--cva-surface);
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  .wz-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+
+    .wz-name,
+    .wz-mod {
+      text-align: left;
+    }
+  }
+
+  .wz-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    input[type='text'] {
+      text-align: left;
+    }
+  }
+
+  .wz-werk,
+  .mg-werk {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .wz-zeile {
+    position: relative;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .wz-zahnrad {
+    position: relative;
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+
+    input[type='checkbox'] {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+      opacity: 0.35;
+      color: var(--cva-surface);
+      pointer-events: none;
+    }
+
+    input:checked + svg {
+      opacity: 1;
+    }
+
+    input:focus-visible + svg {
+      outline: 2px solid var(--cva-secondary);
+    }
+  }
+
+  .wz-optionen {
+    display: none;
+    gap: 16px;
+    align-items: center;
+    padding: 2px 6px 4px;
+    border-top: 1px dashed var(--cva-text-light);
+    font-size: 14px;
+  }
+
+  .wz-zeile:has(.wz-zahnrad input:checked) .wz-optionen {
+    display: flex;
+  }
+
+  .wz-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--cva-text-light);
+
+    select {
+      width: auto;
+      min-width: 160px;
+    }
+
+    input[type='checkbox'] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+  }
+
+  // ---- Favoriten-Stern ----
+  .favorit-stern {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    color: var(--cva-surface);
+
+    input[type='checkbox'] {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    svg {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    // star-empty: Umriss; star: gefuellt, nur wenn angehakt
+    svg + svg {
+      display: none;
+    }
+
+    input:checked ~ svg {
+      display: none;
+    }
+
+    input:checked ~ svg + svg {
+      display: block;
+      color: var(--cva-secondary);
+    }
+
+    input:focus-visible ~ svg:first-of-type {
+      outline: 2px solid var(--cva-secondary);
+    }
+  }
+
+  // ---- Ruestung ----
+  .rz {
+    display: grid;
+    grid-template-columns: 56px 56px minmax(80px, 1fr) 42px 42px 90px 28px;
+    align-items: center;
+
+    .rz-z {
+      border-right: 1px solid var(--cva-surface);
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  .rz-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .rz-zeile {
+    position: relative;
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 16px;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    .rz-zone,
+    .rz-wurf {
+      font-size: 16px;
+    }
+  }
+
+  .rz-text {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    align-items: center;
+
+    .rz-zone {
+      border-right: 1px solid var(--cva-surface);
+    }
+
+    input {
+      text-align: left;
+    }
+  }
+
+  .rz-name input {
+    text-align: left;
+  }
+
+  .rz-beschr,
+  .vz-beschr {
+    display: none;
+    padding: 2px 6px 4px 60px;
+    border-top: 1px dashed var(--cva-text-light);
+
+    input {
+      text-align: left;
+    }
+  }
+
+  .vz-beschr {
+    padding-left: 6px;
+    font-size: 12px;
+  }
+
+  // Aufklapp-Pfeil: Checkbox (unsichtbar) + Icon; zu = rechts, offen = unten
+  .rz-zeile > input[type='checkbox'],
+  .vz-zeile > input[type='checkbox'] {
+    position: absolute;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .rz-zeile > input[type='checkbox'] {
+    top: 2px;
+    right: 2px;
+  }
+
+  .vz-zeile > input[type='checkbox'] {
+    top: 2px;
+    left: 0;
+  }
+
+  .rz-zeile > svg,
+  .vz-zeile > svg {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    color: var(--cva-surface);
+    pointer-events: none;
+    transform: rotate(-90deg);
+  }
+
+  .rz-zeile > svg {
+    top: 2px;
+    right: 2px;
+  }
+
+  .vz-zeile > svg {
+    top: 2px;
+    left: 0;
+  }
+
+  .rz-zeile > input:checked + svg,
+  .vz-zeile > input:checked + svg {
+    transform: none;
+  }
+
+  .rz-zeile > input:checked ~ .rz-beschr,
+  .vz-zeile > input:checked ~ .vz-beschr {
+    display: block;
+  }
+
+  .rz-zeile > input:focus-visible + svg,
+  .vz-zeile > input:focus-visible + svg {
+    outline: 2px solid var(--cva-secondary);
+  }
+
+  // ---- Magische Gegenstaende ----
+  .magisch .mg {
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .mg-reihe {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+  }
+
+  .mg-z {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: 2px 3px;
+    border-right: 1px solid var(--cva-surface);
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .mg-name {
+    flex: 1 1 140px;
+  }
+
+  .mg-kurz {
+    flex: 0 0 48px;
+  }
+
+  .mg-mittel {
+    flex: 1 1 100px;
+  }
+
+  .mg-kosten {
+    flex: 0 0 150px;
+  }
+
+  .mg-verwendung {
+    flex: 2 1 220px;
+  }
+
+  .mg-werk {
+    flex: 0 0 52px;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .mg-l {
+    color: var(--cva-text-light);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .mg-namefeld {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    input[type='text'] {
+      text-align: left;
+    }
+  }
+
+  .kosten-felder {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+
+    input[type='number'] {
+      flex: 1 1 36px;
+    }
+
+    select {
+      flex: 0 0 48px;
+      width: 48px;
+    }
+
+    input[type='checkbox'] {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+  }
+
+  .buff-z {
+    flex: 1 1 130px;
+  }
+
+  .fert-z {
+    flex: 1 1 150px;
+  }
+
+  .buff-wert {
+    display: flex;
+    gap: 2px;
+
+    select {
+      flex: 1 1 70px;
+    }
+
+    input[type='number'] {
+      flex: 0 0 36px;
+      width: 36px;
+    }
+  }
+
+  .fert-wahl {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .picker-knopf,
+  .artefakt-knopf {
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-secondary);
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+
+    svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: 1px solid var(--cva-text-light);
+    }
+  }
+
+  .artefakt-knopf {
+    border: 1px solid var(--cva-secondary);
+    padding: 0 8px;
+  }
+
+  .verw-felder {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .verw-zahl {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+
+    input[type='number'] {
+      width: 34px;
+    }
+  }
+
+  .mg-beschreibung {
+    display: flex;
+    align-items: center;
+    padding: 2px 3px;
+
+    input[type='text'] {
+      flex: 1 1 auto;
+      text-align: left;
+    }
+
+    select {
+      flex: 0 0 96px;
+      width: 96px;
+      text-align: right;
+      text-align-last: right;
+    }
+  }
+
+  // Typ-Umschaltung: versteckter Spiegel des Typ-Selects steuert die Spalten
+  .magisch .t-talisman,
+  .magisch .t-glyphe,
+  .magisch .t-artefakt,
+  .magisch .t-relikt {
+    display: none;
+  }
+
+  @each $typ in talisman, glyphe, artefakt, relikt {
+    .magisch .typ-wert[value='#{$typ}'] ~ .mg .t-#{$typ} {
+      display: flex;
+    }
+  }
+
+  // ---- Verbrauchsgegenstaende ----
+  .vz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 36px;
+    align-items: center;
+
+    .vz-z {
+      border-right: 1px solid var(--cva-surface);
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  .vz-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+
+    .vz-name {
+      text-align: left;
+    }
+  }
+
+  .vz-zeile {
+    position: relative;
+    border-bottom: 1px solid var(--cva-surface);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    .vz-name input {
+      padding-left: 26px;
+      text-align: left;
+    }
+  }
+
+  // ---- Anderes ----
+  .anderes-titel {
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .anderes textarea {
+    display: block;
+    min-height: 220px;
+    padding: 6px;
+    text-align: left;
+    resize: vertical;
+  }
+
+  // ---- Geld, Traglast ----
+  .geld-box {
+    border: 1px solid var(--cva-surface);
+    padding: 4px 6px;
+    text-align: center;
+
+    input[type='number'] {
+      font-size: 32px;
+      -moz-appearance: auto;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: inline-block;
+        opacity: 1;
+      }
+    }
+  }
+
+  .traglast-box input[type='number'] {
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      display: none;
+    }
+  }
+
+  .geld-label {
+    color: var(--cva-text-light);
+    font-size: 16px;
+  }
+
+  .ar-rechts {
+    gap: 0;
+
+    .geld-box + .geld-box {
+      border-top: 0;
+    }
+  }
+}

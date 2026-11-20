@@ -12,7 +12,7 @@ const skript = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1]
 const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
   const werte = { ...attrs };
   const handler = {};
-  const log = { startRoll: [], finishRoll: [], setAttrs: [], fehler: [] };
+  const log = { startRoll: [], finishRoll: [], setAttrs: [], fehler: [], reihenfolge: [] };
   const roll20 = {
     _: require('underscore'),
     console: { log() {}, warn() {}, info() {}, error: (...a) => log.fehler.push(a.join(' ')) },
@@ -25,11 +25,19 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
     },
     setAttrs: (obj, opt, cb) => {
       log.setAttrs.push(obj);
+      log.reihenfolge.push('setAttrs');
       Object.assign(werte, obj);
       const c = typeof opt === 'function' ? opt : cb;
       if (c) c();
     },
-    getSectionIDs: (_s, cb) => cb([]),
+    getSectionIDs: (s, cb) => {
+      const ids = new Set();
+      for (const n of Object.keys(werte)) {
+        const m = n.match(new RegExp('^' + s + '_(-[^_]+)_'));
+        if (m) ids.add(m[1]);
+      }
+      cb([...ids]);
+    },
     generateRowID: () => '-Ntest',
     removeRepeatingRow() {},
     setSectionOrder() {},
@@ -37,6 +45,7 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
     getTranslationLanguage: () => 'de',
     startRoll: (text, cb) => {
       log.startRoll.push(text);
+      log.reihenfolge.push('startRoll');
       const r = { rollId: 'r1', results: { erfolge: { dice: wuerfel, result: wuerfel.length } } };
       return cb ? (cb(r), undefined) : Promise.resolve(r);
     },
@@ -48,9 +57,13 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
   return { handler, log, werte };
 };
 
+// Roll20-Eventname fuer Knoepfe in Repeating Sections: clicked:repeating_<section>:<knopf>,
+// triggerName des Events: clicked:repeating_<section>_<rowId>_<knopf> (so wertet K-Scaffold es aus).
 const klick = async (bogen, name) => {
-  const fn = bogen.handler[`clicked:${name}`];
-  expect(fn, `Handler clicked:${name}`).toBeTypeOf('function');
+  const rep = name.match(/^(repeating_[^_]+)_([^_]+)_(.+)$/);
+  const ereignis = rep ? `clicked:${rep[1]}:${rep[3]}` : `clicked:${name}`;
+  const fn = bogen.handler[ereignis];
+  expect(fn, `Handler ${ereignis}`).toBeTypeOf('function');
   fn({ triggerName: `clicked:${name}`, sourceAttribute: `clicked:${name}` });
   await new Promise((r) => setTimeout(r, 20));
 };
@@ -85,5 +98,88 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.log.fehler).toEqual([]);
     expect(b.log.startRoll[0]).toContain('{{warnung=Keine Würfel}}');
     expect(b.log.finishRoll[0].computed.fehlschlag).toBe(1);
+  });
+
+  test('Waffe aus Repeating-Zeile, nicht erprobt: 4 Sechser sind kein ausgezeichneter Erfolg', async () => {
+    const b = bogenLaden({
+      attrs: {
+        athletik_fw: '2', staerke: '1',
+        'repeating_waffen_-Nw1_name': 'Großschwert', 'repeating_waffen_-Nw1_fertigkeit': 'athletik',
+        'repeating_waffen_-Nw1_gs': '3', 'repeating_waffen_-Nw1_erprobt': '0',
+      },
+      wuerfel: [6, 6, 6, 6],
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_waffen_-Nw1_waffe-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{name=Großschwert}}');
+    expect(b.log.startRoll[0]).toContain('[[3d6]]');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 4, ausgezeichnet: 0, erfolg: 1 });
+    expect(b.log.finishRoll[0].computed.schaden).toBe(7);
+  });
+
+  test('Talisman: Kosten werden vor dem Wurf abgebucht', async () => {
+    const b = bogenLaden({
+      attrs: {
+        athletik_fw: '2', staerke: '1', mana: '5',
+        'repeating_magisch_-Nt1_typ': 'talisman', 'repeating_magisch_-Nt1_name': 'Geschoss',
+        'repeating_magisch_-Nt1_fertigkeit': 'athletik', 'repeating_magisch_-Nt1_kosten': '2',
+        'repeating_magisch_-Nt1_kosten_ressource': 'ma', 'repeating_magisch_-Nt1_kosten_abziehen': '1',
+        'repeating_magisch_-Nt1_gs': '2',
+      },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Nt1_talisman-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.mana).toBe(3);
+    expect(b.log.reihenfolge.indexOf('setAttrs')).toBeLessThan(b.log.reihenfolge.indexOf('startRoll'));
+    expect(b.log.startRoll[0]).toContain('{{kosten=2 MA}}');
+  });
+
+  test('Picker: öffnen lädt die Liste, übernehmen schreibt Liste und Anzeige', async () => {
+    const b = bogenLaden({
+      attrs: { 'repeating_magisch_-Np1_fertigkeiten': 'athletik,zaehigkeit', 'repeating_magisch_-Np1_name': 'X' },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Np1_picker-oeffnen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.picker_ziel).toBe('repeating_magisch_-Np1_fertigkeiten');
+    expect(b.werte.picker_offen).toBe(1);
+    expect(b.werte.picker_athletik).toBe(1);
+    expect(b.werte.picker_zaehigkeit).toBe(1);
+    expect(b.werte.picker_musik).toBe(0);
+    b.werte.picker_musik = '1';
+    await klick(b, 'picker-uebernehmen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte['repeating_magisch_-Np1_fertigkeiten']).toBe('athletik,zaehigkeit,musik');
+    expect(b.werte['repeating_magisch_-Np1_fertigkeiten_anzeige']).toBe('Athletik, Zähigkeit, Musik');
+    expect(b.werte.picker_offen).toBe(0);
+  });
+
+  test('Picker abbrechen ändert die Zeile nicht', async () => {
+    const b = bogenLaden({ attrs: { 'repeating_magisch_-Np1_fertigkeiten': 'athletik', picker_offen: '1', picker_ziel: 'repeating_magisch_-Np1_fertigkeiten', picker_musik: '1' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'picker-abbrechen');
+    expect(b.werte['repeating_magisch_-Np1_fertigkeiten']).toBe('athletik');
+    expect(b.werte.picker_offen).toBe(0);
+  });
+
+  test('Artefakt benutzen: -1 Verwendung, bei 0 Warnung', async () => {
+    const b = bogenLaden({
+      attrs: {
+        'repeating_magisch_-Na1_typ': 'artefakt', 'repeating_magisch_-Na1_name': 'Stab',
+        'repeating_magisch_-Na1_verwendungen': '1', 'repeating_magisch_-Na1_verwendungen_max': '1',
+        'repeating_magisch_-Na1_beschreibung': 'Boom',
+      },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Na1_artefakt-benutzen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte['repeating_magisch_-Na1_verwendungen']).toBe(0);
+    expect(b.log.startRoll[0]).toContain('{{info=Verwendungen: 0/1}}');
+    expect(b.log.startRoll[0]).toContain('{{beschreibung=Boom}}');
+    await klick(b, 'repeating_magisch_-Na1_artefakt-benutzen');
+    expect(b.werte['repeating_magisch_-Na1_verwendungen']).toBe(0);
+    expect(b.log.startRoll[1]).toContain('Keine Verwendungen übrig');
   });
 });

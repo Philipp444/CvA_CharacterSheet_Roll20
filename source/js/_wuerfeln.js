@@ -35,9 +35,46 @@ const wurfDatenLaden = (quelle, attributes) => {
         basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt, typText: 'Fertigkeit',
       };
     }
+    case 'repeating':
+      return repeatingWurfDaten(q, daten_, attributes);
     default:
       return daten_;
   }
+};
+
+// Zeile einer Repeating Section (Waffe, magischer Gegenstand) -> WurfDaten.
+const repeatingWurfDaten = (q, daten_, attributes) => {
+  const p = `${q.section}_${q.rowId}_`;
+  const g = (feld) => attributes[p + feld];
+  // GS/RW sind Textfelder: "-" oder leer = kein Schaden
+  const gsWert = (v) => (/^-?\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? v : null);
+  const fertigkeit = (key) => {
+    const w = key ? fertigkeitWerte(key, attributes) : null;
+    return w
+      ? { fertigkeitKey: key, fertigkeitName: w.name, basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt }
+      : { fertigkeitKey: '', fertigkeitName: '', basisWuerfel: 0, fuenfZaehlt: false };
+  };
+  if (q.section === 'repeating_waffen') {
+    // Erprobt gilt nur fuer Waffen (Spec 5.1.4); Waffen haben keine Kosten.
+    return {
+      ...daten_, ...fertigkeit(g('fertigkeit')), name: g('name') || 'Waffe', gs: gsWert(g('gs')),
+      erprobt: regeln.istAn(g('erprobt')), typText: 'Waffe',
+    };
+  }
+  if (q.section === 'repeating_magisch') {
+    const typ = g('typ') || 'talisman';
+    const abziehen = g('kosten_abziehen');
+    const basis = { ...daten_, name: g('name') || 'Gegenstand', beschreibung: g('beschreibung') || '' };
+    if (typ !== 'talisman') return { ...basis, typText: typ.charAt(0).toUpperCase() + typ.slice(1) };
+    return {
+      ...basis, ...fertigkeit(g('fertigkeit')), gs: gsWert(g('gs')), typText: 'Talisman',
+      kosten: {
+        wert: g('kosten'), ressource: g('kosten_ressource') || 'st',
+        abziehen: abziehen === undefined || abziehen === '' ? true : regeln.istAn(abziehen),
+      },
+    };
+  }
+  return daten_;
 };
 
 // Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11), synchron ueber den Proxy.
@@ -107,4 +144,28 @@ const panelOeffnen = ({ trigger }) => {
   console.log('panelOeffnen', trigger && trigger.name, quelleAusKnopf(trigger));
 };
 
-k.registerFuncs({ wuerfelnDirekt, panelOeffnen });
+// Artefakt benutzen (Spec 7): -1 Verwendung (nicht unter 0), Beschreibung in den Chat, Kosten nach 5.4.
+const artefaktBenutzen = ({ trigger, attributes }) => {
+  const p = String(trigger.name).replace(/^clicked:/, '').replace(/artefakt-benutzen$/, '');
+  const g = (feld) => attributes[p + feld];
+  const uebrig = regeln.zahl(g('verwendungen'));
+  const max = regeln.zahl(g('verwendungen_max'));
+  const felder = [`{{name=${regeln.feldText(g('name') || 'Artefakt')}}}`];
+  if (uebrig <= 0) {
+    felder.push(`{{info=${regeln.feldText(`Verwendungen: 0/${max}`)}}}`, '{{warnung=Keine Verwendungen übrig}}');
+  } else {
+    const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: g('kosten_abziehen') === undefined || regeln.istAn(g('kosten_abziehen')) };
+    const warnung = kostenAbbuchen({ kosten }, {}, attributes);
+    attributes[`${p}verwendungen`] = uebrig - 1;
+    attributes.set();
+    felder.push(`{{info=${regeln.feldText(`Verwendungen: ${uebrig - 1}/${max}`)}}}`);
+    if (regeln.zahl(kosten.wert) > 0 && kosten.abziehen && ['st', 'fo', 'ma', 'my'].includes(kosten.ressource)) {
+      felder.push(`{{kosten=${regeln.zahl(kosten.wert)} ${kosten.ressource.toUpperCase()}}}`);
+    }
+    if (warnung) felder.push(`{{warnung=${regeln.feldText(warnung)}}}`);
+  }
+  if (g('beschreibung')) felder.push(`{{beschreibung=${regeln.feldText(g('beschreibung'))}}}`);
+  startRoll(`&{template:cva} ${felder.join(' ')}`, (roll) => finishRoll(roll.rollId));
+};
+
+k.registerFuncs({ wuerfelnDirekt, panelOeffnen, artefaktBenutzen });

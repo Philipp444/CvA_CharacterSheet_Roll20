@@ -1,1 +1,191 @@
-//- Platzhalter: wird von einem spaeteren Task gefuellt (ausruestung).
+//- Ausruestung-Tab nach docs/design/AusruestungTab.png: links Waffen, Ruestung, magische Gegenstaende;
+//- Mitte Verbrauchsgegenstaende + Anderes; rechts Geld und Traglast.
+.cva-ausruestung
+  .ar-links
+    //- Waffen
+    section.ar-block.waffen
+      .wz.wz-kopf
+        .wz-z.wz-name Name
+        .wz-z AP
+        .wz-z PA
+        .wz-z GS
+        .wz-z RW
+        .wz-z GK
+        .wz-z KX
+        .wz-z.wz-mod Modifikatoren
+        .wz-z W
+        .wz-z.wz-werk
+      +fieldset({name:'waffen'})
+        .wz-zeile
+          .wz-sichtbar
+            .wz.wz-wert
+              .wz-z.wz-name
+                +text({name:'name'})(title='Name der Waffe' aria-label='Name der Waffe')
+                +favoritStern()
+              .wz-z
+                +text({name:'ap'})(title='Aktionspunkte (AP)' aria-label='Aktionspunkte (AP)')
+              .wz-z
+                +text({name:'pa'})(title='Parade (PA)' aria-label='Parade (PA)')
+              .wz-z
+                +text({name:'gs'})(title='Grundschaden (GS)' aria-label='Grundschaden (GS)')
+              .wz-z
+                +text({name:'rw'})(title='Reichweite (RW)' aria-label='Reichweite (RW)')
+              .wz-z
+                +text({name:'gk'})(title='Gewichtsklasse (GK)' aria-label='Gewichtsklasse (GK)')
+              .wz-z
+                +text({name:'kx'})(title='Kritischer Wert (KX)' aria-label='Kritischer Wert (KX)')
+              .wz-z.wz-mod
+                +text({name:'modifikatoren'})(title='Modifikatoren' aria-label='Modifikatoren')
+              .wz-z
+                +wFeld()
+              .wz-z.wz-werk
+                +wuerfelKnoepfe({name:'waffe', beschriftung:'Waffe'})
+                //- Zahnrad (Checkbox + Icon) blendet Fertigkeit und Erprobt ein
+                span.wz-zahnrad
+                  +checkbox({name:'optionen', value:1})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
+                  include ../assets/gear.svg
+          .wz-optionen
+            label.wz-opt
+              span Fertigkeit
+              +fertigkeitWahl()
+            label.wz-opt
+              +checkbox({name:'erprobt', value:1})(title='Erprobt' aria-label='Erprobt')
+              span Erprobt
+
+    //- Ruestung (fest, vier Zonen)
+    section.ar-block.ruestung
+      .rz.rz-kopf
+        .rz-z.rz-zone Zone
+        .rz-z.rz-wurf Wurf
+        .rz-z.rz-name Name
+        .rz-z.rz-kl SR
+        .rz-z.rz-kl GK
+        .rz-z.rz-kat Kategorie
+        .rz-z.rz-pfeil
+      each zone in [['kopf','Kopf','6'],['torso','Torso','4-5'],['arme','Arme','2-3'],['beine','Beine','1']]
+        .rz-zeile
+          +checkbox({name:'ruestung_' + zone[0] + '_offen', value:1, class:'rz-offen'})(title='Beschreibung ' + zone[1] + ' aufklappen' aria-label='Beschreibung ' + zone[1] + ' aufklappen')
+          include ../assets/arrow.svg
+          .rz
+            .rz-z.rz-zone= zone[1]
+            .rz-z.rz-wurf= zone[2]
+            .rz-z.rz-name
+              +text({name:'ruestung_' + zone[0] + '_name'})(title='Rüstung ' + zone[1] aria-label='Rüstung ' + zone[1])
+            .rz-z.rz-kl
+              +number({name:'ruestung_' + zone[0] + '_sr', value:0, trigger:{affects:['kopf_' + zone[0] + '_sr']}})(title='Schutzrating ' + zone[1] aria-label='Schutzrating ' + zone[1])
+            .rz-z.rz-kl
+              +number({name:'ruestung_' + zone[0] + '_gk', value:0})(title='Gewichtsklasse ' + zone[1] aria-label='Gewichtsklasse ' + zone[1])
+            .rz-z.rz-kat
+              +select({name:'ruestung_' + zone[0] + '_kategorie'})(title='Kategorie ' + zone[1] aria-label='Kategorie ' + zone[1])
+                +option({value:'leicht', selected:''}) Leicht
+                +option({value:'mittel'}) Mittel
+                +option({value:'schwer'}) Schwer
+            .rz-z.rz-pfeil
+          .rz-beschr
+            +text({name:'ruestung_' + zone[0] + '_beschreibung'})(title='Beschreibung ' + zone[1] aria-label='Beschreibung ' + zone[1] placeholder='Beschreibung')
+      .rz-zeile.rz-text
+        .rz-z.rz-zone Krit
+        .rz-z.rz-breit
+          +text({name:'ruestung_krit', trigger:{affects:['kopf_krit']}})(title='Kritischer Treffer der Rüstung' aria-label='Kritischer Treffer der Rüstung')
+      .rz-zeile.rz-text
+        .rz-z.rz-zone Notiz
+        .rz-z.rz-breit
+          +text({name:'ruestung_notiz', trigger:{affects:['kopf_notiz']}})(title='Rüstungsnotiz' aria-label='Rüstungsnotiz')
+
+    //- Magische Gegenstaende
+    section.ar-block.magisch
+      +fieldset({name:'magisch'})
+        //- Versteckter Typ-Spiegel: CSS blendet die passenden Spalten je Typ ein
+        input.typ-wert(type='hidden' name='attr_typ' value='talisman')
+        .mg
+          .mg-reihe
+            .mg-z.mg-name
+              .mg-l Name
+              .mg-namefeld
+                +text({name:'name'})(title='Name des Gegenstands' aria-label='Name des Gegenstands')
+                +favoritStern()
+            //- Talisman und Artefakt: Kosten, AP
+            .mg-z.mg-kosten.t-talisman.t-artefakt
+              .mg-l Kosten
+              +kostenFelder()
+            .mg-z.mg-kurz.t-talisman.t-artefakt
+              .mg-l AP
+              +text({name:'ap'})(title='Aktionspunkte (AP)' aria-label='Aktionspunkte (AP)')
+            //- Talisman
+            .mg-z.mg-kurz.t-talisman
+              .mg-l GS
+              +text({name:'gs'})(title='Grundschaden (GS)' aria-label='Grundschaden (GS)')
+            .mg-z.mg-kurz.t-talisman
+              .mg-l RW
+              +text({name:'rw'})(title='Reichweite (RW)' aria-label='Reichweite (RW)')
+            .mg-z.mg-mittel.t-talisman
+              .mg-l Schadensart
+              +text({name:'schadensart'})(title='Schadensart' aria-label='Schadensart')
+            .mg-z.mg-mittel.t-talisman
+              .mg-l Fertigkeit
+              +fertigkeitWahl()
+            .mg-z.mg-kurz.t-talisman
+              .mg-l W
+              +wFeld()
+            .mg-z.mg-werk.t-talisman
+              +wuerfelKnoepfe({name:'talisman', beschriftung:'Talisman'})
+            //- Glyphe und Relikt: Buff, Fertigkeit/en
+            +buffFelder('', 't-glyphe t-relikt')
+            //- Glyphe
+            .mg-z.mg-mittel.t-glyphe
+              .mg-l Ladekosten
+              +text({name:'ladekosten'})(title='Ladekosten' aria-label='Ladekosten')
+            .mg-z.mg-mittel.t-glyphe
+              .mg-l Ladezeitpunkt
+              +text({name:'ladezeitpunkt'})(title='Ladezeitpunkt' aria-label='Ladezeitpunkt')
+            //- Artefakt
+            .mg-z.mg-verwendung.t-artefakt
+              .mg-l Verwendungen
+              .verw-felder
+                +text({name:'verwendungen_text'})(title='Verwendungen (Text, z. B. 1x pro Tag)' aria-label='Verwendungen (Text, z. B. 1x pro Tag)' placeholder='1x pro Tag')
+                span.verw-zahl
+                  +number({name:'verwendungen', value:0, min:'0'})(title='Verwendungen übrig' aria-label='Verwendungen übrig')
+                  span /
+                  +number({name:'verwendungen_max', value:0, min:'0'})(title='Verwendungen maximal' aria-label='Verwendungen maximal')
+                +action({name:'artefakt_benutzen', title:'Artefakt benutzen', class:'artefakt-knopf', trigger:{triggeredFuncs:['artefaktBenutzen']}})(aria-label='Artefakt benutzen') Benutzen
+          .mg-beschreibung
+            +text({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
+            +select({name:'typ'})(title='Typ des Gegenstands' aria-label='Typ des Gegenstands')
+              +option({value:'talisman', selected:''}) Talisman
+              +option({value:'glyphe'}) Glyphe
+              +option({value:'artefakt'}) Artefakt
+              +option({value:'relikt'}) Relikt
+
+  .ar-mitte
+    //- Verbrauchsgegenstaende
+    section.ar-block.verbrauch
+      .vz.vz-kopf
+        .vz-z.vz-name Name
+        .vz-z.vz-anzahl Anzahl
+        .vz-z.vz-stern
+      +fieldset({name:'verbrauch'})
+        .vz-zeile
+          +checkbox({name:'offen', value:1, class:'vz-offen'})(title='Beschreibung aufklappen' aria-label='Beschreibung aufklappen')
+          include ../assets/arrow.svg
+          .vz
+            .vz-z.vz-name
+              +text({name:'name'})(title='Name des Verbrauchsgegenstands' aria-label='Name des Verbrauchsgegenstands')
+            .vz-z.vz-anzahl
+              +number({name:'anzahl', value:1, min:'0'})(title='Anzahl' aria-label='Anzahl')
+            .vz-z.vz-stern
+              +favoritStern()
+          .vz-beschr
+            +text({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
+    //- Anderes
+    section.ar-block.anderes
+      .anderes-titel Anderes
+      +textarea({name:'anderes'})(title='Anderes' aria-label='Anderes')
+
+  .ar-rechts
+    each m in [['ruki','Ruki (Bronze)'],['dalsin','Dalsin (Silber)'],['tolvar','Tolvar (Gold)']]
+      .geld-box
+        +number({name:m[0], value:0})(title=m[1] aria-label=m[1])
+        .geld-label= m[1]
+    .geld-box.traglast-box
+      +number({name:'traglast', value:6, trigger:{calculation:'berechneTraglast'}})(readonly title='Traglast' aria-label='Traglast')
+      .geld-label Traglast

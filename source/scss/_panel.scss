@@ -1,0 +1,117 @@
+// Overlay-Grundstil (dunkle Karte mit goldenem Rand, zentriert ueber dem Bogen).
+// Wird vom Fertigkeiten-Picker (Task 7) und spaeter vom Wurf-Panel (Task 13) genutzt.
+@mixin panel {
+  // Overlay-Huelle: standardmaessig aus; Sichtbarkeit steuert ein Geschwister-Input (siehe Picker).
+  .cva-picker {
+    display: none;
+  }
+
+  .picker-offen[value='1'] ~ .cva-picker {
+    display: flex;
+  }
+
+  .cva-picker,
+  .cva-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    background: rgba(7, 28, 44, 0.7);
+  }
+
+  .cva-overlay-karte {
+    box-sizing: border-box;
+    width: min(92vw, 760px);
+    max-height: 90vh;
+    overflow: auto;
+    padding: 16px 20px;
+    border: 2px solid var(--cva-secondary);
+    background: var(--cva-primary);
+    color: var(--cva-surface);
+  }
+
+  .cva-overlay-titel {
+    margin: 0 0 12px;
+    color: var(--cva-secondary);
+    font-size: 24px;
+    font-weight: 400;
+    text-transform: none;
+  }
+
+  .cva-overlay-knoepfe {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .cva-knopf {
+    box-sizing: border-box;
+    min-width: 96px;
+    margin: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--cva-secondary);
+    border-radius: 0;
+    background: var(--cva-secondary);
+    color: var(--cva-primary);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: 2px solid var(--cva-surface);
+      outline-offset: 1px;
+    }
+  }
+
+  .cva-knopf-zweit {
+    background: transparent;
+    color: var(--cva-surface);
+  }
+
+  // Picker-Raster: vier Spalten (Staerke, Geschick, Geist, Seele)
+  .picker-raster {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 8px;
+
+    @media (max-width: 699px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    h4 {
+      margin: 0 0 4px;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--cva-surface);
+      color: var(--cva-secondary);
+      font-size: 16px;
+      font-weight: 400;
+      text-transform: none;
+    }
+  }
+
+  .picker-eintrag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 2px 0;
+    font-size: 14px;
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+  }
+
+  .picker-alle {
+    font-size: 16px;
+  }
+}
