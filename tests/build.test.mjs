@@ -18,10 +18,16 @@ describe('Build', () => {
   });
 
   test('alle sechs Tabs vorhanden', () => {
-    const html = lies('cva.html');
-    for (const name of ['Fertigkeiten', 'Kampf', 'Ausrüstung', 'Gaben', 'Talente', 'Bio']) {
-      expect(html, name).toContain(name);
-    }
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const beschriftungen = [...document.querySelectorAll('.tabs__button')].map((b) => b.textContent.trim());
+    expect(beschriftungen).toEqual(['Fertigkeiten', 'Kampf', 'Ausrüstung', 'Gaben', 'Talente', 'Bio']);
+  });
+
+  test('Schrift Inter wird per Google Fonts geladen', () => {
+    const css = lies('cva.css');
+    expect(css).toContain('fonts.googleapis.com');
+    expect(css).toContain('Inter');
+    expect(css.trimStart().startsWith('@import')).toBe(true);
   });
 
   test('keine doppelten Attributnamen außerhalb von Repeating Sections', () => {
