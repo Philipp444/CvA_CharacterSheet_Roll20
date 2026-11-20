@@ -66,7 +66,7 @@
       .kopf-ep-werte
         +number({name:'ep', value:0})(title='Erfahrungspunkte aktuell' aria-label='Erfahrungspunkte aktuell')
         span.kopf-trenner /
-        +number({name:'ep_gesamt', value:0})(title='Erfahrungspunkte gesamt' aria-label='Erfahrungspunkte gesamt')
+        +number({name:'ep_gesamt', value:0, trigger:{affects:['heldenchronik']}})(title='Erfahrungspunkte gesamt' aria-label='Erfahrungspunkte gesamt')
       .kopf-label Erfahrungspunkte (EP)
   .kopf-punkte
     span.kopf-punkte-label Aktionspunkte (AP)

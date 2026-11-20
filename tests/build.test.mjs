@@ -538,3 +538,54 @@ describe('Baum-Reiter Barrierefreiheit (Fix-Runde Task 9)', () => {
     expect(k.getAttribute('title')).toBe('Talentbaum anzeigen');
   });
 });
+
+describe('Bio-Tab (Task 10)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const bio = (d) => d.querySelector('.cva-bio');
+
+  test('feste Attribute vorhanden', () => {
+    const d = doc();
+    const n = new Set([...d.querySelectorAll('[name]')].map((e) => e.getAttribute('name')));
+    for (const e of ['heldenchronik', 'persoenlichkeit_1', 'persoenlichkeit_2', 'geschlecht', 'groesse', 'alter',
+      'aussehen', 'bild_url', 'backstory', 'notizen']) expect(n.has(`attr_${e}`), e).toBe(true);
+  });
+
+  test('Heldenchronik: 6 Spalten mit Namen und Bereichen, Hidden-Input vor der Tabelle', () => {
+    const d = doc();
+    const spalten = [...bio(d).querySelectorAll('.hc-stufe')];
+    expect(spalten.map((s) => s.querySelector('.hc-name').textContent.trim()))
+      .toEqual(daten.HELDENCHRONIK.map((s) => s.name));
+    expect(spalten.map((s) => s.querySelector('.hc-bereich').textContent.trim()))
+      .toEqual(['0-69', '70-139', '140-209', '210-279', '280-349', '350+']);
+    expect(spalten.map((s) => s.getAttribute('data-stufe'))).toEqual(daten.HELDENCHRONIK.map((s) => s.key));
+    const hidden = bio(d).querySelector('input[name="attr_heldenchronik"]');
+    expect(hidden.getAttribute('type')).toBe('hidden');
+    expect(hidden.compareDocumentPosition(bio(d).querySelector('.hc-tabelle')) & 4).toBeTruthy();
+  });
+
+  test('ep_gesamt stoesst heldenchronik an; CSS hebt die Stufe hervor', () => {
+    const html = lies('cva.html');
+    expect(html).toMatch(/heldenchronik/);
+    expect(html).toContain('berechneHeldenchronik');
+    const css = lies('cva.css');
+    for (const s of daten.HELDENCHRONIK) expect(css.replace(/"/g, '')).toContain(`.hc-wert[value=${s.key}] ~ .bio-chronik .hc-stufe[data-stufe=${s.key}]`);
+  });
+
+  test('alle Eingaben im Bio-Tab haben Titel oder aria-label; Textfelder sind textarea', () => {
+    const d = doc();
+    for (const e of bio(d).querySelectorAll('input:not([type=hidden]), textarea, select, button')) {
+      expect(e.getAttribute('title') || e.getAttribute('aria-label'), e.outerHTML).toBeTruthy();
+    }
+    for (const f of ['aussehen', 'backstory', 'notizen']) {
+      expect(bio(d).querySelector(`textarea[name="attr_${f}"]`), f).not.toBeNull();
+    }
+  });
+
+  test('Bild: nur URL-Feld, Hinweis und Platzhalterbox (kein img mit dynamischer Quelle)', () => {
+    const d = doc();
+    expect(bio(d).querySelector('input[name="attr_bild_url"]')).not.toBeNull();
+    expect(bio(d).querySelector('.bio-bild-platzhalter')).not.toBeNull();
+    expect(bio(d).textContent).toContain('Bild-URL (Anzeige im Roll20-Avatar)');
+    expect(bio(d).querySelector('img')).toBeNull();
+  });
+});

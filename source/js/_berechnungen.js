@@ -6,6 +6,7 @@
    - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast')
    - jeder <key>_gw -> affects: W-Felder aller Eintraege (berechneW); Fertigkeits-Select -> eigenes W
    - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung)
+   - ep_gesamt -> affects: heldenchronik (berechneHeldenchronik)
    - <key>_fw und Baum-Select leitfertigkeit -> affects: repeating_talentbaeume_$x_leitfertigkeit_fw (berechneLeitFw) */
 
 // Werte einer Fertigkeit aus K-Scaffold-`attributes` (oder einem Objekt) lesen: {gw, fuenfZaehlt, name} | null.
@@ -54,4 +55,7 @@ const spiegelRuestung = ({ trigger, attributes }) => {
   return quelle === undefined || quelle === null ? '' : quelle;
 };
 
-k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });
+// Heldenchronik-Stufe (Key) aus ep_gesamt; leer = 0 = geruecht. Ausloeser: ep_gesamt (affects heldenchronik).
+const berechneHeldenchronik = ({ attributes }) => regeln.heldenchronikStufe(attributes.ep_gesamt);
+
+k.registerFuncs({ berechneHeldenchronik, berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });

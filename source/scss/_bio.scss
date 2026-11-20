@@ -1,0 +1,137 @@
+// Bio-Tab nach docs/design/BackstoryTab.png. Heldenchronik-Stufe per Attributselektor auf den Hidden-Input.
+@mixin bio {
+  .cva-bio {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    @media (max-width: 899px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    input[type='text'],
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      margin: 0;
+      padding: 1px 3px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 16px;
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: -2px;
+      }
+    }
+
+    input[type='text'] {
+      height: auto;
+      text-align: left;
+    }
+
+    textarea {
+      min-height: 260px;
+      resize: vertical;
+    }
+  }
+
+  .bio-links,
+  .bio-rechts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .bio-titel {
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .bio-klein {
+    font-size: 12px;
+    color: var(--cva-text-light);
+    text-align: center;
+  }
+
+  .hc-tabelle {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .hc-stufe {
+    padding: 4px 2px;
+    text-align: center;
+    border-right: 1px solid var(--cva-surface);
+
+    &:last-child {
+      border-right: 0;
+    }
+  }
+
+  .hc-bereich {
+    font-size: 12px;
+    color: var(--cva-text-light);
+  }
+
+  .hc-wert[value='geruecht'] ~ .bio-chronik .hc-stufe[data-stufe='geruecht'],
+  .hc-wert[value='geschichte'] ~ .bio-chronik .hc-stufe[data-stufe='geschichte'],
+  .hc-wert[value='saga'] ~ .bio-chronik .hc-stufe[data-stufe='saga'],
+  .hc-wert[value='legende'] ~ .bio-chronik .hc-stufe[data-stufe='legende'],
+  .hc-wert[value='epos'] ~ .bio-chronik .hc-stufe[data-stufe='epos'],
+  .hc-wert[value='mythos'] ~ .bio-chronik .hc-stufe[data-stufe='mythos'] {
+    background: var(--cva-secondary);
+    color: var(--cva-primary);
+
+    .hc-bereich {
+      color: var(--cva-primary);
+    }
+  }
+
+  .bio-zeile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px;
+  }
+
+  .bio-eckdaten {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 4px 6px;
+  }
+
+  .bio-aussehen-bild {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .bio-aussehen textarea {
+    min-height: 140px;
+  }
+
+  .bio-bild {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bio-bild-platzhalter {
+    height: 140px;
+    background: var(--cva-text-light);
+    opacity: 0.5;
+  }
+
+  .bio-bild input[type='text'] {
+    border-bottom: 1px solid var(--cva-surface);
+  }
+}

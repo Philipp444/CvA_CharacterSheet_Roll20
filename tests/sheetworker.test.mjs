@@ -426,4 +426,16 @@ describe('Talente (Task 9)', () => {
     await aendern(b, `${B1}g2_t3_fertigkeit`, 'athletik');
     expect(b.werte[`${B1}g2_t3_w`]).toBe(3);
   });
+
+  test('Heldenchronik folgt ep_gesamt', async () => {
+    const b = bogenLaden({ attrs: { ep_gesamt: '0' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await aendern(b, 'ep_gesamt', '150');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.heldenchronik).toBe('saga');
+    await aendern(b, 'ep_gesamt', '');
+    expect(b.werte.heldenchronik).toBe('geruecht');
+    await aendern(b, 'ep_gesamt', '350');
+    expect(b.werte.heldenchronik).toBe('mythos');
+  });
 });

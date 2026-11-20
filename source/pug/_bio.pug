@@ -1,1 +1,45 @@
-//- Platzhalter: wird von einem spaeteren Task gefuellt (bio).
+//- Bio-Tab nach docs/design/BackstoryTab.png (Spec 6.7). Links Heldenchronik, Persoenlichkeit, Eckdaten, Aussehen + Bild;
+//- rechts Backstory und Notizen. Die aktuelle Stufe steht im Hidden-Input (vor der Tabelle) und wird per CSS hervorgehoben.
+- const hcBereiche = daten.HELDENCHRONIK.map((s, i) => { const n = daten.HELDENCHRONIK[i + 1]; return n ? `${s.ab}-${n.ab - 1}` : `${s.ab}+`; })
+.cva-bio
+  .bio-links
+    +hidden({name:'heldenchronik', value:'geruecht', class:'hc-wert', trigger:{calculation:'berechneHeldenchronik'}})
+    section.ar-block.bio-chronik
+      .bio-titel Heldenchronik
+      .hc-tabelle
+        each stufe, i in daten.HELDENCHRONIK
+          .hc-stufe(data-stufe=stufe.key)
+            .hc-name= stufe.name
+            .hc-bereich= hcBereiche[i]
+    section.ar-block.bio-persoenlichkeit
+      .bio-titel Persönlichkeitsmerkmale
+      .bio-zeile
+        +text({name:'persoenlichkeit_1'})(title='Persönlichkeitsmerkmal 1' aria-label='Persönlichkeitsmerkmal 1' placeholder='Merkmal')
+        span.bio-strich -
+        +text({name:'persoenlichkeit_2'})(title='Persönlichkeitsmerkmal 2' aria-label='Persönlichkeitsmerkmal 2' placeholder='Merkmal')
+    section.ar-block.bio-eckdaten
+      .bio-eck
+        +text({name:'geschlecht'})(title='Geschlecht' aria-label='Geschlecht')
+        .bio-klein Geschlecht
+      .bio-eck
+        +text({name:'groesse'})(title='Größe' aria-label='Größe')
+        .bio-klein Größe
+      .bio-eck
+        +text({name:'alter'})(title='Alter' aria-label='Alter')
+        .bio-klein Alter
+    .bio-aussehen-bild
+      section.ar-block.bio-aussehen
+        .bio-titel Aussehen
+        +textarea({name:'aussehen'})(title='Aussehen' aria-label='Aussehen')
+      .bio-bild
+        //- Roll20 erlaubt kein <img> mit Quelle aus einem Attribut: nur URL-Feld, Hinweis und Platzhalter.
+        .bio-bild-platzhalter
+        +text({name:'bild_url'})(title='Bild-URL' aria-label='Bild-URL' placeholder='https://...')
+        .bio-klein Bild-URL (Anzeige im Roll20-Avatar)
+  .bio-rechts
+    section.ar-block.bio-backstory
+      .bio-titel Backstory
+      +textarea({name:'backstory'})(title='Backstory' aria-label='Backstory')
+    section.ar-block.bio-notizen
+      .bio-titel Notizen
+      +textarea({name:'notizen'})(title='Notizen' aria-label='Notizen')
