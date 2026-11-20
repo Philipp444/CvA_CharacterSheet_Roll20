@@ -13,11 +13,11 @@ const lies = (datei) => readFileSync(new URL(datei, BUILD), 'utf8');
 // mehrfachen Namen erzeugt. Eintraege nur mit Begruendung ergaenzen.
 const ERLAUBTE_DOPPELTE = [];
 
-// W-Felder, die jeder <key>_gw neu berechnet (Waffen, Magie, Grundzauber, 18 Talent-Slots je Baum)
+// W-Felder, die jeder <key>_gw neu berechnet (Waffen, Magie, Grundzauber, Standardzauber, 18 Talent-Slots je Baum)
 const SLOTS = [];
 for (let g = 1; g <= 4; g++) for (let n = 1; n <= 4; n++) SLOTS.push(`g${g}_t${n}`);
 SLOTS.push('g5_t1', 'g5_t2');
-const W_ALLE = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w',
+const W_ALLE = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w', 'repeating_standardzauber_$x_w',
   ...SLOTS.map((s) => `repeating_talentbaeume_$x_${s}_w`)];
 
 describe('Build', () => {
@@ -587,5 +587,138 @@ describe('Bio-Tab (Task 10)', () => {
     expect(bio(d).querySelector('.bio-bild-platzhalter')).not.toBeNull();
     expect(bio(d).textContent).toContain('Bild-URL (Anzeige im Roll20-Avatar)');
     expect(bio(d).querySelector('img')).toBeNull();
+  });
+});
+
+describe('Kampf-Tab (Task 12)', () => {
+  const regeln = createRequire(import.meta.url)('../source/js/regeln.cjs');
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const json = (schluessel) => {
+    const m = lies('cva.html').match(new RegExp(`"${schluessel.replaceAll('$', '\\$')}":(\\{[^}]*\\})`));
+    return m ? JSON.parse(m[1]) : null;
+  };
+  const casc = (n) => json(`attr_${n}`);
+  const SPIEGEL = ['repeating_favwaffen', 'repeating_favtalente', 'repeating_favverbrauch', 'repeating_favmagisch'];
+
+  test('Zustände: Textarea oben im Tab über die volle Breite, beschriftet', () => {
+    const tab = doc().querySelector('.cva-kampf');
+    expect(tab).not.toBeNull();
+    const zust = tab.querySelector('.kt-zustaende');
+    expect(zust).not.toBeNull();
+    expect(tab.firstElementChild).toBe(zust);
+    expect(zust.querySelector('textarea[name="attr_zustaende"]')).not.toBeNull();
+    expect(zust.textContent).toContain('Zustände');
+  });
+
+  test('Überschriften wie im Design', () => {
+    const text = doc().querySelector('.cva-kampf').textContent;
+    for (const t of ['Waffen:', 'Favoriten Gaben/Talente:', 'Standardzauber:', 'Ausrüstung:', 'Magische Gegenstände:']) expect(text).toContain(t);
+  });
+
+  test('alle vier Spiegel-Sections existieren mit quelle und Anzeige-Feldern (Feldliste aus regeln.SPIEGEL_FELDER)', () => {
+    const d = doc();
+    expect(Object.keys(regeln.SPIEGEL_FELDER)).toEqual(SPIEGEL);
+    for (const s of SPIEGEL) {
+      const fs = d.querySelector(`.cva-kampf fieldset.${s}`);
+      expect(fs, s).not.toBeNull();
+      expect(fs.querySelector('input[type="hidden"][name="attr_quelle"]'), `${s} quelle`).not.toBeNull();
+      for (const f of regeln.SPIEGEL_FELDER[s]) expect(fs.querySelector(`[name="attr_${f}"]`), `${s} ${f}`).not.toBeNull();
+      // Spiegel lassen sich nicht selbst favorisieren
+      expect(fs.querySelector('[name="attr_favorit"]'), `${s} favorit`).toBeNull();
+    }
+  });
+
+  test('K-Scaffold lädt jedes Spiegel-Feld und jedes vom Abgleich gelesene Quellfeld (sonst nicht idempotent)', () => {
+    const html = lies('cva.html');
+    const felder = (s) => {
+      const m = html.match(new RegExp(String.raw`\{"section":"${s}","fields":(\[[^\]]*\])\}`));
+      return m ? JSON.parse(m[1]) : [];
+    };
+    for (const s of SPIEGEL) for (const f of ['quelle', ...regeln.SPIEGEL_FELDER[s]]) expect(felder(s), `${s} ${f}`).toContain(f);
+    const quellen = {
+      repeating_waffen: ['favorit', 'name', 'ap', 'pa', 'gs', 'rw', 'gk', 'kx', 'modifikatoren', 'fertigkeit'],
+      repeating_verbrauch: ['favorit', 'name', 'anzahl', 'beschreibung'],
+      repeating_magisch: ['favorit', 'typ', 'name', 'kosten', 'kosten_ressource', 'ap', 'gs', 'rw', 'schadensart', 'fertigkeit', 'beschreibung',
+        'verwendungen', 'verwendungen_max', 'verwendungen_text', 'buff_art', 'buff_wert', 'buff_text', 'fertigkeiten', 'ladekosten', 'ladezeitpunkt'],
+      repeating_gaben: ['favorit', 'typ', 'name', 'beschreibung'],
+      repeating_grundzauber: ['favorit', 'name', 'kosten', 'kosten_ressource', 'fertigkeit', 'beschreibung'],
+      repeating_talentbaeume: ['g1_t1_favorit', 'g1_t1_typ', 'g1_t1_erlernt', 'g1_t1_name', 'g1_t1_kosten', 'g1_t1_kosten_ressource', 'g1_t1_ap',
+        'g1_t1_gs', 'g1_t1_rw', 'g1_t1_schadensart', 'g1_t1_fertigkeit', 'g1_t1_beschreibung', 'g3_t4_typ', 'g5_t2_favorit'],
+    };
+    for (const [s, fs] of Object.entries(quellen)) for (const f of fs) expect(felder(s), `${s} ${f}`).toContain(f);
+  });
+
+  test('Spiegelfelder sind readonly (einzige Ausnahme: Aufklapp-Schalter im Ausrüstungs-Spiegel)', () => {
+    const d = doc();
+    for (const s of SPIEGEL) {
+      const offen = [...d.querySelectorAll(`fieldset.${s} :is(input, textarea, select)`)]
+        .filter((e) => e.type !== 'hidden' && !e.hasAttribute('readonly'))
+        .map((e) => e.getAttribute('name'));
+      expect(offen, s).toEqual(s === 'repeating_favverbrauch' ? ['attr_offen'] : []);
+      expect(d.querySelectorAll(`fieldset.${s} select`).length, `${s} select`).toBe(0);
+    }
+  });
+
+  test('Spiegel-Knöpfe: Stern entfernt Favorit, Würfel, In den Chat, Benutzen', () => {
+    const d = doc();
+    for (const s of SPIEGEL) {
+      const stern = d.querySelector(`fieldset.${s} button[name="act_fav-entfernen"]`);
+      expect(stern, s).not.toBeNull();
+      expect(stern.getAttribute('aria-label')).toBe('Favorit entfernen');
+      expect(json(`act_${s}_$x_fav-entfernen`)?.triggeredFuncs, s).toEqual(['favoritEntfernen']);
+    }
+    for (const s of ['repeating_favwaffen', 'repeating_favtalente', 'repeating_favmagisch']) {
+      expect(d.querySelector(`fieldset.${s} button[name="act_fav-wuerfeln"]`), s).not.toBeNull();
+      expect(d.querySelector(`fieldset.${s} button[name="act_fav-panel"]`), s).not.toBeNull();
+    }
+    expect(d.querySelector('fieldset.repeating_favtalente button[name="act_text-senden"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_favmagisch button[name="act_artefakt-benutzen"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_favverbrauch button[name="act_fav-wuerfeln"]')).toBeNull();
+  });
+
+  test('Standardzauber: Felder, Fertigkeit-Auswahl, W berechnet, Würfel', () => {
+    const d = doc();
+    const fs = d.querySelector('.cva-kampf fieldset.repeating_standardzauber');
+    expect(fs).not.toBeNull();
+    for (const f of ['name', 'ap', 'gs', 'rw', 'schadensart', 'fertigkeit', 'w', 'beschreibung']) {
+      expect(fs.querySelector(`[name="attr_${f}"]`), f).not.toBeNull();
+    }
+    const opts = [...fs.querySelectorAll('select[name="attr_fertigkeit"] option')].map((o) => o.textContent.trim());
+    expect(opts).toEqual(['Keine', ...daten.FERTIGKEITEN.map((f) => f.name)]);
+    expect(fs.querySelector('input[name="attr_w"]').hasAttribute('readonly')).toBe(true);
+    expect(fs.querySelector('button[name="act_standardzauber-wuerfeln"]')).not.toBeNull();
+    expect(fs.querySelector('button[name="act_standardzauber-panel"]')).not.toBeNull();
+    expect(casc('repeating_standardzauber_$x_fertigkeit').affects).toEqual(['repeating_standardzauber_$x_w']);
+    expect(casc('repeating_standardzauber_$x_w').calculation).toBe('berechneW');
+    expect(casc('athletik_gw').affects).toContain('repeating_standardzauber_$x_w');
+  });
+
+  test('Favoriten-Sterne aller Quellen lösen favoritUmschalten aus; Löschen von Quellzeilen favoritenAbgleichen', () => {
+    for (const n of ['repeating_waffen_$x_favorit', 'repeating_verbrauch_$x_favorit', 'repeating_magisch_$x_favorit',
+      'repeating_gaben_$x_favorit', 'repeating_grundzauber_$x_favorit', 'repeating_talentbaeume_$x_g1_t1_favorit',
+      'repeating_talentbaeume_$x_g5_t2_favorit', 'kulturmerkmal_favorit', 'volksmerkmal_favorit']) {
+      expect(casc(n)?.triggeredFuncs, n).toEqual(['favoritUmschalten']);
+    }
+    for (const s of ['waffen', 'verbrauch', 'magisch', 'gaben', 'grundzauber', 'talentbaeume']) {
+      const f = json(`fieldset_repeating_${s}`);
+      expect(f, s).not.toBeNull();
+      expect(f.triggeredFuncs, s).toEqual(['favoritenAbgleichen']);
+      expect(f.listener, s).toBe(`remove:repeating_${s}`);
+    }
+  });
+
+  test('alle Eingaben und Knöpfe im Tab haben Titel oder aria-label', () => {
+    const tab = doc().querySelector('.cva-kampf');
+    const ohne = [...tab.querySelectorAll('input, button, select, textarea')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('CSS: Hinzufügen/Ändern der Spiegel ausgeblendet, Knöpfe je aktion, kein :has', () => {
+    const css = lies('cva.css');
+    for (const s of SPIEGEL) expect(css).toMatch(new RegExp(`\\.repcontrol\\[data-groupname=["']?${s}["']?\\]`));
+    expect(css).toMatch(/\.aktion-wert\[value=["']?wurf["']?\]/);
+    expect(css).not.toContain(':has(');
   });
 });

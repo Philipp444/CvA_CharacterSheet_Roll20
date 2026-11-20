@@ -80,6 +80,13 @@ const repeatingWurfDaten = (q, daten_, attributes) => {
       ...basis, ...fertigkeitTeil(g('fertigkeit'), attributes), gs: gsWert(g('gs')), typText: 'Talisman', kosten: kostenTeil(g),
     };
   }
+  if (q.section === 'repeating_standardzauber') {
+    // Standardzauber (Kampf-Tab, Spec 6.3): Fertigkeit -> W, Schaden ueber GS, keine Kosten.
+    return {
+      ...daten_, ...fertigkeitTeil(g('fertigkeit'), attributes), name: g('name') || 'Standardzauber', gs: gsWert(g('gs')),
+      typText: 'Standardzauber',
+    };
+  }
   if (q.section === 'repeating_grundzauber') {
     // Grundzauber (Spec 6.6): Fertigkeit -> W, optionale Kosten, kein GS.
     return {
@@ -147,8 +154,11 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   }
 };
 
+// Spiegelzeilen im Kampf-Tab wuerfeln ueber ihre `quelle` (klickQuelle, js/_favoriten.js);
+// verwaiste Spiegel melden "Eintrag nicht mehr vorhanden" ohne Wuerfel.
 const wuerfelnDirekt = ({ trigger, attributes }) => {
-  const quelle = quelleAusKnopf(trigger);
+  const { quelle, verwaist } = klickQuelle(trigger, attributes);
+  if (verwaist) return verwaistMelden(verwaist, attributes);
   if (!quelle) return;
   const wurf = wurfDatenLaden(quelle, attributes);
   // Nicht erlernte Talente und Boni/Passiv sind nicht wuerfelbar (Spec 6.6) -> kein Wurf, keine Kosten.
@@ -157,13 +167,20 @@ const wuerfelnDirekt = ({ trigger, attributes }) => {
 };
 
 // Task 13 ersetzt den Rumpf (Wurf-Panel).
-const panelOeffnen = ({ trigger }) => {
-  console.log('panelOeffnen', trigger && trigger.name, quelleAusKnopf(trigger));
+const panelOeffnen = ({ trigger, attributes }) => {
+  const { quelle, verwaist } = klickQuelle(trigger, attributes);
+  if (verwaist) return verwaistMelden(verwaist, attributes);
+  console.log('panelOeffnen', trigger && trigger.name, quelle);
 };
 
 // Artefakt benutzen (Spec 7): -1 Verwendung (nicht unter 0), Beschreibung in den Chat, Kosten nach 5.4.
+// Aus dem Kampf-Tab (Spiegelzeile) wird die Quellzeile ueber `quelle` aufgeloest.
 const artefaktBenutzen = ({ trigger, attributes }) => {
-  const p = String(trigger.name).replace(/^clicked:/, '').replace(/artefakt-benutzen$/, '');
+  const spiegel = spiegelKlick(trigger, attributes);
+  if (spiegel && !spiegel.quelle) return verwaistMelden(spiegel, attributes);
+  const p = spiegel
+    ? `${spiegel.quelle.replace(':', '_')}_`
+    : String(trigger.name).replace(/^clicked:/, '').replace(/artefakt-benutzen$/, '');
   const g = (feld) => attributes[p + feld];
   const uebrig = regeln.zahl(g('verwendungen'));
   const max = regeln.zahl(g('verwendungen_max'));
@@ -174,6 +191,8 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
     const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')) };
     const { text: kostenText, warnung } = kostenAnwenden([kosten], '', attributes);
     attributes[`${p}verwendungen`] = uebrig - 1;
+    // Verwendungen stehen im Spiegel (Info) -> stille Aenderung selbst abgleichen
+    favoritenAbgleichen({ attributes });
     attributes.set();
     felder.push(`{{info=${regeln.feldText(`Verwendungen: ${uebrig - 1}/${max}`)}}}`);
     if (kostenText) felder.push(`{{kosten=${regeln.feldText(kostenText)}}}`);
@@ -184,7 +203,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
 };
 
 // Text-Daten eines Eintrags (Gabe, Volks-/Kulturmerkmal) -> {name, beschreibung, typText} oder null.
-// Text-Talente (art 'talent', Typ text) liefern Name + Beschreibung (fuer spaetere Chat-Knoepfe).
+// Text-Talente (art 'talent', Typ text, erlernt) liefern Name + Beschreibung (Chat-Knoepfe, z. B. im Kampf-Tab).
 const textDatenLaden = (quelle, attributes) => {
   const q = regeln.quelleParsen(quelle);
   if (!q) return null;
@@ -198,7 +217,8 @@ const textDatenLaden = (quelle, attributes) => {
   }
   if (q.art === 'talent' && q.section === 'repeating_talentbaeume') {
     const p = `${q.section}_${q.rowId}_${q.slot}_`;
-    if (String(attributes[`${p}typ`]) !== 'text') return null;
+    // Wie wurfDatenLaden: nur erlernte Text-Talente (nicht erlernt -> kein Chat)
+    if (String(attributes[`${p}typ`]) !== 'text' || !regeln.istAn(attributes[`${p}erlernt`])) return null;
     return { name: attributes[`${p}name`] || 'Talent', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Text' };
   }
   return null;
@@ -207,7 +227,8 @@ const textDatenLaden = (quelle, attributes) => {
 // Aktion textSenden: schickt Name + Beschreibung ohne Wuerfel in den Chat (Template cva).
 // Die Quelle kommt aus dem Knopfnamen (regeln.quelleAusKnopf: text-senden).
 const textSenden = ({ trigger, attributes }) => {
-  const quelle = quelleAusKnopf(trigger);
+  const { quelle, verwaist } = klickQuelle(trigger, attributes);
+  if (verwaist) return verwaistMelden(verwaist, attributes);
   const t = quelle && textDatenLaden(quelle, attributes);
   if (!t) return;
   startRoll(regeln.textTemplate(t.name, t.beschreibung, t.typText), (roll) => finishRoll(roll.rollId));

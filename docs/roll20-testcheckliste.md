@@ -30,3 +30,17 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 - [ ] Grundzauber: "Grundzauber hinzufügen" legt eine Karte an (zwei Spalten); Zahnrad blendet Kosten ein; Würfeln nutzt W der Fertigkeit. Löschen über Roll20 "Modify".
 - [ ] Bei vielen Bäumen (> 6) brechen die Reiter sauber in eine zweite Zeile um.
 - [ ] Icons (Würfel, Sterne, Totenkopf/Hammer/Buch, Zahnrad) werden angezeigt (CSS mask-image mit data:-URI)
+
+## Kampf-Tab (Task 12)
+
+- [ ] Oben "Zustände:" als Textfeld über die volle Breite; darunter links Waffen und Favoriten Gaben/Talente, rechts Standardzauber, Ausrüstung, Magische Gegenstände.
+- [ ] Waffe im Ausrüstungs-Tab favorisieren: erscheint im Kampf-Tab unter "Waffen:" mit allen Werten und W. Name ändern: zieht nach. FW der Fertigkeit ändern: W zieht nach.
+- [ ] Waffe im Ausrüstungs-Tab löschen (Modify): Spiegelzeile im Kampf-Tab verschwindet.
+- [ ] Gefüllter Stern im Kampf-Tab: Favorit an der Quelle ist danach aus, Zeile verschwindet.
+- [ ] Spiegelzeilen sind nicht editierbar; unter den Spiegel-Listen gibt es keine Roll20-Knöpfe "Add/Modify".
+- [ ] Würfel in einer Spiegelzeile (Waffe, Talisman mit 1 MA, Zauber-Talent, Grundzauber): Wurf wie an der Quelle, Kosten werden abgezogen.
+- [ ] Talent, Gabe, Kultur-/Volksmerkmal favorisieren: erscheinen unter "Favoriten Gaben/Talente:" mit Typ rechts (Zauber, Text, Gabe, ...). Text-Gabe und Merkmale: "In den Chat". Nicht erlerntes Talent: ausgegraut, ohne Würfel.
+- [ ] Talent-Slot auf "Leer" stellen oder Baum löschen: Favorit verschwindet aus dem Kampf-Tab.
+- [ ] Artefakt favorisieren: "Benutzen" im Kampf-Tab senkt die Verwendungen an der Quelle; Anzeige "Verwendungen: x/y" zieht nach.
+- [ ] Reihenfolge der Spiegel = Reihenfolge der Quellen (nach Umsortieren an der Quelle und erneutem Öffnen des Bogens).
+- [ ] Standardzauber: "+" legt eine Zeile an; Zahnrad zeigt Fertigkeit und Beschreibung; W folgt der Fertigkeit; Würfeln ohne Kosten, Schaden bei GS.

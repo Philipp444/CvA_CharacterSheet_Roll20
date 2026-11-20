@@ -67,7 +67,7 @@ mixin talentSlot(s)
     .tl-inhalt.tl-gz
       .tl-gz-kopf
         +action({name:'grundzauber_hinzufuegen', title:'Grundzauber hinzufügen', class:'tl-knopf', trigger:{triggeredFuncs:['grundzauberHinzufuegen']}})(aria-label='Grundzauber hinzufügen') Grundzauber hinzufügen
-      +fieldset({name:'grundzauber'})
+      +fieldset({name:'grundzauber', trigger:favoritQuelle()})
         .gz
           //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon) blendet die Kosten ein
           +checkbox({name:'optionen', value:1, class:'gz-opt-box'})(title='Kosten anzeigen' aria-label='Kosten anzeigen')
@@ -100,7 +100,7 @@ mixin talentSlot(s)
             +textarea({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
 
     //- Talentbaeume: je Zeile Reiter-Knopf + Inhalt (siehe Kopfkommentar)
-    +fieldset({name:'talentbaeume'})
+    +fieldset({name:'talentbaeume', trigger:favoritQuelle()})
       +hidden({name:'ist_aktiv', value:0, class:'tl-aktiv'})
       +action({name:'talentbaum_waehlen', title:'Talentbaum anzeigen', class:'tl-reiter tl-reiter-baum', trigger:{triggeredFuncs:['talentbaumWaehlen']}})
         span.tl-reiter-name(name='attr_name')

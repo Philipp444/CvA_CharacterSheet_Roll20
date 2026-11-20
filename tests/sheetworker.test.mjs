@@ -38,7 +38,8 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
       }
       cb([...ids]);
     },
-    generateRowID: () => '-Ntest',
+    // Erste ID '-Ntest' (bestehende Tests), danach fortlaufend (Favoriten-Abgleich legt mehrere Zeilen an)
+    generateRowID: () => (log.ids = (log.ids || 0) + 1) === 1 ? '-Ntest' : `-Ntest${log.ids}`,
     removeRepeatingRow: (zeile) => {
       log.entfernt.push(zeile);
       for (const n of Object.keys(werte)) if (n.toLowerCase().startsWith(`${zeile.toLowerCase()}_`)) delete werte[n];
@@ -82,6 +83,27 @@ const aendern = async (bogen, name, wert) => {
   fn({ sourceAttribute: name, triggerName: name, sourceType: 'player', newValue: wert, previousValue: vorher });
   await new Promise((r) => setTimeout(r, 20));
 };
+
+// Zeile loeschen wie Roll20: Attribute weg, dann Event remove:repeating_<section>.
+const zeileLoeschen = async (bogen, zeile) => {
+  const section = zeile.match(/^(repeating_[^_]+)_/)[1];
+  for (const n of Object.keys(bogen.werte)) if (n.toLowerCase().startsWith(`${zeile.toLowerCase()}_`)) delete bogen.werte[n];
+  const fn = bogen.handler[`remove:${section}`];
+  expect(fn, `Handler remove:${section}`).toBeTypeOf('function');
+  fn({ sourceAttribute: zeile, triggerName: `remove:${section}`, removedInfo: {} });
+  await new Promise((r) => setTimeout(r, 20));
+};
+
+// Bogen oeffnen (sheet:opened -> K-Scaffold-Opener). Roll20 liefert fuer den Tab-Zustand den HTML-Standardwert.
+const oeffnen = async (bogen) => {
+  if (!('cva_tabs_tab' in bogen.werte)) bogen.werte.cva_tabs_tab = 'nav-tabs-cva-tabs--fertigkeiten';
+  bogen.handler['sheet:opened']();
+  await new Promise((r) => setTimeout(r, 20));
+};
+
+// Row-IDs einer Section aus den Werten
+const zeilen = (bogen, section) => [...new Set(Object.keys(bogen.werte)
+  .filter((n) => n.startsWith(`${section}_`)).map((n) => n.slice(section.length + 1).split('_')[0]))];
 
 describe('Sheetworker-Rauchtest', () => {
   test('Athletik würfeln: 3W6, Prägung zählt 5, Flags nach R7', async () => {
@@ -471,5 +493,232 @@ describe('Talente (Task 9)', () => {
     expect(b.werte.heldenchronik).toBe('geruecht');
     await aendern(b, 'ep_gesamt', '350');
     expect(b.werte.heldenchronik).toBe('mythos');
+  });
+});
+
+describe('Kampf-Tab und Favoriten (Task 12)', () => {
+  const W = 'repeating_waffen_-MwAbC1_';
+  const FW = 'repeating_favwaffen';
+  const FT = 'repeating_favtalente';
+  const FM = 'repeating_favmagisch';
+  const B1 = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+  const spiegel = (b, section) => zeilen(b, section).map((id) => ({
+    id, quelle: b.werte[`${section}_${id}_quelle`], name: b.werte[`${section}_${id}_name`],
+    typ_text: b.werte[`${section}_${id}_typ_text`], w: b.werte[`${section}_${id}_w`], aktion: b.werte[`${section}_${id}_aktion`],
+  }));
+
+  test('(1) Waffe favorisieren -> Spiegelzeile; Name/W ziehen nach; Waffe löschen -> Spiegel weg', async () => {
+    const b = await start({ athletik_fw: '2', staerke: '1', [`${W}name`]: 'Großschwert', [`${W}fertigkeit`]: 'athletik', [`${W}gs`]: '8' });
+    await aendern(b, `${W}favorit`, '1');
+    expect(b.log.fehler).toEqual([]);
+    let s = spiegel(b, FW);
+    expect(s).toHaveLength(1);
+    expect(s[0]).toMatchObject({ quelle: 'repeating_waffen:-MwAbC1', name: 'Großschwert', typ_text: 'Waffe', w: 3, aktion: 'wurf' });
+    expect(b.werte[`${FW}_${s[0].id}_gs`]).toBe('8');
+
+    await aendern(b, `${W}name`, 'Zweihänder');
+    expect(spiegel(b, FW)[0].name).toBe('Zweihänder');
+    await aendern(b, 'athletik_fw', '4');
+    expect(b.log.fehler).toEqual([]);
+    expect(spiegel(b, FW)[0].w).toBe(5);
+    expect(zeilen(b, FW)).toHaveLength(1); // idempotent: keine zweite Zeile
+
+    await zeileLoeschen(b, 'repeating_waffen_-MwAbC1');
+    expect(b.log.fehler).toEqual([]);
+    expect(spiegel(b, FW)).toEqual([]);
+    expect(b.log.entfernt).toContain(`${FW}_${s[0].id}`);
+  });
+
+  test('(1b) Sheet öffnen baut die Spiegel auf und ist idempotent', async () => {
+    const b = await start({
+      [`${W}name`]: 'Schwert', [`${W}favorit`]: '1', 'repeating_waffen_-Mzz_name': 'Dolch', 'repeating_waffen_-Mzz_favorit': '1',
+      'repeating_verbrauch_-Vx_name': 'Staminatrank', 'repeating_verbrauch_-Vx_favorit': '1',
+      'repeating_magisch_-MgX_typ': 'artefakt', 'repeating_magisch_-MgX_favorit': '1',
+      [`${B1}g1_t1_typ`]: 'zauber', [`${B1}g1_t1_erlernt`]: '0', [`${B1}g1_t1_favorit`]: '1', kulturmerkmal_favorit: '1',
+    });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(spiegel(b, FW).map((z) => z.name).sort()).toEqual(['Dolch', 'Schwert']);
+    expect(spiegel(b, 'repeating_favverbrauch').map((z) => z.name)).toEqual(['Staminatrank']);
+    expect(spiegel(b, FT).map((z) => z.typ_text)).toEqual(['Zauber', 'Kulturmerkmal']);
+    expect(spiegel(b, FM).map((z) => z.aktion)).toEqual(['artefakt']);
+    const vorher = { ...b.werte };
+    const schreibvorgaenge = b.log.setAttrs.length;
+    await oeffnen(b);
+    expect(b.log.entfernt).toEqual([]);
+    expect(b.werte).toEqual(vorher);
+    // zweites Oeffnen schreibt hoechstens den leeren Rest-Satz (keine Spiegelfelder)
+    for (const obj of b.log.setAttrs.slice(schreibvorgaenge)) expect(Object.keys(obj).filter((n) => n.includes('_fav'))).toEqual([]);
+  });
+
+  test('(2) Stern im Spiegel entfernt den Favoriten an der Quelle und die Spiegelzeile', async () => {
+    const b = await start({ [`${W}name`]: 'Schwert', [`${W}favorit`]: '1' });
+    await oeffnen(b);
+    const [z] = spiegel(b, FW);
+    await klick(b, `${FW}_${z.id}_fav-entfernen`);
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte[`${W}favorit`])).toBe(0);
+    expect(spiegel(b, FW)).toEqual([]);
+    expect(b.werte[`${W}name`]).toBe('Schwert');
+  });
+
+  test('(3) Würfel im Spiegel eines Talismans: Quelldaten, 1 MA abgezogen', async () => {
+    const M = 'repeating_magisch_-MtAl1_';
+    const b = await start({
+      athletik_fw: '2', staerke: '1', mana: '5',
+      [`${M}typ`]: 'talisman', [`${M}name`]: 'Zauberstab', [`${M}favorit`]: '1', [`${M}fertigkeit`]: 'athletik',
+      [`${M}kosten`]: '1', [`${M}kosten_ressource`]: 'ma', [`${M}gs`]: '2',
+    });
+    await oeffnen(b);
+    const [z] = spiegel(b, FM);
+    expect(z).toMatchObject({ quelle: 'repeating_magisch:-MtAl1', name: 'Zauberstab', typ_text: 'Talisman', aktion: 'wurf' });
+    await klick(b, `${FM}_${z.id}_fav-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(1);
+    expect(b.log.startRoll[0]).toContain('{{name=Zauberstab}}');
+    expect(b.log.startRoll[0]).toContain('[[3d6]]');
+    expect(b.log.startRoll[0]).toContain('{{kosten=1 MA}}');
+    expect(b.werte.mana).toBe(4);
+    expect(b.log.finishRoll).toHaveLength(1);
+  });
+
+  test('(4) verwaiste Spiegelzeile: Warnung ohne Würfel, Zeile wird entfernt', async () => {
+    const b = await start({ mana: '5', [`${FW}_-Mstale_quelle`]: 'repeating_waffen:-Mweg', [`${FW}_-Mstale_name`]: 'Altes Schwert' });
+    await klick(b, `${FW}_-Mstale_fav-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual(['&{template:cva} {{name=Altes Schwert}} {{warnung=Eintrag nicht mehr vorhanden}}']);
+    expect(b.log.startRoll[0]).not.toContain('[[');
+    expect(b.log.finishRoll).toHaveLength(1);
+    expect(b.werte.mana).toBe('5');
+    expect(b.log.entfernt).toEqual([`${FW}_-Mstale`]);
+    expect(zeilen(b, FW)).toEqual([]);
+  });
+
+  test('(4a) geleerter Talent-Slot (Typ leer) zählt als verschwunden', async () => {
+    const b = await start({
+      [`${FT}_-Mst2_quelle`]: 'repeating_talentbaeume:-MbQ1xAbC:g1_t1', [`${FT}_-Mst2_name`]: 'Leerer Slot', [`${B1}g1_t1_typ`]: 'leer',
+    });
+    await klick(b, `${FT}_-Mst2_fav-panel`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual(['&{template:cva} {{name=Leerer Slot}} {{warnung=Eintrag nicht mehr vorhanden}}']);
+    expect(b.log.entfernt).toEqual([`${FT}_-Mst2`]);
+  });
+
+  test('(4b) verwaister Text-/Artefakt-Spiegel: Warnung; Stern: nur Aufräumen; keine Geisterzeile', async () => {
+    const faelle = [
+      [FT, '-Mt1', 'repeating_gaben:-Mweg', 'text-senden', true],
+      [FM, '-Ma1', 'repeating_magisch:-Mweg', 'artefakt-benutzen', true],
+      [FW, '-Mw1', 'repeating_waffen:-Mweg', 'fav-entfernen', false],
+    ];
+    for (const [sec, id, quelle, knopf, warnt] of faelle) {
+      const b = await start({ [`${sec}_${id}_quelle`]: quelle, [`${sec}_${id}_name`]: 'Weg' });
+      await klick(b, `${sec}_${id}_${knopf}`);
+      expect(b.log.fehler, knopf).toEqual([]);
+      expect(b.log.startRoll, knopf).toEqual(warnt ? ['&{template:cva} {{name=Weg}} {{warnung=Eintrag nicht mehr vorhanden}}'] : []);
+      expect(zeilen(b, sec), knopf).toEqual([]);
+      expect(Object.keys(b.werte).filter((n) => n.includes('-Mweg')), knopf).toEqual([]);
+    }
+  });
+
+  test('(5) Talent-Slot (Zauber, erlernt) und Kulturmerkmal erscheinen in den Gaben/Talente-Favoriten', async () => {
+    const b = await start({
+      [`${B1}name`]: 'Arkan', [`${B1}g1_t2_typ`]: 'zauber', [`${B1}g1_t2_erlernt`]: '1', [`${B1}g1_t2_name`]: 'Arkanes Geschoss',
+      kulturmerkmal_name: 'Heiße Flammen', kulturmerkmal_beschreibung: '+1 Schaden',
+    });
+    await aendern(b, `${B1}g1_t2_favorit`, '1');
+    await aendern(b, 'kulturmerkmal_favorit', '1');
+    expect(b.log.fehler).toEqual([]);
+    const s = spiegel(b, FT);
+    expect(s.map((z) => [z.quelle, z.name, z.typ_text, z.aktion])).toEqual([
+      ['repeating_talentbaeume:-MbQ1xAbC:g1_t2', 'Arkanes Geschoss', 'Zauber', 'wurf'],
+      ['kulturmerkmal', 'Heiße Flammen', 'Kulturmerkmal', 'text'],
+    ]);
+    // Kulturmerkmal aus dem Spiegel in den Chat
+    await klick(b, `${FT}_${s[1].id}_text-senden`);
+    expect(b.log.startRoll[0]).toBe('&{template:cva} {{name=Heiße Flammen}} {{info=Kulturmerkmal}} {{beschreibung=+1 Schaden}}');
+    // Slot geleert -> Spiegel verschwindet
+    await aendern(b, `${B1}g1_t2_typ`, 'leer');
+    expect(spiegel(b, FT).map((z) => z.quelle)).toEqual(['kulturmerkmal']);
+  });
+
+  test('(5b) Baum löschen entfernt die Talent-Favoriten des Baums', async () => {
+    const b = await start({
+      [`${B1}name`]: 'Arkan', [`${B1}g1_t2_typ`]: 'zauber', [`${B1}g1_t2_erlernt`]: '1', [`${B1}g1_t2_favorit`]: '1',
+      [`${B1}loeschen_bestaetigt`]: '1', talente_aktiv: '-MbQ1xAbC',
+    });
+    await oeffnen(b);
+    expect(zeilen(b, FT)).toHaveLength(1);
+    await klick(b, `${B1}talentbaum-loeschen`);
+    expect(b.log.fehler).toEqual([]);
+    expect(zeilen(b, FT)).toEqual([]);
+    expect(Object.keys(b.werte).filter((n) => n.startsWith(B1))).toEqual([]);
+  });
+
+  test('nicht erlerntes Text-/Zauber-Talent: gespiegelt, aber weder Wurf noch Chat', async () => {
+    const b = await start({
+      mana: '5', athletik_fw: '2',
+      [`${B1}g2_t1_typ`]: 'text', [`${B1}g2_t1_erlernt`]: '0', [`${B1}g2_t1_favorit`]: '1', [`${B1}g2_t1_name`]: 'Drängen',
+      [`${B1}g2_t1_fertigkeit`]: 'athletik', [`${B1}g2_t1_kosten`]: '1', [`${B1}g2_t1_kosten_ressource`]: 'ma',
+    });
+    await oeffnen(b);
+    const [z] = spiegel(b, FT);
+    expect(z).toMatchObject({ name: 'Drängen', aktion: 'keine' });
+    await klick(b, `${FT}_${z.id}_fav-wuerfeln`);
+    await klick(b, `${FT}_${z.id}_text-senden`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual([]);
+    expect(b.werte.mana).toBe('5');
+    const textDatenLaden = vm.runInContext('textDatenLaden', b.ctx);
+    expect(textDatenLaden('repeating_talentbaeume:-MbQ1xAbC:g2_t1', { [`${B1}g2_t1_typ`]: 'text', [`${B1}g2_t1_erlernt`]: 0 })).toBeNull();
+    expect(textDatenLaden('repeating_talentbaeume:-MbQ1xAbC:g2_t1', { [`${B1}g2_t1_typ`]: 'text', [`${B1}g2_t1_erlernt`]: 1, [`${B1}g2_t1_name`]: 'D' }))
+      .toEqual({ name: 'D', beschreibung: '', typText: 'Text' });
+  });
+
+  test('Artefakt aus dem Spiegel benutzen: Verwendung an der Quelle, Spiegel-Info zieht nach', async () => {
+    const M = 'repeating_magisch_-MaRt1_';
+    const b = await start({
+      [`${M}typ`]: 'artefakt', [`${M}name`]: 'Ring', [`${M}favorit`]: '1', [`${M}verwendungen`]: '2', [`${M}verwendungen_max`]: '3',
+    });
+    await oeffnen(b);
+    const [z] = spiegel(b, FM);
+    expect(z.aktion).toBe('artefakt');
+    await klick(b, `${FM}_${z.id}_artefakt-benutzen`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${M}verwendungen`]).toBe(1);
+    expect(b.log.startRoll[0]).toContain('{{info=Verwendungen: 1/3}}');
+    expect(b.werte[`${FM}_${z.id}_info`]).toBe('Verwendungen: 1/3');
+  });
+
+  test('Gabe (Text) aus dem Spiegel in den Chat', async () => {
+    const b = await start({ 'repeating_gaben_-MgAb_typ': 'text', 'repeating_gaben_-MgAb_name': 'Mut', 'repeating_gaben_-MgAb_favorit': '1' });
+    await oeffnen(b);
+    const [z] = spiegel(b, FT);
+    await klick(b, `${FT}_${z.id}_text-senden`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toBe('&{template:cva} {{name=Mut}} {{info=Gabe}}');
+  });
+
+  test('(6) Standardzauber: W aus Athletik, Wurf mit GS, keine Kosten', async () => {
+    const S = 'repeating_standardzauber_-MsZ1_';
+    const b = await start({ athletik_fw: '2', staerke: '1', mana: '5', [`${S}name`]: 'Kleines magisches Geschoss', [`${S}gs`]: '0' }, [6, 6, 2]);
+    await aendern(b, `${S}fertigkeit`, 'athletik');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${S}w`]).toBe(3);
+    await aendern(b, 'athletik_fw', '3');
+    expect(b.werte[`${S}w`]).toBe(4);
+    await klick(b, `${S}standardzauber-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    const t = b.log.startRoll[0];
+    expect(t).toContain('{{name=Kleines magisches Geschoss}}');
+    expect(t).toContain('{{fertigkeit=Athletik}}');
+    expect(t).toContain('[[4d6]]');
+    expect(t).not.toContain('kosten');
+    expect(b.werte.mana).toBe('5');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 2, schaden: 2 });
   });
 });

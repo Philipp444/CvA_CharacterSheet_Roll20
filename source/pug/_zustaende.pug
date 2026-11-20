@@ -1,0 +1,5 @@
+//- Zustaende (Spec 6.3): vorerst freies Textfeld ueber die volle Breite des Kampf-Tabs.
+//- Eigener Baustein, damit spaeter eine auswaehlbare Liste ihn ersetzen kann (Attribut bleibt `zustaende`).
+section.kt-zustaende
+  .kt-titel Zustände:
+  +textarea({name:'zustaende'})(title='Zustände' aria-label='Zustände' placeholder='z. B. Blutend, Betäubt, Liegend')

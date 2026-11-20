@@ -568,3 +568,189 @@ describe('kostenPlan (Task 11)', () => {
     expect(r).toEqual({ neu: {}, text: '', warnung: '' });
   });
 });
+
+describe('Favoriten-Spiegel (Task 12)', () => {
+  const { spiegelDiff, favoritenSoll, quelleAufloesen, favoritAttribut, favoritAusloeser, zeilenReihenfolge, warnTemplate, SPIEGEL_FELDER } = regeln;
+  const WA = 'repeating_favwaffen';
+  const TA = 'repeating_favtalente';
+  const VB = 'repeating_favverbrauch';
+  const MG = 'repeating_favmagisch';
+
+  describe('spiegelDiff', () => {
+    test('Brief-Beispiel: soll [a,b], ist [{r1,a},{r2,c}]', () => {
+      expect(spiegelDiff([{ quelle: 'a' }, { quelle: 'b' }], [{ rowId: 'r1', quelle: 'a' }, { rowId: 'r2', quelle: 'c' }])).toEqual({
+        entfernen: ['r2'], hinzufuegen: ['b'], aktualisieren: [{ rowId: 'r1', quelle: 'a' }],
+      });
+    });
+    test('leer -> leer', () => {
+      expect(spiegelDiff([], [])).toEqual({ entfernen: [], hinzufuegen: [], aktualisieren: [] });
+    });
+    test('alle Favoriten weg -> alle Zeilen entfernen', () => {
+      expect(spiegelDiff([], [{ rowId: 'r1', quelle: 'a' }]).entfernen).toEqual(['r1']);
+    });
+    test('doppelte Spiegelzeilen und Zeilen ohne Quelle werden entfernt', () => {
+      const d = spiegelDiff([{ quelle: 'a' }], [{ rowId: 'r1', quelle: 'a' }, { rowId: 'r2', quelle: 'a' }, { rowId: 'r3', quelle: '' }, { rowId: 'r4' }]);
+      expect(d).toEqual({ entfernen: ['r2', 'r3', 'r4'], hinzufuegen: [], aktualisieren: [{ rowId: 'r1', quelle: 'a' }] });
+    });
+    test('Quelle ohne Gross-/Kleinschreibung verglichen, Schreibweise aus soll übernommen', () => {
+      const d = spiegelDiff([{ quelle: 'repeating_waffen:-MbQ1' }], [{ rowId: 'r1', quelle: 'repeating_waffen:-mbq1' }]);
+      expect(d).toEqual({ entfernen: [], hinzufuegen: [], aktualisieren: [{ rowId: 'r1', quelle: 'repeating_waffen:-MbQ1' }] });
+    });
+  });
+
+  test('zeilenReihenfolge: _reporder (String oder Array, beliebige Schreibweise) zuerst, Rest in Ladereihenfolge', () => {
+    expect(zeilenReihenfolge(['-Ab', '-Cd', '-Ef'], '-ef,-ab')).toEqual(['-Ef', '-Ab', '-Cd']);
+    expect(zeilenReihenfolge(['-Ab', '-Cd'], ['-cd', '-weg'])).toEqual(['-Cd', '-Ab']);
+    expect(zeilenReihenfolge(['-Ab', '-Cd'], undefined)).toEqual(['-Ab', '-Cd']);
+  });
+
+  test('SPIEGEL_FELDER: vier Spiegel-Sections ohne Unterstrich im Section-Namen', () => {
+    expect(Object.keys(SPIEGEL_FELDER)).toEqual([WA, TA, VB, MG]);
+    for (const s of Object.keys(SPIEGEL_FELDER)) {
+      expect(s.replace(/^repeating_/, '')).not.toContain('_');
+      expect(SPIEGEL_FELDER[s]).toContain('name');
+      expect(SPIEGEL_FELDER[s]).toContain('typ_text');
+      expect(SPIEGEL_FELDER[s]).not.toContain('quelle');
+    }
+  });
+
+  describe('favoritenSoll', () => {
+    test('keine Favoriten -> vier leere Listen', () => {
+      expect(favoritenSoll({ 'repeating_waffen_-A_name': 'X', 'repeating_waffen_-A_favorit': '0', kulturmerkmal_name: 'K' }))
+        .toEqual({ [WA]: [], [TA]: [], [VB]: [], [MG]: [] });
+      expect(favoritenSoll({})).toEqual({ [WA]: [], [TA]: [], [VB]: [], [MG]: [] });
+    });
+
+    test('Waffe: Anzeige-Felder, W aus Fertigkeit (leere Felder 0), Reihenfolge nach _reporder', () => {
+      const s = favoritenSoll({
+        athletik_fw: '2', staerke: '1',
+        'repeating_waffen_-MbB_name': 'Dolch', 'repeating_waffen_-MbB_favorit': '1',
+        'repeating_waffen_-MaA_name': 'Großschwert', 'repeating_waffen_-MaA_favorit': 1, 'repeating_waffen_-MaA_ap': '3',
+        'repeating_waffen_-MaA_pa': '-2', 'repeating_waffen_-MaA_gs': '8', 'repeating_waffen_-MaA_rw': '-', 'repeating_waffen_-MaA_gk': '3',
+        'repeating_waffen_-MaA_kx': '2', 'repeating_waffen_-MaA_modifikatoren': 'Zweihändig', 'repeating_waffen_-MaA_fertigkeit': 'athletik',
+        _reporder_repeating_waffen: ['-maa', '-mbb'],
+      })[WA];
+      expect(s.map((e) => e.quelle)).toEqual(['repeating_waffen:-MaA', 'repeating_waffen:-MbB']);
+      expect(s[0]).toEqual({
+        quelle: 'repeating_waffen:-MaA', name: 'Großschwert', ap: '3', pa: '-2', gs: '8', rw: '-', gk: '3', kx: '2',
+        modifikatoren: 'Zweihändig', w: 3, typ_text: 'Waffe', aktion: 'wurf',
+      });
+      expect(s[1]).toMatchObject({ name: 'Dolch', ap: '', w: 0 });
+      for (const e of s) expect(Object.keys(e).sort()).toEqual(['quelle', ...SPIEGEL_FELDER[WA]].sort());
+    });
+
+    test('Talent-Slot (Zauber, erlernt) mit Kosten-Text; nicht erlernter Zauber bleibt gespiegelt, aber nicht würfelbar', () => {
+      const B = 'repeating_talentbaeume_-MbQ1xAbC_';
+      const s = favoritenSoll({
+        geist: '1', zauberei_fw: '1',
+        [`${B}name`]: 'Arkan',
+        [`${B}g1_t2_typ`]: 'zauber', [`${B}g1_t2_erlernt`]: '1', [`${B}g1_t2_favorit`]: '1', [`${B}g1_t2_name`]: 'Arkanes Geschoss',
+        [`${B}g1_t2_kosten`]: '1', [`${B}g1_t2_kosten_ressource`]: 'ma', [`${B}g1_t2_ap`]: '1', [`${B}g1_t2_gs`]: '2',
+        [`${B}g1_t2_rw`]: '30', [`${B}g1_t2_schadensart`]: 'Magieschaden', [`${B}g1_t2_fertigkeit`]: 'zauberei',
+        [`${B}g1_t2_beschreibung`]: 'Du schießt.',
+        [`${B}g1_t1_typ`]: 'zauber', [`${B}g1_t1_erlernt`]: '0', [`${B}g1_t1_favorit`]: '1', [`${B}g1_t1_name`]: 'Feuerball',
+        [`${B}g2_t1_typ`]: 'leer', [`${B}g2_t1_favorit`]: '1',
+        [`${B}g3_t1_typ`]: 'passiv', [`${B}g3_t1_erlernt`]: '1', [`${B}g3_t1_favorit`]: '1', [`${B}g3_t1_name`]: 'Zäh',
+      })[TA];
+      expect(s.map((e) => e.quelle)).toEqual([
+        'repeating_talentbaeume:-MbQ1xAbC:g1_t1', 'repeating_talentbaeume:-MbQ1xAbC:g1_t2', 'repeating_talentbaeume:-MbQ1xAbC:g3_t1',
+      ]);
+      expect(s[1]).toEqual({
+        quelle: 'repeating_talentbaeume:-MbQ1xAbC:g1_t2', name: 'Arkanes Geschoss', kosten_text: '1 MA', ap: '1', gs: '2', rw: '30',
+        schadensart: 'Magieschaden', w: 2, beschreibung: 'Du schießt.', typ_text: 'Zauber', erlernt: 1, aktion: 'wurf',
+      });
+      expect(s[0]).toMatchObject({ name: 'Feuerball', typ_text: 'Zauber', erlernt: 0, aktion: 'keine' });
+      expect(s[2]).toMatchObject({ name: 'Zäh', typ_text: 'Passiv', aktion: 'keine', w: '', kosten_text: '' });
+    });
+
+    test('Reihenfolge Gaben/Talente: Talente, Gaben, Kulturmerkmal, Volksmerkmal, Grundzauber', () => {
+      const s = favoritenSoll({
+        'repeating_grundzauber_-G1_favorit': '1', 'repeating_grundzauber_-G1_name': 'Licht', 'repeating_grundzauber_-G1_kosten': '1',
+        'repeating_grundzauber_-G1_kosten_ressource': 'fo',
+        volksmerkmal_favorit: '1', volksmerkmal_name: 'Infravision', volksmerkmal_beschreibung: 'Wärme',
+        kulturmerkmal_favorit: '1', kulturmerkmal_name: 'Heiße Flammen',
+        'repeating_gaben_-Ga_favorit': '1', 'repeating_gaben_-Ga_name': 'Text-Gabe', 'repeating_gaben_-Ga_typ': 'text',
+        'repeating_gaben_-Gb_favorit': '1', 'repeating_gaben_-Gb_name': 'Passiv-Gabe',
+        'repeating_talentbaeume_-T1_g5_t2_typ': 'text', 'repeating_talentbaeume_-T1_g5_t2_erlernt': '1', 'repeating_talentbaeume_-T1_g5_t2_favorit': '1',
+      })[TA];
+      expect(s.map((e) => [e.quelle, e.typ_text, e.aktion])).toEqual([
+        ['repeating_talentbaeume:-T1:g5_t2', 'Text', 'wurf'],
+        ['repeating_gaben:-Ga', 'Gabe', 'text'],
+        ['repeating_gaben:-Gb', 'Gabe', 'keine'],
+        ['kulturmerkmal', 'Kulturmerkmal', 'text'],
+        ['volksmerkmal', 'Volksmerkmal', 'text'],
+        ['repeating_grundzauber:-G1', 'Grundzauber', 'wurf'],
+      ]);
+      expect(s[4]).toMatchObject({ name: 'Infravision', beschreibung: 'Wärme' });
+      expect(s[5]).toMatchObject({ name: 'Licht', kosten_text: '1 FO', w: 0 });
+      expect(s[0].name).toBe('Talent');
+    });
+
+    test('Verbrauch und magische Gegenstände je Typ', () => {
+      const s = favoritenSoll({
+        athletik_fw: '1', staerke: '1',
+        'repeating_verbrauch_-V1_favorit': '1', 'repeating_verbrauch_-V1_name': 'Staminatrank', 'repeating_verbrauch_-V1_anzahl': '2',
+        'repeating_verbrauch_-V1_beschreibung': 'Heilt',
+        'repeating_magisch_-M1_favorit': '1', 'repeating_magisch_-M1_name': 'Stab', 'repeating_magisch_-M1_kosten': '2',
+        'repeating_magisch_-M1_kosten_ressource': 'rp', 'repeating_magisch_-M1_fertigkeit': 'athletik', 'repeating_magisch_-M1_gs': '2',
+        'repeating_magisch_-M2_favorit': '1', 'repeating_magisch_-M2_typ': 'artefakt', 'repeating_magisch_-M2_name': 'Ring',
+        'repeating_magisch_-M2_verwendungen': '1', 'repeating_magisch_-M2_verwendungen_max': '3', 'repeating_magisch_-M2_verwendungen_text': '1x pro Tag',
+        'repeating_magisch_-M3_favorit': '1', 'repeating_magisch_-M3_typ': 'relikt', 'repeating_magisch_-M3_buff_art': 'wuerfel',
+        'repeating_magisch_-M3_buff_wert': '1', 'repeating_magisch_-M3_fertigkeiten': 'athletik',
+      });
+      expect(s[VB]).toEqual([{ quelle: 'repeating_verbrauch:-V1', name: 'Staminatrank', anzahl: '2', beschreibung: 'Heilt', typ_text: 'Verbrauchsgegenstand', aktion: 'keine' }]);
+      const [m1, m2, m3] = s[MG];
+      expect(m1).toMatchObject({ typ: 'talisman', typ_text: 'Talisman', kosten_text: '2 RP', gs: '2', w: 2, aktion: 'wurf' });
+      expect(m2).toMatchObject({ typ: 'artefakt', typ_text: 'Artefakt', aktion: 'artefakt', info: 'Verwendungen: 1/3 (1x pro Tag)', w: '' });
+      expect(m3).toMatchObject({ typ: 'relikt', typ_text: 'Relikt', aktion: 'keine', name: 'Gegenstand', info: '+1 Würfel (Athletik)' });
+    });
+  });
+
+  test('quelleAufloesen: vorhandene Quelle in geladener Schreibweise, sonst null', () => {
+    const w = {
+      'repeating_waffen_-MbQ1_name': 'X',
+      'repeating_talentbaeume_-T1_g1_t1_typ': 'zauber', 'repeating_talentbaeume_-T1_g1_t2_typ': 'leer',
+    };
+    expect(quelleAufloesen('repeating_waffen:-mbq1', w)).toBe('repeating_waffen:-MbQ1');
+    expect(quelleAufloesen('repeating_waffen:-weg', w)).toBeNull();
+    expect(quelleAufloesen('repeating_talentbaeume:-t1:g1_t1', w)).toBe('repeating_talentbaeume:-T1:g1_t1');
+    expect(quelleAufloesen('repeating_talentbaeume:-T1:g1_t2', w)).toBeNull();
+    expect(quelleAufloesen('repeating_talentbaeume:-T1:g1_t3', w)).toBeNull();
+    expect(quelleAufloesen('repeating_talentbaeume:-Weg:g1_t1', w)).toBeNull();
+    expect(quelleAufloesen('kulturmerkmal', {})).toBe('kulturmerkmal');
+    expect(quelleAufloesen('', w)).toBeNull();
+    expect(quelleAufloesen(undefined, w)).toBeNull();
+  });
+
+  test('favoritAttribut: Stern der Quelle', () => {
+    expect(favoritAttribut('repeating_waffen:-A')).toBe('repeating_waffen_-A_favorit');
+    expect(favoritAttribut('repeating_talentbaeume:-T:g2_t3')).toBe('repeating_talentbaeume_-T_g2_t3_favorit');
+    expect(favoritAttribut('volksmerkmal')).toBe('volksmerkmal_favorit');
+    expect(favoritAttribut('fertigkeit:athletik')).toBeNull();
+    expect(favoritAttribut('')).toBeNull();
+  });
+
+  test('favoritAusloeser: Anzeige-Felder der Quellen, FW und Attribute; nicht Stern, Spiegel oder Fremdes', () => {
+    for (const n of ['repeating_waffen_-A_name', 'repeating_waffen_-A_fertigkeit', 'repeating_magisch_-A_typ', 'repeating_verbrauch_-A_anzahl',
+      'repeating_talentbaeume_-T_g1_t1_erlernt', 'repeating_talentbaeume_-T_g4_t2_typ', 'repeating_gaben_-G_beschreibung',
+      'repeating_grundzauber_-G_kosten', 'kulturmerkmal_name', 'volksmerkmal_beschreibung', 'athletik_fw', 'staerke', 'seele']) {
+      expect(favoritAusloeser(n), n).toBe(true);
+    }
+    for (const n of ['repeating_waffen_-A_favorit', 'repeating_talentbaeume_-T_g1_t1_favorit', 'kulturmerkmal_favorit',
+      'repeating_favwaffen_-A_name', 'repeating_talentbaeume_-T_ist_aktiv', 'repeating_waffen_-A_optionen', 'athletik_gw',
+      'mana', 'zustaende', '', undefined]) {
+      expect(favoritAusloeser(n), String(n)).toBe(false);
+    }
+  });
+
+  test('warnTemplate: Name und Warnung escaped, keine Würfel', () => {
+    expect(warnTemplate('Schwert }}', 'Eintrag nicht mehr vorhanden'))
+      .toBe('&{template:cva} {{name=Schwert } } }} {{warnung=Eintrag nicht mehr vorhanden}}');
+  });
+
+  test('quelleAusKnopf: Spiegelzeilen (Würfel, Text, Stern-Aktion liefert nichts)', () => {
+    expect(regeln.quelleAusKnopf('repeating_favwaffen_-Ab1_fav-wuerfeln')).toBe('repeating_favwaffen:-Ab1');
+    expect(regeln.quelleAusKnopf('clicked:repeating_favtalente_-Ab1_text-senden')).toBe('repeating_favtalente:-Ab1');
+    expect(regeln.quelleAusKnopf('repeating_favwaffen_-Ab1_fav-entfernen')).toBeNull();
+  });
+});

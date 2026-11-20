@@ -16,7 +16,7 @@
 
     //- Gaben-Liste: Typ passiv (Buff, Fertigkeit/en) oder text (nur Beschreibung + In den Chat)
     section.ar-block.gb-gaben
-      +fieldset({name:'gaben'})
+      +fieldset({name:'gaben', trigger:favoritQuelle()})
         input.typ-wert(type='hidden' name='attr_typ' value='passiv')
         .mg.gabe
           .mg-reihe

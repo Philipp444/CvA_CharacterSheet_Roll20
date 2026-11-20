@@ -49,11 +49,12 @@ const talentbaumHinzufuegen = ({ attributes, sections }) => {
 const talentbaumLoeschen = ({ trigger, attributes, sections }) => {
   const id = talentRowId(trigger);
   if (!id || !regeln.istAn(attributes[`${TALENT_SECTION}_${id}_loeschen_bestaetigt`])) return;
-  const praefix = `${TALENT_SECTION}_${id}_`.toLowerCase();
   const rest = talentbaumIds(attributes, sections).filter((x) => x.toLowerCase() !== id.toLowerCase());
   removeRepeatingRow(`${TALENT_SECTION}_${id}`);
-  // Ausstehende Schreibzugriffe auf die geloeschte Zeile verwerfen (sonst entstuende eine Geisterzeile).
-  for (const n of Object.keys(attributes.updates || {})) if (n.toLowerCase().startsWith(praefix)) delete attributes.updates[n];
+  // Ausstehende Schreibzugriffe und geladene Werte der geloeschten Zeile verwerfen (sonst entstuende eine
+  // Geisterzeile); danach Talent-Favoriten des Baums aus dem Kampf-Tab entfernen (js/_favoriten.js).
+  zeileVergessen(attributes, `${TALENT_SECTION}_${id}`);
+  favoritenAbgleichen({ attributes });
   talentTabSetzen(attributes, String(attributes.talente_aktiv), rest);
 };
 

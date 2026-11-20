@@ -1,1 +1,197 @@
-//- Platzhalter: wird von einem spaeteren Task gefuellt (kampf).
+//- Kampf-Tab nach docs/design/KampfTab.png (Spec 6.3): oben Zustaende (volle Breite); links Waffen und
+//- Favoriten Gaben/Talente, rechts Standardzauber, Ausruestung (Verbrauchsgegenstaende) und Magische Gegenstaende.
+//- Ausser Zustaenden und Standardzaubern sind alle Listen SPIEGEL (repeating_fav*, Felder: regeln.SPIEGEL_FELDER):
+//- schreibgeschuetzte Kopien der favorisierten Eintraege anderer Tabs, gepflegt nur an der Quelle (Spec §2).
+//- Aktiv sind im Spiegel nur Stern (entfernt den Favoriten an der Quelle), Wuerfel, In den Chat und Benutzen;
+//- welche Knoepfe eine Zeile zeigt, steuert das verborgene Feld `aktion` (wurf|text|artefakt|keine) per CSS.
+//- Logik: js/_favoriten.js (Abgleich, Stern), js/_wuerfeln.js (Knoepfe loesen `quelle` auf).
+
+//- Stern im Spiegel: immer gefuellt; Klick entfernt den Favoriten an der Quelle.
+mixin spiegelStern
+  +action({name:'fav_entfernen', title:'Favorit entfernen', class:'fav-entfernen', trigger:{triggeredFuncs:['favoritEntfernen']}})(aria-label='Favorit entfernen')
+    span.ikon.ikon-star(aria-hidden='true')
+
+//- Schreibgeschuetztes Anzeige-Feld einer Spiegelzeile
+mixin spiegelFeld(name, titel)
+  +text({name:name})(readonly title=titel aria-label=titel)
+
+//- Verborgene Steuerfelder jeder Spiegelzeile: Quelle und Knopf-Art (muessen vor dem Inhalt stehen, CSS ~)
+mixin spiegelSteuerung(aktion)
+  +hidden({name:'quelle'})
+  +hidden({name:'aktion', value:aktion, class:'aktion-wert'})
+
+//- Kopf + Zeilen der Gaben/Talente- und Magie-Spiegel (gleiches Raster, Design: Name, Kosten, AP, GS, RW, Schadensart, W)
+mixin ktKopf
+  .kt.kt-kopf
+    .kt-z.kt-name
+      span Name
+      span.ikon.ikon-star-empty(aria-hidden='true')
+    .kt-z Kosten
+    .kt-z AP
+    .kt-z GS
+    .kt-z RW
+    .kt-z.kt-art Schadensart
+    .kt-z W
+    .kt-z.kt-werk
+
+mixin ktWerte(beschriftung)
+  .kt.kt-wert
+    .kt-z.kt-name
+      +spiegelFeld('name', 'Name')
+      +spiegelStern
+    .kt-z
+      +spiegelFeld('kosten_text', 'Kosten')
+    .kt-z
+      +spiegelFeld('ap', 'Aktionspunkte (AP)')
+    .kt-z
+      +spiegelFeld('gs', 'Grundschaden (GS)')
+    .kt-z
+      +spiegelFeld('rw', 'Reichweite (RW)')
+    .kt-z.kt-art
+      +spiegelFeld('schadensart', 'Schadensart')
+    .kt-z
+      +spiegelFeld('w', 'W (Gesamtwert der Fertigkeit)')
+    .kt-z.kt-werk
+      +wuerfelKnoepfe({name:'fav', beschriftung:beschriftung})
+
+.cva-kampf
+  include _zustaende.pug
+
+  .kt-links
+    //- Waffen (Spiegel von repeating_waffen)
+    section.kt-block
+      .kt-titel Waffen:
+      .ar-block.kt-spiegel
+        .wz.wz-kopf
+          .wz-z.wz-name Name
+          .wz-z AP
+          .wz-z PA
+          .wz-z GS
+          .wz-z RW
+          .wz-z GK
+          .wz-z KX
+          .wz-z.wz-mod Modifikatoren
+          .wz-z W
+          .wz-z.wz-werk
+        +fieldset({name:'favwaffen'})
+          +spiegelSteuerung('wurf')
+          .wz.wz-wert.kt-zeile
+            .wz-z.wz-name
+              +spiegelFeld('name', 'Name der Waffe')
+              +spiegelStern
+            .wz-z
+              +spiegelFeld('ap', 'Aktionspunkte (AP)')
+            .wz-z
+              +spiegelFeld('pa', 'Parade (PA)')
+            .wz-z
+              +spiegelFeld('gs', 'Grundschaden (GS)')
+            .wz-z
+              +spiegelFeld('rw', 'Reichweite (RW)')
+            .wz-z
+              +spiegelFeld('gk', 'Gewichtsklasse (GK)')
+            .wz-z
+              +spiegelFeld('kx', 'Kritischer Wert (KX)')
+            .wz-z.wz-mod
+              +spiegelFeld('modifikatoren', 'Modifikatoren')
+            .wz-z
+              +spiegelFeld('w', 'W (Gesamtwert der Fertigkeit)')
+            .wz-z.wz-werk
+              +wuerfelKnoepfe({name:'fav', beschriftung:'Waffe'})
+            +hidden({name:'typ_text'})
+
+    //- Favoriten Gaben/Talente (Talente aller Baeume, Gaben, Kultur-/Volksmerkmal, Grundzauber)
+    section.kt-block
+      .kt-titel Favoriten Gaben/Talente:
+      .ar-block.kt-spiegel
+        +ktKopf
+        +fieldset({name:'favtalente'})
+          +spiegelSteuerung('wurf')
+          +hidden({name:'erlernt', value:1, class:'erlernt-wert'})
+          .kt-karte.kt-zeile
+            +ktWerte('Favorit')
+            .kt-unten
+              +spiegelFeld('beschreibung', 'Beschreibung')
+              +action({name:'text_senden', title:'In den Chat', class:'artefakt-knopf kt-text-knopf', trigger:{triggeredFuncs:['textSenden']}})(aria-label='In den Chat') In den Chat
+              +spiegelFeld('typ_text', 'Typ')
+
+  .kt-rechts
+    //- Standardzauber (eigene Liste dieses Tabs, editierbar)
+    section.kt-block
+      .kt-titel Standardzauber:
+      .ar-block.kt-standard
+        .sz.sz-kopf
+          .sz-z.sz-name Name
+          .sz-z AP
+          .sz-z GS
+          .sz-z RW
+          .sz-z.sz-art Schadensart
+          .sz-z W
+          .sz-z.sz-werk
+            span.ikon.ikon-gear(aria-hidden='true')
+        +fieldset({name:'standardzauber'})
+          .sz-zeile
+            //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon) blendet Fertigkeit und Beschreibung ein
+            +checkbox({name:'optionen', value:1, class:'sz-opt-box'})(title='Fertigkeit und Beschreibung anzeigen' aria-label='Fertigkeit und Beschreibung anzeigen')
+            .sz.sz-wert
+              .sz-z.sz-name
+                +text({name:'name'})(title='Name des Standardzaubers' aria-label='Name des Standardzaubers')
+              .sz-z
+                +text({name:'ap'})(title='Aktionspunkte (AP)' aria-label='Aktionspunkte (AP)')
+              .sz-z
+                +text({name:'gs'})(title='Grundschaden (GS)' aria-label='Grundschaden (GS)')
+              .sz-z
+                +text({name:'rw'})(title='Reichweite (RW)' aria-label='Reichweite (RW)')
+              .sz-z.sz-art
+                +text({name:'schadensart'})(title='Schadensart' aria-label='Schadensart')
+              .sz-z
+                +wFeld()
+              .sz-z.sz-werk
+                +wuerfelKnoepfe({name:'standardzauber', beschriftung:'Standardzauber'})
+                span.sz-zahnrad
+                  span.ikon.ikon-gear(aria-hidden='true')
+            .sz-optionen
+              label.wz-opt
+                span Fertigkeit
+                +fertigkeitWahl()
+              +text({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
+
+    //- Ausruestung (Spiegel der Verbrauchsgegenstaende)
+    section.kt-block
+      .kt-titel Ausrüstung:
+      .ar-block.kt-spiegel
+        .vz.vz-kopf
+          .vz-z.vz-name Name
+          .vz-z.vz-anzahl Anzahl
+          .vz-z.vz-stern
+        +fieldset({name:'favverbrauch'})
+          +spiegelSteuerung('keine')
+          .vz-zeile.kt-zeile
+            //- Aufklappen ist reine Ansicht dieser Zeile (keine Daten), daher nicht schreibgeschuetzt
+            +checkbox({name:'offen', value:1, class:'vz-offen'})(title='Beschreibung aufklappen' aria-label='Beschreibung aufklappen')
+            span.ikon.ikon-arrow(aria-hidden='true')
+            .vz
+              .vz-z.vz-name
+                +spiegelFeld('name', 'Name des Verbrauchsgegenstands')
+              .vz-z.vz-anzahl
+                +spiegelFeld('anzahl', 'Anzahl')
+              .vz-z.vz-stern
+                +spiegelStern
+            .vz-beschr
+              +spiegelFeld('beschreibung', 'Beschreibung')
+            +hidden({name:'typ_text'})
+
+    //- Magische Gegenstaende (Spiegel aller vier Typen)
+    section.kt-block
+      .kt-titel Magische Gegenstände:
+      .ar-block.kt-spiegel
+        +ktKopf
+        +fieldset({name:'favmagisch'})
+          +spiegelSteuerung('wurf')
+          +hidden({name:'typ', value:'talisman'})
+          .kt-karte.kt-zeile
+            +ktWerte('Talisman')
+            .kt-unten
+              +spiegelFeld('beschreibung', 'Beschreibung')
+              +spiegelFeld('info', 'Verwendungen bzw. Buff')
+              +action({name:'artefakt_benutzen', title:'Artefakt benutzen', class:'artefakt-knopf kt-artefakt-knopf', trigger:{triggeredFuncs:['artefaktBenutzen']}})(aria-label='Artefakt benutzen') Benutzen
+              +spiegelFeld('typ_text', 'Typ')

@@ -1,0 +1,375 @@
+// Kampf-Tab nach docs/design/KampfTab.png. Waffen- (.wz) und Verbrauchs-Raster (.vz), Bloecke (.ar-block),
+// Aufklapp-Pfeil, Artefakt-/Chat-Knopf und W-Feld stammen aus dem Ausruestung-Stil; hier Layout, Feldstil,
+// das Raster der Gaben/Talente- und Magie-Spiegel (.kt), Standardzauber (.sz) und die Spiegel-Regeln.
+$spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, repeating_favmagisch;
+
+@mixin kampf {
+  .cva-kampf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    @media (max-width: 1099px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    input[type='text'],
+    input[type='number'],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 1px 3px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: center;
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: -2px;
+      }
+    }
+
+    select {
+      text-align-last: center;
+      -moz-appearance: auto;
+
+      option {
+        background: var(--cva-primary);
+        color: var(--cva-surface);
+      }
+    }
+
+    // berechnetes W der Standardzauber wie in der Ausruestung gedimmt
+    .kt-standard input[readonly] {
+      color: var(--cva-text-light);
+    }
+
+    // "+" / Aendern der Standardzauber als schmale Zeile (wie Ausruestung)
+    .repcontrol {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 2px;
+
+      .btn,
+      button {
+        margin: 0;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--cva-surface);
+        font-family: inherit;
+        font-size: 14px;
+      }
+    }
+
+    .repcontainer {
+      margin: 0;
+    }
+  }
+
+  .kt-links,
+  .kt-rechts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .kt-titel {
+    margin: 0 0 6px 2px;
+    color: var(--cva-surface);
+    font-size: 16px;
+  }
+
+  // ---- Zustaende: volle Breite oben ----
+  .kt-zustaende {
+    grid-column: 1 / -1;
+
+    textarea {
+      display: block;
+      min-height: 56px;
+      padding: 4px 6px;
+      border: 1px solid var(--cva-surface);
+      text-align: left;
+      resize: vertical;
+    }
+  }
+
+  // ---- Spiegel: nur Anzeige ----
+  // Hinzufuegen/Aendern ausblenden: Zeilen entstehen und verschwinden nur ueber den Abgleich.
+  @each $s in $spiegel {
+    .repcontrol[data-groupname='#{$s}'] {
+      display: none !important;
+    }
+  }
+
+  .kt-spiegel {
+    input[readonly] {
+      color: var(--cva-surface);
+      cursor: default;
+    }
+
+    // Knoepfe je Zeile nach `aktion` (verborgenes Feld vor dem Inhalt)
+    .wuerfel-knoepfe,
+    .kt-text-knopf,
+    .kt-artefakt-knopf {
+      display: none;
+    }
+
+    .aktion-wert[value='wurf'] ~ * .wuerfel-knoepfe {
+      display: inline-flex;
+    }
+
+    .aktion-wert[value='text'] ~ * .kt-text-knopf,
+    .aktion-wert[value='artefakt'] ~ * .kt-artefakt-knopf {
+      display: inline-block;
+    }
+
+    // nicht erlernte Talente gedimmt wie im Talente-Tab
+    .erlernt-wert[value='0'] ~ .kt-karte {
+      opacity: 0.5;
+    }
+
+    .wz-name input[type='text'],
+    .vz-name input[type='text'] {
+      text-align: left;
+    }
+
+    .vz-zeile .vz-name input {
+      padding-left: 26px;
+    }
+  }
+
+  .kt-zeile {
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .kt-spiegel .repitem:last-child .kt-zeile,
+  .kt-standard .repitem:last-child .sz-zeile {
+    border-bottom: 0;
+  }
+
+  // Stern im Spiegel: immer gefuellt (gold), Klick entfernt den Favoriten an der Quelle
+  .fav-entfernen {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--cva-secondary);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: 1px solid var(--cva-text-light);
+    }
+  }
+
+  // ---- Raster Gaben/Talente und Magische Gegenstaende ----
+  .kt {
+    display: grid;
+    grid-template-columns: minmax(90px, 2fr) 56px 34px 34px 38px minmax(70px, 1.3fr) 32px 52px;
+    align-items: center;
+
+    .kt-z {
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 2px 3px;
+      border-right: 1px solid var(--cva-surface);
+      text-align: center;
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  .kt-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+
+    .kt-art {
+      text-align: left;
+    }
+  }
+
+  .kt-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    input[type='text'] {
+      text-align: left;
+    }
+  }
+
+  .kt-art input[type='text'] {
+    text-align: left;
+  }
+
+  .kt-wert {
+    min-height: 28px;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .kt-werk {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .kt-unten {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 3px;
+
+    input[type='text'] {
+      flex: 1 1 auto;
+      text-align: left;
+    }
+
+    // Info (Verwendungen/Buff) und Typ rechts, gedimmt
+    input[name='attr_info'] {
+      flex: 0 1 40%;
+      color: var(--cva-text-light);
+      text-align: right;
+    }
+
+    input[name='attr_typ_text'] {
+      flex: 0 0 110px;
+      text-align: right;
+    }
+  }
+
+  // ---- Standardzauber ----
+  .sz {
+    display: grid;
+    grid-template-columns: minmax(100px, 2fr) 38px 38px 38px minmax(80px, 1.3fr) 32px 68px;
+    align-items: center;
+
+    .sz-z {
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 2px 3px;
+      border-right: 1px solid var(--cva-surface);
+      text-align: center;
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+
+    .sz-name input,
+    .sz-art input {
+      text-align: left;
+    }
+  }
+
+  .sz-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+
+    .sz-name,
+    .sz-art {
+      text-align: left;
+    }
+
+    .ikon {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .sz-werk {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    padding-right: 6px;
+  }
+
+  .sz-zeile {
+    position: relative;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .sz-wert {
+    min-height: 28px;
+  }
+
+  // Zahnrad: Icon in der Werkzeug-Zelle, die echte Checkbox liegt absolut darueber
+  .sz-zahnrad {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+
+    .ikon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.35;
+      color: var(--cva-surface);
+    }
+  }
+
+  .sz-zeile > .sz-opt-box {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .sz-zeile > .sz-opt-box:checked ~ .sz-wert .sz-zahnrad .ikon {
+    opacity: 1;
+  }
+
+  .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
+    outline: 2px solid var(--cva-secondary);
+  }
+
+  .sz-optionen {
+    display: none;
+    gap: 12px;
+    align-items: center;
+    padding: 2px 6px 4px;
+    border-top: 1px dashed var(--cva-text-light);
+    font-size: 14px;
+
+    > input[type='text'] {
+      flex: 1 1 auto;
+      text-align: left;
+    }
+  }
+
+  .sz-zeile > .sz-opt-box:checked ~ .sz-optionen {
+    display: flex;
+  }
+}

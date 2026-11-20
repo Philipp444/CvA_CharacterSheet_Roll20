@@ -15,7 +15,7 @@
         .wz-z.wz-mod Modifikatoren
         .wz-z W
         .wz-z.wz-werk
-      +fieldset({name:'waffen'})
+      +fieldset({name:'waffen', trigger:favoritQuelle()})
         .wz-zeile
           //- Zahnrad-Schalter: Checkbox VOR .wz-optionen (Geschwister-Selektor ~, kein :has noetig)
           +checkbox({name:'optionen', value:1, class:'wz-opt-box'})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
@@ -95,7 +95,7 @@
 
     //- Magische Gegenstaende
     section.ar-block.magisch
-      +fieldset({name:'magisch'})
+      +fieldset({name:'magisch', trigger:favoritQuelle()})
         //- Versteckter Typ-Spiegel: CSS blendet die passenden Spalten je Typ ein
         input.typ-wert(type='hidden' name='attr_typ' value='talisman')
         .mg
@@ -164,7 +164,7 @@
         .vz-z.vz-name Name
         .vz-z.vz-anzahl Anzahl
         .vz-z.vz-stern
-      +fieldset({name:'verbrauch'})
+      +fieldset({name:'verbrauch', trigger:favoritQuelle()})
         .vz-zeile
           +checkbox({name:'offen', value:1, class:'vz-offen'})(title='Beschreibung aufklappen' aria-label='Beschreibung aufklappen')
           span.ikon.ikon-arrow(aria-hidden='true')

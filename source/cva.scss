@@ -9,6 +9,7 @@
 @use 'scss/gaben';
 @use 'scss/talente';
 @use 'scss/bio';
+@use 'scss/kampf';
 @use 'scss/panel';
 @use 'scss/rolltemplate';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
@@ -25,5 +26,6 @@
   @include gaben.gaben;
   @include talente.talente;
   @include bio.bio;
+  @include kampf.kampf;
   @include panel.panel;
 }

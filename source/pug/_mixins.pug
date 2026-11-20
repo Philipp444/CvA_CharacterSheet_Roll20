@@ -37,17 +37,21 @@ mixin ikonSchalter(name, ikon, titel)
 //- Felder, deren W sich aendert, wenn sich ein GW aendert (K-Scaffold: affects ueber Sections hinweg
 //- berechnet jede Zeile neu). Spaetere Tasks haengen weitere W-Felder hier an.
 //- (kleingeschrieben, weil K-Scaffold affects ohnehin lowercased; sonst entstehen Duplikate)
-- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w'].concat(regeln.talentSlots().map((s) => 'repeating_talentbaeume_$x_' + s.prefix + 'w'));
+- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w', 'repeating_standardzauber_$x_w'].concat(regeln.talentSlots().map((s) => 'repeating_talentbaeume_$x_' + s.prefix + 'w'));
 //- Leitfertigkeits-FW jedes Talentbaums haengt am FW der gewaehlten Fertigkeit (Task 9)
 - var LEIT_FW = 'repeating_talentbaeume_$x_leitfertigkeit_fw';
 
 //- Favoriten-Stern: echte Checkbox `<prefix>favorit`, als Stern dargestellt (star-empty/star).
+//- Umschalten gleicht die Spiegel im Kampf-Tab ab (favoritUmschalten, js/_favoriten.js).
 mixin favoritStern(prefix)
   - prefix = prefix || '';
   span.favorit-stern
-    +checkbox({name:prefix + 'favorit', value:1})(title='Favorit' aria-label='Favorit')
+    +checkbox({name:prefix + 'favorit', value:1, trigger:{triggeredFuncs:['favoritUmschalten']}})(title='Favorit' aria-label='Favorit')
     span.ikon.ikon-star-empty(aria-hidden='true')
     span.ikon.ikon-star(aria-hidden='true')
+
+//- Fieldset-Trigger der Favoriten-Quellen (je Fieldset ein neues Objekt): Loeschen einer Zeile entfernt ihren Spiegel im Kampf-Tab.
+- var favoritQuelle = () => ({triggeredFuncs:['favoritenAbgleichen']});
 
 //- Buff-Felder: <prefix>buff_art, buff_wert, buff_text, fertigkeiten (hidden), fertigkeiten_anzeige (readonly)
 //- + Zahnrad (Aktion picker_oeffnen -> Picker). `klassen` kommt auf beide Zellen (z. B. 't-glyphe t-relikt').

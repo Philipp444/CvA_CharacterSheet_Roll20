@@ -26,6 +26,8 @@ const pickerUebernehmen = ({ attributes }) => {
     const liste = regeln.pickerZuListe(werte);
     attributes[ziel] = liste;
     attributes[`${ziel}_anzeige`] = regeln.fertigkeitenAnzeige(liste);
+    // Fertigkeiten eines Buffs stehen im Spiegel (Info) -> stille Aenderung selbst abgleichen
+    favoritenAbgleichen({ attributes });
   }
   attributes.picker_offen = 0;
   attributes.set();

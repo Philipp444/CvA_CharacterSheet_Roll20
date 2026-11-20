@@ -338,7 +338,242 @@ const regeln = (() => {
     return t.join(' ');
   };
 
+  // ---- Favoriten-Spiegel im Kampf-Tab (Task 12, Spec 6.3) ----
+  // Spiegel-Sections und ihre Anzeige-Felder (ohne `quelle`, die jede Zeile zusaetzlich traegt).
+  // Section-Namen ohne Unterstrich: Roll20 zerlegt repeating_<section>_<id>_<feld> am Unterstrich
+  // (und K-Scaffold per /repeating_[^_]+/), "repeating_fav_waffen" waere dort Section "fav".
+  // `aktion` (wurf|text|artefakt|keine) steuert per CSS, welche Knoepfe die Spiegelzeile zeigt.
+  const SPIEGEL_FELDER = {
+    repeating_favwaffen: ['name', 'ap', 'pa', 'gs', 'rw', 'gk', 'kx', 'modifikatoren', 'w', 'typ_text', 'aktion'],
+    repeating_favtalente: ['name', 'kosten_text', 'ap', 'gs', 'rw', 'schadensart', 'w', 'beschreibung', 'typ_text', 'erlernt', 'aktion'],
+    repeating_favverbrauch: ['name', 'anzahl', 'beschreibung', 'typ_text', 'aktion'],
+    repeating_favmagisch: ['typ', 'name', 'kosten_text', 'ap', 'gs', 'rw', 'schadensart', 'w', 'info', 'beschreibung', 'typ_text', 'aktion'],
+  };
+  // Quellen mit Favoriten-Stern (Repeating Sections) und feste Eintraege
+  const FAVORIT_SECTIONS = ['repeating_waffen', 'repeating_verbrauch', 'repeating_magisch', 'repeating_gaben', 'repeating_grundzauber', 'repeating_talentbaeume'];
+  const FAVORIT_FEST = ['kulturmerkmal', 'volksmerkmal'];
+  const MAGISCH_TYPEN = { talisman: 'Talisman', glyphe: 'Glyphe', artefakt: 'Artefakt', relikt: 'Relikt' };
+
+  const txt = (v) => (v === undefined || v === null ? '' : String(v));
+
+  // Row-IDs in Anzeige-Reihenfolge: zuerst laut _reporder (Komma-String oder Array, beliebige Schreibweise;
+  // fehlende IDs ignoriert), danach die uebrigen in Ladereihenfolge. Schreibweise kommt aus ids.
+  const zeilenReihenfolge = (ids, reporder) => {
+    const liste = Array.isArray(reporder) ? reporder : txt(reporder).split(',');
+    const rest = [...(ids || [])];
+    const sortiert = [];
+    for (const r of liste) {
+      const i = rest.findIndex((id) => id.toLowerCase() === txt(r).trim().toLowerCase());
+      if (i >= 0) sortiert.push(...rest.splice(i, 1));
+    }
+    return [...sortiert, ...rest];
+  };
+
+  // Abgleich Soll (gewuenschte Spiegel-Eintraege) gegen Ist (vorhandene Spiegelzeilen), Quelle ohne
+  // Gross-/Kleinschreibung verglichen. Doppelte Ist-Zeilen und Zeilen ohne/unbekannte Quelle werden entfernt;
+  // aktualisieren traegt die Quelle in Soll-Schreibweise.
+  const spiegelDiff = (soll = [], ist = []) => {
+    const norm = (q) => txt(q).toLowerCase();
+    const gewuenscht = new Set((soll || []).map((s) => norm(s.quelle)));
+    const frei = new Map();
+    const entfernen = [];
+    for (const z of ist || []) {
+      const n = norm(z.quelle);
+      if (!n || !gewuenscht.has(n) || frei.has(n)) entfernen.push(z.rowId);
+      else frei.set(n, z.rowId);
+    }
+    const hinzufuegen = [];
+    const aktualisieren = [];
+    const erledigt = new Set();
+    for (const s of soll || []) {
+      const n = norm(s.quelle);
+      if (erledigt.has(n)) continue;
+      erledigt.add(n);
+      if (frei.has(n)) aktualisieren.push({ rowId: frei.get(n), quelle: s.quelle });
+      else hinzufuegen.push(s.quelle);
+    }
+    return { entfernen, hinzufuegen, aktualisieren };
+  };
+
+  // Lesezugriff ohne Gross-/Kleinschreibung auf ein flaches Werte-Objekt
+  const leser = (werte = {}) => {
+    const klein = {};
+    for (const k of Object.keys(werte || {})) klein[k.toLowerCase()] = werte[k];
+    return (name) => klein[String(name).toLowerCase()];
+  };
+
+  const kostenText = (kosten, ressource) =>
+    (zahl(kosten) > 0 ? `${zahl(kosten)} ${(txt(ressource) || 'st').toUpperCase()}` : '');
+
+  // Kurztext eines Buffs: "+1 Würfel (Athletik)", "Sonstiges-Text (alle Fertigkeiten)"
+  const buffInfo = (g, p) => {
+    const art = txt(g(`${p}buff_art`)) || 'wuerfel';
+    const einheit = { wuerfel: 'Würfel', erfolg: 'Erfolg', schaden: 'Schaden' }[art];
+    const wert = zahl(g(`${p}buff_wert`));
+    const kern = einheit ? (wert ? `${vorzeichen(wert)} ${einheit}` : '') : txt(g(`${p}buff_text`));
+    const fert = fertigkeitenAnzeige(g(`${p}fertigkeiten`));
+    return [kern, fert ? `(${fert})` : ''].filter(Boolean).join(' ');
+  };
+
+  // Gewuenschte Spiegelzeilen aus einem flachen Attribut-Objekt (rein): je Spiegel-Section eine Liste
+  // {quelle, ...Anzeige-Felder} in Quell-Reihenfolge. W wird aus FW + Attribut berechnet (wie berechneW),
+  // damit der Spiegel nie einen veralteten berechneten Wert kopiert.
+  const favoritenSoll = (werte = {}) => {
+    const g = leser(werte);
+    const namen = Object.keys(werte || {});
+    const zeilen = (section) => zeilenReihenfolge(zeilenIds(namen, section), g(`_reporder_${section}`));
+    const wVon = (key) => fertigkeitW(txt(key), Object.fromEntries(
+      D.FERTIGKEITEN.filter((f) => f.key === key).flatMap((f) => [[`${f.key}_fw`, g(`${f.key}_fw`)], [f.attribut, g(f.attribut)]]),
+    ));
+    const eintrag = (section, quelle, felder) => {
+      const e = { quelle };
+      for (const f of SPIEGEL_FELDER[section]) e[f] = felder[f] === undefined || felder[f] === null ? '' : felder[f];
+      return e;
+    };
+    const soll = {};
+    for (const s of Object.keys(SPIEGEL_FELDER)) soll[s] = [];
+
+    for (const id of zeilen('repeating_waffen')) {
+      const p = `repeating_waffen_${id}_`;
+      if (!istAn(g(`${p}favorit`))) continue;
+      const f = {};
+      for (const k of ['ap', 'pa', 'gs', 'rw', 'gk', 'kx', 'modifikatoren']) f[k] = txt(g(p + k));
+      soll.repeating_favwaffen.push(eintrag('repeating_favwaffen', `repeating_waffen:${id}`, {
+        ...f, name: txt(g(`${p}name`)) || 'Waffe', w: wVon(g(`${p}fertigkeit`)), typ_text: 'Waffe', aktion: 'wurf',
+      }));
+    }
+
+    for (const id of zeilen('repeating_verbrauch')) {
+      const p = `repeating_verbrauch_${id}_`;
+      if (!istAn(g(`${p}favorit`))) continue;
+      const anzahl = g(`${p}anzahl`);
+      soll.repeating_favverbrauch.push(eintrag('repeating_favverbrauch', `repeating_verbrauch:${id}`, {
+        name: txt(g(`${p}name`)) || 'Verbrauchsgegenstand', anzahl: anzahl === undefined ? '1' : txt(anzahl),
+        beschreibung: txt(g(`${p}beschreibung`)), typ_text: 'Verbrauchsgegenstand', aktion: 'keine',
+      }));
+    }
+
+    for (const id of zeilen('repeating_magisch')) {
+      const p = `repeating_magisch_${id}_`;
+      if (!istAn(g(`${p}favorit`))) continue;
+      const typ = MAGISCH_TYPEN[txt(g(`${p}typ`))] ? txt(g(`${p}typ`)) : 'talisman';
+      const f = {
+        typ, name: txt(g(`${p}name`)) || 'Gegenstand', beschreibung: txt(g(`${p}beschreibung`)), typ_text: MAGISCH_TYPEN[typ], aktion: 'keine',
+      };
+      if (typ === 'talisman' || typ === 'artefakt') {
+        f.kosten_text = kostenText(g(`${p}kosten`), g(`${p}kosten_ressource`));
+        f.ap = txt(g(`${p}ap`));
+      }
+      if (typ === 'talisman') {
+        for (const k of ['gs', 'rw', 'schadensart']) f[k] = txt(g(p + k));
+        f.w = wVon(g(`${p}fertigkeit`));
+        f.aktion = 'wurf';
+      } else if (typ === 'artefakt') {
+        const text = txt(g(`${p}verwendungen_text`));
+        f.info = `Verwendungen: ${zahl(g(`${p}verwendungen`))}/${zahl(g(`${p}verwendungen_max`))}${text ? ` (${text})` : ''}`;
+        f.aktion = 'artefakt';
+      } else {
+        const lade = typ === 'glyphe'
+          ? [txt(g(`${p}ladekosten`)) && `Ladekosten: ${txt(g(`${p}ladekosten`))}`, txt(g(`${p}ladezeitpunkt`)) && `Ladezeitpunkt: ${txt(g(`${p}ladezeitpunkt`))}`]
+          : [];
+        f.info = [buffInfo(g, p), ...lade].filter(Boolean).join(' · ');
+      }
+      soll.repeating_favmagisch.push(eintrag('repeating_favmagisch', `repeating_magisch:${id}`, f));
+    }
+
+    // Gaben/Talente: Talente aller Baeume (Baum-, dann Slot-Reihenfolge), Gaben, Kulturmerkmal, Volksmerkmal, Grundzauber.
+    const TA = 'repeating_favtalente';
+    for (const id of zeilen('repeating_talentbaeume')) {
+      for (const s of talentSlots()) {
+        const p = `repeating_talentbaeume_${id}_${s.prefix}`;
+        const typ = txt(g(`${p}typ`)) || 'leer';
+        if (!istAn(g(`${p}favorit`)) || typ === 'leer' || !s.typen.includes(typ)) continue;
+        const erlernt = istAn(g(`${p}erlernt`));
+        const f = {
+          name: txt(g(`${p}name`)) || 'Talent', beschreibung: txt(g(`${p}beschreibung`)), typ_text: D.TALENT_TYPEN[typ],
+          erlernt: erlernt ? 1 : 0, aktion: erlernt && (typ === 'zauber' || typ === 'text') ? 'wurf' : 'keine',
+        };
+        if (typ !== 'passiv') {
+          f.kosten_text = kostenText(g(`${p}kosten`), g(`${p}kosten_ressource`));
+          f.ap = txt(g(`${p}ap`));
+        }
+        if (typ === 'zauber') for (const k of ['gs', 'rw', 'schadensart']) f[k] = txt(g(p + k));
+        if (typ === 'zauber' || typ === 'text') f.w = wVon(g(`${p}fertigkeit`));
+        soll[TA].push(eintrag(TA, `repeating_talentbaeume:${id}:${s.slot}`, f));
+      }
+    }
+    for (const id of zeilen('repeating_gaben')) {
+      const p = `repeating_gaben_${id}_`;
+      if (!istAn(g(`${p}favorit`))) continue;
+      soll[TA].push(eintrag(TA, `repeating_gaben:${id}`, {
+        name: txt(g(`${p}name`)) || 'Gabe', beschreibung: txt(g(`${p}beschreibung`)), typ_text: 'Gabe', erlernt: 1,
+        aktion: txt(g(`${p}typ`)) === 'text' ? 'text' : 'keine',
+      }));
+    }
+    for (const key of FAVORIT_FEST) {
+      if (!istAn(g(`${key}_favorit`))) continue;
+      const typText = key === 'kulturmerkmal' ? 'Kulturmerkmal' : 'Volksmerkmal';
+      soll[TA].push(eintrag(TA, key, {
+        name: txt(g(`${key}_name`)) || typText, beschreibung: txt(g(`${key}_beschreibung`)), typ_text: typText, erlernt: 1, aktion: 'text',
+      }));
+    }
+    for (const id of zeilen('repeating_grundzauber')) {
+      const p = `repeating_grundzauber_${id}_`;
+      if (!istAn(g(`${p}favorit`))) continue;
+      soll[TA].push(eintrag(TA, `repeating_grundzauber:${id}`, {
+        name: txt(g(`${p}name`)) || 'Grundzauber', kosten_text: kostenText(g(`${p}kosten`), g(`${p}kosten_ressource`)),
+        w: wVon(g(`${p}fertigkeit`)), beschreibung: txt(g(`${p}beschreibung`)), typ_text: 'Grundzauber', erlernt: 1, aktion: 'wurf',
+      }));
+    }
+    return soll;
+  };
+
+  // Loest die Quelle einer Spiegelzeile gegen die geladenen Attribute auf: vorhandener Eintrag -> Quelle in
+  // geladener Schreibweise der Row-ID; geloeschte Zeile, geleerter Talent-Slot (Typ leer) oder Unsinn -> null.
+  const quelleAufloesen = (quelle, werte = {}) => {
+    const q = quelleParsen(quelle);
+    if (!q) return null;
+    if (q.art === 'fest' || q.art === 'fertigkeit') return quelle;
+    const id = zeilenIds(Object.keys(werte || {}), q.section).find((x) => x.toLowerCase() === q.rowId.toLowerCase());
+    if (!id) return null;
+    if (q.art === 'repeating') return `${q.section}:${id}`;
+    const slot = talentSlots().find((s) => s.slot === q.slot);
+    const typ = txt(leser(werte)(`${q.section}_${id}_${q.slot}_typ`)) || 'leer';
+    if (q.section !== 'repeating_talentbaeume' || !slot || typ === 'leer') return null;
+    return `${q.section}:${id}:${q.slot}`;
+  };
+
+  // Attributname des Favoriten-Sterns an der Quelle (fuer den Stern im Spiegel)
+  const favoritAttribut = (quelle) => {
+    const q = quelleParsen(quelle);
+    if (!q) return null;
+    if (q.art === 'fest') return `${q.key}_favorit`;
+    if (q.art === 'repeating') return `${q.section}_${q.rowId}_favorit`;
+    if (q.art === 'talent') return `${q.section}_${q.rowId}_${q.slot}_favorit`;
+    return null;
+  };
+
+  // Loest eine Aenderung dieses Attributs einen Favoriten-Abgleich aus? Anzeige-relevante Felder der Quellen
+  // und FW/Attribute (W). Der Stern selbst laeuft ueber favoritUmschalten (eigener Trigger), Spiegel nie.
+  const AUSLOESER_FELDER = new Set(['name', 'ap', 'pa', 'gs', 'rw', 'gk', 'kx', 'modifikatoren', 'fertigkeit', 'kosten',
+    'kosten_ressource', 'schadensart', 'beschreibung', 'typ', 'erlernt', 'anzahl', 'verwendungen', 'verwendungen_max',
+    'verwendungen_text', 'buff_art', 'buff_wert', 'buff_text', 'fertigkeiten', 'ladekosten', 'ladezeitpunkt']);
+  const favoritAusloeser = (name) => {
+    const n = txt(name).toLowerCase();
+    if (!n) return false;
+    const r = n.match(/^(repeating_[^_]+)_[^_]+_(?:g[1-5]_t[1-4]_)?(.+)$/);
+    if (r) return FAVORIT_SECTIONS.includes(r[1]) && AUSLOESER_FELDER.has(r[2]);
+    const f = n.match(/^(kulturmerkmal|volksmerkmal)_(.+)$/);
+    if (f) return AUSLOESER_FELDER.has(f[2]);
+    return D.FERTIGKEITEN.some((x) => n === `${x.key}_fw`) || D.ATTRIBUTE.some((a) => n === a.key);
+  };
+
+  // Chat-Hinweis ohne Wurf (z. B. verwaiste Spiegelzeile): Name + Warnung
+  const warnTemplate = (name, warnung) => `&{template:cva} {{name=${feldText(name)}}} {{warnung=${feldText(warnung)}}}`;
+
   return {
+    SPIEGEL_FELDER, FAVORIT_SECTIONS, spiegelDiff, zeilenReihenfolge, favoritenSoll, quelleAufloesen, favoritAttribut,
+    favoritAusloeser, warnTemplate, kostenText,
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,

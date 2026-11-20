@@ -2906,6 +2906,318 @@
 .ui-dialog .tab-content .charsheet .bio-bild input[type=text] {
   border-bottom: 1px solid var(--cva-surface);
 }
+.ui-dialog .tab-content .charsheet .cva-kampf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 1099px) {
+  .ui-dialog .tab-content .charsheet .cva-kampf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=text],
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=number],
+.ui-dialog .tab-content .charsheet .cva-kampf select,
+.ui-dialog .tab-content .charsheet .cva-kampf textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: center;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=text]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .cva-kampf input[type=text]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=number]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=number]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf select::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf select::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf textarea::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-kampf textarea::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=text]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-kampf input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-kampf select:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-kampf textarea:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf select {
+  text-align-last: center;
+  -moz-appearance: auto;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf select option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-kampf .kt-standard input[readonly] {
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .cva-kampf .repcontrol {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf .repcontrol .btn,
+.ui-dialog .tab-content .charsheet .cva-kampf .repcontrol button {
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .cva-kampf .repcontainer {
+  margin: 0;
+}
+.ui-dialog .tab-content .charsheet .kt-links,
+.ui-dialog .tab-content .charsheet .kt-rechts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .kt-titel {
+  margin: 0 0 6px 2px;
+  color: var(--cva-surface);
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .kt-zustaende {
+  grid-column: 1/-1;
+}
+.ui-dialog .tab-content .charsheet .kt-zustaende textarea {
+  display: block;
+  min-height: 56px;
+  padding: 4px 6px;
+  border: 1px solid var(--cva-surface);
+  text-align: left;
+  resize: vertical;
+}
+.ui-dialog .tab-content .charsheet .repcontrol[data-groupname=repeating_favwaffen] {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .repcontrol[data-groupname=repeating_favtalente] {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .repcontrol[data-groupname=repeating_favverbrauch] {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .repcontrol[data-groupname=repeating_favmagisch] {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel input[readonly] {
+  color: var(--cva-surface);
+  cursor: default;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .wuerfel-knoepfe,
+.ui-dialog .tab-content .charsheet .kt-spiegel .kt-text-knopf,
+.ui-dialog .tab-content .charsheet .kt-spiegel .kt-artefakt-knopf {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .aktion-wert[value=wurf] ~ * .wuerfel-knoepfe {
+  display: inline-flex;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .aktion-wert[value=text] ~ * .kt-text-knopf,
+.ui-dialog .tab-content .charsheet .kt-spiegel .aktion-wert[value=artefakt] ~ * .kt-artefakt-knopf {
+  display: inline-block;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .erlernt-wert[value="0"] ~ .kt-karte {
+  opacity: 0.5;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .wz-name input[type=text],
+.ui-dialog .tab-content .charsheet .kt-spiegel .vz-name input[type=text] {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .vz-zeile .vz-name input {
+  padding-left: 26px;
+}
+.ui-dialog .tab-content .charsheet .kt-zeile {
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kt-spiegel .repitem:last-child .kt-zeile,
+.ui-dialog .tab-content .charsheet .kt-standard .repitem:last-child .sz-zeile {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .fav-entfernen {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--cva-secondary);
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .fav-entfernen:hover, .ui-dialog .tab-content .charsheet .fav-entfernen:focus-visible {
+  outline: 1px solid var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .kt {
+  display: grid;
+  grid-template-columns: minmax(90px, 2fr) 56px 34px 34px 38px minmax(70px, 1.3fr) 32px 52px;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .kt .kt-z {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2px 3px;
+  border-right: 1px solid var(--cva-surface);
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .kt .kt-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .kt-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .kt-kopf .kt-art {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kt-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .kt-name input[type=text] {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kt-art input[type=text] {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kt-wert {
+  min-height: 28px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kt-werk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.ui-dialog .tab-content .charsheet .kt-unten {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 3px;
+}
+.ui-dialog .tab-content .charsheet .kt-unten input[type=text] {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kt-unten input[name=attr_info] {
+  flex: 0 1 40%;
+  color: var(--cva-text-light);
+  text-align: right;
+}
+.ui-dialog .tab-content .charsheet .kt-unten input[name=attr_typ_text] {
+  flex: 0 0 110px;
+  text-align: right;
+}
+.ui-dialog .tab-content .charsheet .sz {
+  display: grid;
+  grid-template-columns: minmax(100px, 2fr) 38px 38px 38px minmax(80px, 1.3fr) 32px 68px;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .sz .sz-z {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2px 3px;
+  border-right: 1px solid var(--cva-surface);
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .sz .sz-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .sz .sz-name input,
+.ui-dialog .tab-content .charsheet .sz .sz-art input {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .sz-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .sz-kopf .sz-name,
+.ui-dialog .tab-content .charsheet .sz-kopf .sz-art {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .sz-kopf .ikon {
+  width: 18px;
+  height: 18px;
+}
+.ui-dialog .tab-content .charsheet .sz-werk {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  padding-right: 6px;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile {
+  position: relative;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .sz-wert {
+  min-height: 28px;
+}
+.ui-dialog .tab-content .charsheet .sz-zahnrad {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.ui-dialog .tab-content .charsheet .sz-zahnrad .ikon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.35;
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked ~ .sz-wert .sz-zahnrad .ikon {
+  opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .sz-optionen {
+  display: none;
+  gap: 12px;
+  align-items: center;
+  padding: 2px 6px 4px;
+  border-top: 1px dashed var(--cva-text-light);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .sz-optionen > input[type=text] {
+  flex: 1 1 auto;
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked ~ .sz-optionen {
+  display: flex;
+}
 .ui-dialog .tab-content .charsheet .cva-picker {
   display: none;
 }
