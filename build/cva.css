@@ -1006,12 +1006,12 @@
   align-items: flex-start;
 }
 .ui-dialog .tab-content .charsheet .kopf-links {
-  flex: 1 1 640px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .ui-dialog .tab-content .charsheet .kopf-rechts {
-  flex: 1 1 340px;
-  min-width: 300px;
+  flex: 0 0 466px;
+  min-width: 0;
 }
 .ui-dialog .tab-content .charsheet .kopf-titelzeile {
   display: flex;
@@ -1104,7 +1104,11 @@
   font-size: 24px;
 }
 .ui-dialog .tab-content .charsheet .kopf-ruestung {
-  flex: 0 0 auto;
+  flex: 0 0 300px;
+  width: 300px;
+  max-width: 300px;
+  table-layout: fixed;
+  margin: 0;
   border-collapse: collapse;
   border: 1px solid var(--cva-surface);
 }
@@ -1121,7 +1125,12 @@
 .ui-dialog .tab-content .charsheet .kopf-ruestung td:first-child {
   text-align: left;
 }
+.ui-dialog .tab-content .charsheet .kopf-ruestung th:first-child,
+.ui-dialog .tab-content .charsheet .kopf-ruestung td:first-child {
+  width: 72px;
+}
 .ui-dialog .tab-content .charsheet .kopf-ruestung td input {
+  min-width: 0;
   font-size: 16px;
   text-align: center;
 }
@@ -1133,7 +1142,7 @@
 }
 .ui-dialog .tab-content .charsheet .kopf-ruestung .kopf-vw input {
   display: inline-block;
-  width: 32px;
+  width: 24px;
 }
 .ui-dialog .tab-content .charsheet .kopf-rast-init {
   flex: 0 0 100px;
