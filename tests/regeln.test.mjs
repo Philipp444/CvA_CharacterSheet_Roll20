@@ -1,0 +1,254 @@
+import { describe, test, expect } from 'vitest';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const daten = require('../source/js/daten.cjs');
+const regeln = require('../source/js/regeln.cjs');
+const {
+  zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
+  auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
+  fertigkeitenAnzeige, quelleParsen, templateText,
+} = regeln;
+
+describe('Spieldaten', () => {
+  test('36 Fertigkeiten mit eindeutigen Keys', () => {
+    expect(daten.FERTIGKEITEN.length).toBe(36);
+    const keys = daten.FERTIGKEITEN.map((f) => f.key);
+    expect(new Set(keys).size).toBe(36);
+  });
+  test('Reihenfolge und Attribute der Fertigkeiten', () => {
+    const keys = daten.FERTIGKEITEN.map((f) => f.key);
+    expect(keys.slice(0, 3)).toEqual(['athletik', 'einschuechtern', 'handwerk']);
+    expect(keys[35]).toBe('willenskraft');
+    expect(daten.FERTIGKEITEN.find((f) => f.key === 'reflexe').attribut).toBe('geschick');
+    expect(daten.FERTIGKEITEN.find((f) => f.key === 'raufen_ringen').name).toBe('Raufen & Ringen');
+    expect(daten.FERTIGKEITEN.find((f) => f.key === 'tierfuehrung').name).toBe('Tierführung');
+  });
+  test('Attribute, Ressourcen und Heldenchronik', () => {
+    expect(daten.ATTRIBUTE.map((a) => a.key)).toEqual(['staerke', 'geschick', 'geist', 'seele']);
+    expect(daten.RESSOURCEN).toEqual({ st: 'stamina', fo: 'fokus', lp: 'lebenspunkte', ma: 'mana', my: 'mystik' });
+    expect(daten.HELDENCHRONIK.map((h) => h.ab)).toEqual([0, 70, 140, 210, 280, 350]);
+  });
+});
+
+describe('Zahlenhelfer', () => {
+  test('zahl behandelt leer und Text als 0', () => {
+    expect(zahl('')).toBe(0);
+    expect(zahl('abc')).toBe(0);
+    expect(zahl('3')).toBe(3);
+    expect(zahl(undefined)).toBe(0);
+    expect(zahl(null)).toBe(0);
+  });
+  test('abgeleitete Werte', () => {
+    expect(gesamtwert('', 2)).toBe(2);
+    expect(gesamtwert('3', '')).toBe(3);
+    expect(traglast(3, 4)).toBe(11);
+    expect(traglast('', '')).toBe(4);
+    expect(initiative(2, 5)).toBe(7);
+    expect(initiative('', undefined)).toBe(0);
+  });
+});
+
+describe('fuenfZaehlt', () => {
+  test('Checkbox-Werte', () => {
+    for (const v of ['1', 1, 'on', true]) expect(fuenfZaehlt({ sterbewert: v })).toBe(true);
+    for (const v of ['0', 0, '', undefined, false]) expect(fuenfZaehlt({ sterbewert: v })).toBe(false);
+  });
+  test('irgendeiner der drei Schalter genügt', () => {
+    expect(fuenfZaehlt({ sterbewert: '0', ausbildung: '1', praegung: '0' })).toBe(true);
+    expect(fuenfZaehlt({ praegung: 'on' })).toBe(true);
+    expect(fuenfZaehlt({})).toBe(false);
+    expect(fuenfZaehlt()).toBe(false);
+  });
+});
+
+describe('Würfelpool und Modifikatoren', () => {
+  test('wuerfelAnzahl mindestens 0', () => {
+    expect(wuerfelAnzahl(2, [{ art: 'wuerfel', wert: -5 }])).toBe(0);
+    expect(wuerfelAnzahl(3, [{ art: 'wuerfel', wert: '2' }, { art: 'erfolg', wert: 9 }])).toBe(5);
+    expect(wuerfelAnzahl('', undefined)).toBe(0);
+  });
+  test('modSumme', () => {
+    expect(modSumme([
+      { art: 'wuerfel', wert: 2 }, { art: 'wuerfel', wert: '1' },
+      { art: 'erfolg', wert: 1 }, { art: 'schaden', wert: '3' }, { art: 'sonstiges', wert: 7 },
+    ])).toEqual({ wuerfel: 3, erfolg: 1, schaden: 3 });
+    expect(modSumme()).toEqual({ wuerfel: 0, erfolg: 0, schaden: 0 });
+  });
+});
+
+describe('auswerten', () => {
+  test('6er zählen', () => {
+    const e = auswerten({ wuerfel: [6, 6, 3, 2], fuenfZaehlt: false });
+    expect(e).toMatchObject({ gewuerfelteErfolge: 2, gelungen: true, stufe: 'erfolg', ausgezeichnet: false, kritFehlschlag: false });
+  });
+  test('5er zählen nur mit Schalter', () => {
+    expect(auswerten({ wuerfel: [5, 5, 6, 2], fuenfZaehlt: true }).gewuerfelteErfolge).toBe(3);
+    expect(auswerten({ wuerfel: [5, 5, 6, 2], fuenfZaehlt: false }).gewuerfelteErfolge).toBe(1);
+  });
+  test('Ausgezeichneter Erfolg und Erprobt', () => {
+    expect(auswerten({ wuerfel: [6, 6, 6, 6, 2], fuenfZaehlt: false }).ausgezeichnet).toBe(true);
+    const e = auswerten({ wuerfel: [6, 6, 6, 6, 2], fuenfZaehlt: false, erprobt: false });
+    expect(e.ausgezeichnet).toBe(false);
+    expect(e.gewuerfelteErfolge).toBe(4);
+  });
+  test('Bonus zählt nicht für Ausgezeichnet', () => {
+    const e = auswerten({ wuerfel: [6, 6, 6, 2], fuenfZaehlt: false, bonusErfolge: 1 });
+    expect(e.gesamtErfolge).toBe(4);
+    expect(e.ausgezeichnet).toBe(false);
+  });
+  test('Bonus nur bei Gelingen', () => {
+    const e = auswerten({ wuerfel: [2, 3], fuenfZaehlt: false, bonusErfolge: 2 });
+    expect(e.gesamtErfolge).toBe(0);
+    expect(e.gelungen).toBe(false);
+  });
+  test('Bonus wird bei gewürfeltem Gelingen addiert', () => {
+    const e = auswerten({ wuerfel: [6, 2], fuenfZaehlt: false, bonusErfolge: 2 });
+    expect(e.gesamtErfolge).toBe(3);
+  });
+  test('SG', () => {
+    const e = auswerten({ wuerfel: [6, 2], fuenfZaehlt: false, sg: 2 });
+    expect(e.gelungen).toBe(false);
+    expect(e.stufe).toBe('fehlschlag');
+  });
+  test('SG unter 1 zählt als 1', () => {
+    expect(auswerten({ wuerfel: [2], fuenfZaehlt: false, sg: 0 }).gelungen).toBe(false);
+    expect(auswerten({ wuerfel: [6], fuenfZaehlt: false, sg: '' }).gelungen).toBe(true);
+  });
+  test('Kritischer Fehlschlag bei mindestens der Hälfte Einsen', () => {
+    const krit = (w) => auswerten({ wuerfel: w, fuenfZaehlt: false }).kritFehlschlag;
+    expect(krit([1, 2])).toBe(true);
+    expect(krit([1, 2, 3])).toBe(false);
+    expect(krit([1, 1, 3])).toBe(true);
+    expect(krit([1])).toBe(true);
+  });
+  test('Einsen werden gezählt', () => {
+    expect(auswerten({ wuerfel: [1, 1, 4], fuenfZaehlt: false }).einsen).toBe(2);
+  });
+  test('Doppelfall Ausgezeichnet und Krit', () => {
+    const e = auswerten({ wuerfel: [6, 6, 6, 6, 1, 1, 1, 1], fuenfZaehlt: false });
+    expect(e.ausgezeichnet).toBe(true);
+    expect(e.kritFehlschlag).toBe(true);
+  });
+  test('leerer Pool', () => {
+    const e = auswerten({ wuerfel: [], fuenfZaehlt: false });
+    expect(e).toMatchObject({ gewuerfelteErfolge: 0, gelungen: false, kritFehlschlag: false, stufe: 'fehlschlag' });
+  });
+});
+
+describe('schaden', () => {
+  const ok = auswerten({ wuerfel: [6, 6, 2], fuenfZaehlt: false });
+  test('GS plus Erfolge plus Bonus', () => {
+    expect(schaden(3, ok, 2)).toBe(7);
+    expect(schaden('3', ok, '')).toBe(5);
+  });
+  test('null bei leerem GS oder Misserfolg', () => {
+    expect(schaden('', ok, 0)).toBeNull();
+    expect(schaden(undefined, ok, 0)).toBeNull();
+    expect(schaden(3, auswerten({ wuerfel: [2], fuenfZaehlt: false }), 0)).toBeNull();
+  });
+});
+
+describe('rast', () => {
+  test('erhöht bis Maximum', () => {
+    expect(rast({ st: { aktuell: 38, max: 40 } }, 3).st).toBe(40);
+    expect(rast({ st: { aktuell: 10, max: 40 } }, 3).st).toBe(13);
+  });
+  test('über Maximum bleibt unverändert', () => {
+    expect(rast({ st: { aktuell: 45, max: 40 } }, 3).st).toBe(45);
+  });
+  test('leeres Maximum zählt als 0', () => {
+    expect(rast({ st: { aktuell: 5, max: '' } }, 3).st).toBe(5);
+    expect(rast({ st: { aktuell: '', max: '' } }, 3).st).toBe(0);
+  });
+  test('liefert alle fünf Ressourcen', () => {
+    const r = rast({ st: { aktuell: 1, max: 5 }, fo: { aktuell: 1, max: 5 }, lp: { aktuell: 1, max: 5 }, ma: { aktuell: 1, max: 5 }, my: { aktuell: 1, max: 5 } }, '3');
+    expect(r).toEqual({ st: 4, fo: 4, lp: 4, ma: 4, my: 4 });
+  });
+});
+
+describe('kostenAbziehen', () => {
+  test('reicht nicht', () => {
+    expect(kostenAbziehen(2, 3)).toEqual({ neu: 0, reicht: false });
+  });
+  test('reicht', () => {
+    expect(kostenAbziehen(5, 3)).toEqual({ neu: 2, reicht: true });
+    expect(kostenAbziehen('5', '')).toEqual({ neu: 5, reicht: true });
+  });
+});
+
+describe('heldenchronikStufe', () => {
+  test('Schwellen', () => {
+    expect(heldenchronikStufe(0)).toBe('geruecht');
+    expect(heldenchronikStufe(69)).toBe('geruecht');
+    expect(heldenchronikStufe(70)).toBe('geschichte');
+    expect(heldenchronikStufe(140)).toBe('saga');
+    expect(heldenchronikStufe(350)).toBe('mythos');
+    expect(heldenchronikStufe(9999)).toBe('mythos');
+  });
+  test('negativ und leer', () => {
+    expect(heldenchronikStufe(-5)).toBe('geruecht');
+    expect(heldenchronikStufe('')).toBe('geruecht');
+  });
+});
+
+describe('Buffs und Anzeige', () => {
+  test('buffGilt', () => {
+    expect(buffGilt('athletik,zaehigkeit', 'zaehigkeit')).toBe(true);
+    expect(buffGilt('athletik, zaehigkeit', 'zaehigkeit')).toBe(true);
+    expect(buffGilt('athletik', 'zaehigkeit')).toBe(false);
+    expect(buffGilt('alle', 'musik')).toBe(true);
+    expect(buffGilt('', 'musik')).toBe(false);
+    expect(buffGilt(undefined, 'musik')).toBe(false);
+  });
+  test('fertigkeitenAnzeige', () => {
+    expect(fertigkeitenAnzeige('alle')).toBe('alle Fertigkeiten');
+    expect(fertigkeitenAnzeige('')).toBe('');
+    expect(fertigkeitenAnzeige('zaehigkeit,athletik')).toBe('Athletik, Zähigkeit');
+    expect(fertigkeitenAnzeige('athletik,unbekannt')).toBe('Athletik');
+    expect(fertigkeitenAnzeige('raufen_ringen')).toBe('Raufen & Ringen');
+  });
+});
+
+describe('quelleParsen', () => {
+  test('Fertigkeit', () => {
+    expect(quelleParsen('fertigkeit:athletik')).toEqual({ art: 'fertigkeit', key: 'athletik' });
+  });
+  test('Repeating', () => {
+    expect(quelleParsen('repeating_waffen:-Nabc')).toEqual({ art: 'repeating', section: 'repeating_waffen', rowId: '-Nabc' });
+  });
+  test('Talent', () => {
+    expect(quelleParsen('repeating_talentbaeume:-Nx:g3_t2')).toEqual({ art: 'talent', section: 'repeating_talentbaeume', rowId: '-Nx', slot: 'g3_t2' });
+  });
+  test('feste Einträge', () => {
+    expect(quelleParsen('kulturmerkmal')).toEqual({ art: 'fest', key: 'kulturmerkmal' });
+    expect(quelleParsen('volksmerkmal')).toEqual({ art: 'fest', key: 'volksmerkmal' });
+  });
+  test('Unbekanntes ergibt null', () => {
+    expect(quelleParsen('')).toBeNull();
+    expect(quelleParsen(undefined)).toBeNull();
+    expect(quelleParsen('quatsch')).toBeNull();
+    expect(quelleParsen('fertigkeit:')).toBeNull();
+    expect(quelleParsen('repeating_waffen:')).toBeNull();
+  });
+});
+
+describe('templateText', () => {
+  test('entschärft Roll20-Sonderzeichen', () => {
+    const t = templateText('a }} b ]] c');
+    expect(t).not.toContain('}}');
+    expect(t).not.toContain(']]');
+    expect(t).toBe('a } } b ] ] c');
+  });
+  test('Zeilenumbrüche', () => {
+    expect(templateText('a\nb\r\nc')).toBe('a%NEWLINE%b%NEWLINE%c');
+  });
+  test('null und undefined ergeben leeren Text', () => {
+    expect(templateText(null)).toBe('');
+    expect(templateText(undefined)).toBe('');
+  });
+  test('Mehrfache Klammern', () => {
+    expect(templateText('}}}')).not.toContain('}}');
+    expect(templateText(']]]')).not.toContain(']]');
+  });
+});

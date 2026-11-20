@@ -23,6 +23,13 @@ describe('Build', () => {
     expect(beschriftungen).toEqual(['Fertigkeiten', 'Kampf', 'Ausrüstung', 'Gaben', 'Talente', 'Bio']);
   });
 
+  test('Spieldaten und Regelfunktionen sind im Bogen eingebunden', () => {
+    const html = lies('cva.html');
+    expect(html).toContain('const daten');
+    expect(html).toContain('const regeln');
+    expect(html.indexOf('const daten')).toBeLessThan(html.indexOf('const regeln'));
+  });
+
   test('Schrift Inter wird per Google Fonts geladen', () => {
     const css = lies('cva.css');
     expect(css).toContain('fonts.googleapis.com');
