@@ -1,0 +1,17 @@
+//- Eigene Mixins (werden vor den Partials in cva.pug eingebunden).
+
+//- Ressourcenkasten "aktuell / max" mit Beschriftung darunter.
+//- name = Attributname der Ressource, label = sichtbarer Text, aria = Text fuer Screenreader/Title.
+mixin ressource(name, label, aria)
+  .kopf-box.kopf-ressource
+    .kopf-wert
+      +number({name:name, value:0, title:aria + ' aktuell'})(aria-label=aria + ' aktuell')
+      span.kopf-trenner /
+      +number({name:name + '_max', value:0, title:aria + ' Maximum'})(aria-label=aria + ' Maximum')
+    .kopf-label= label
+
+//- Beschriftetes Kopf-Textfeld (Spezies, Beruf, ...)
+mixin kopfText(name, label)
+  .kopf-feld
+    +text({name:name, title:label})(aria-label=label)
+    .kopf-label= label

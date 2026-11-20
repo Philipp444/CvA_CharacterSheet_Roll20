@@ -1,0 +1,234 @@
+// Kopfbereich nach Figma "Entwurf": links Titel + Ressourcen/Ruestung/Rast, rechts Charakterdaten.
+@mixin kopf {
+  .cva-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    align-items: flex-start;
+  }
+
+  .kopf-links {
+    flex: 1 1 560px;
+    min-width: 0;
+  }
+
+  .kopf-rechts {
+    flex: 1 1 340px;
+    min-width: 300px;
+  }
+
+  .kopf-titelzeile {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+
+  .kopf-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+  }
+
+  .kopf-titel {
+    margin: 0;
+    color: var(--cva-secondary);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .kopf-leiste {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: flex-start;
+  }
+
+  .kopf-ressourcen {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    gap: 8px 12px;
+  }
+
+  .kopf-box {
+    border: 1px solid var(--cva-surface);
+    text-align: center;
+    padding: 4px 6px;
+    min-width: 84px;
+  }
+
+  .kopf-wert {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 24px;
+  }
+
+  .kopf-trenner {
+    font-size: 24px;
+  }
+
+  .kopf-label {
+    color: var(--cva-text-light);
+    font-size: 12px;
+  }
+
+  // Eingabefelder transparent und ohne Rahmen, Surface-Text auf Primary
+  .cva-kopf input[type='text'],
+  .cva-kopf input[type='number'] {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: inherit;
+    text-align: center;
+    height: auto;
+  }
+
+  .kopf-ressource input[type='number'] {
+    width: 44px;
+    font-size: 24px;
+  }
+
+  .kopf-verletzungen input[type='number'],
+  .kopf-rast input[type='number'],
+  .kopf-initiative input[type='number'] {
+    font-size: 24px;
+  }
+
+  .kopf-ruestung {
+    border-collapse: collapse;
+    border: 1px solid var(--cva-surface);
+
+    th,
+    td {
+      border: 1px solid var(--cva-surface);
+      padding: 2px 6px;
+      text-align: center;
+      font-weight: 400;
+      color: var(--cva-surface);
+      font-size: 16px;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+
+    td input {
+      font-size: 16px;
+      text-align: center;
+    }
+
+    td[colspan] input {
+      text-align: left;
+    }
+
+    .kopf-vw {
+      white-space: nowrap;
+
+      input {
+        display: inline-block;
+        width: 32px;
+      }
+    }
+  }
+
+  .kopf-rast-init {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .kopf-rast {
+    padding: 0;
+
+    .kopf-wert {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--cva-surface);
+    }
+
+    input[type='number'] {
+      width: 60px;
+    }
+  }
+
+  .kopf-rast-knopf {
+    display: block;
+    width: 100%;
+    padding: 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--cva-secondary);
+    }
+  }
+
+  .kopf-name input {
+    text-align: left;
+    font-size: 40px;
+    line-height: 1.1;
+  }
+
+  .kopf-zeile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin-bottom: 8px;
+  }
+
+  .kopf-feld {
+    flex: 1 1 100px;
+    min-width: 0;
+
+    input {
+      text-align: left;
+      font-size: 20px;
+      border-bottom: 1px solid var(--cva-text-light);
+    }
+  }
+
+  .kopf-ep-werte {
+    display: flex;
+    align-items: center;
+
+    input {
+      width: 48%;
+    }
+  }
+
+  .kopf-punkte {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 20px;
+  }
+
+  .kopf-kaestchen {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+
+    input[type='checkbox'] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+  }
+}

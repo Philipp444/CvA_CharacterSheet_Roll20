@@ -37,6 +37,45 @@ describe('Build', () => {
     expect(css.trimStart().startsWith('@import')).toBe(true);
   });
 
+  test('Kopfbereich hat alle Ressourcen', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const namen = new Set([...document.querySelectorAll('[name^="attr_"]')].map((e) => e.getAttribute('name')));
+    const erwartet = ['stamina', 'fokus', 'lebenspunkte', 'mana', 'mystik']
+      .flatMap((r) => [`attr_${r}`, `attr_${r}_max`]);
+    erwartet.push('attr_verletzungen', 'attr_vw', 'attr_rast_wert', 'attr_initiative',
+      'attr_spezies', 'attr_beruf', 'attr_kultur', 'attr_kapitel', 'attr_ep', 'attr_ep_gesamt',
+      'attr_kopf_beine_sr', 'attr_kopf_arme_sr', 'attr_kopf_torso_sr', 'attr_kopf_kopf_sr',
+      'attr_kopf_krit', 'attr_kopf_notiz');
+    for (let i = 1; i <= 5; i++) erwartet.push(`attr_ap_${i}`);
+    for (let i = 1; i <= 12; i++) erwartet.push(`attr_cp_${i}`);
+    for (const n of erwartet) expect(namen.has(n), n).toBe(true);
+    expect(document.querySelector('[name="attr_rast_wert"]').getAttribute('value')).toBe('3');
+    expect(document.querySelector('[name="attr_vw"]').getAttribute('value')).toBe('1');
+  });
+
+  test('Rast-Knopf hat zugängliche Beschriftung', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const knopf = document.querySelector('button[name="act_rast"]');
+    expect(knopf).not.toBeNull();
+    expect(knopf.getAttribute('type')).toBe('action');
+    expect(knopf.getAttribute('aria-label') || knopf.getAttribute('title')).toBe('Rast: Ressourcen auffüllen');
+  });
+
+  test('alle Eingabefelder im Kopf haben title oder aria-label', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const ohne = [...document.querySelectorAll('#kopf input, #kopf button')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('Logo ist eingebettet (data-URI)', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const img = document.querySelector('#kopf img');
+    expect(img.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    expect(img.getAttribute('alt')).toBe('Chroniken von Arvenis');
+  });
+
   test('keine doppelten Attributnamen außerhalb von Repeating Sections', () => {
     const { document } = new JSDOM(lies('cva.html')).window;
     const zaehler = new Map();

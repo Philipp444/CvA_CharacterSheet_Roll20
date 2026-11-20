@@ -1,6 +1,7 @@
 //- Einstieg des Charakterbogens "Chroniken von Arvenis".
 //- Reihenfolge: k-scaffold, Schrift, Kopf, Tabs, (spaeter: Panel, Picker, Rolltemplate), kscript ZULETZT.
 include k-scaffold
+include pug/_mixins.pug
 
 div.cva
   //- Kopfbereich (immer sichtbar) -- Task 4
@@ -31,3 +32,4 @@ div.cva
   include js/daten.cjs
   include js/regeln.cjs
   include js/_index.js
+  include js/_rast.js

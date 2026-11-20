@@ -999,6 +999,199 @@
 .ui-dialog .tab-content .charsheet .cva-kopf {
   margin-bottom: 16px;
 }
+.ui-dialog .tab-content .charsheet .cva-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  align-items: flex-start;
+}
+.ui-dialog .tab-content .charsheet .kopf-links {
+  flex: 1 1 560px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .kopf-rechts {
+  flex: 1 1 340px;
+  min-width: 300px;
+}
+.ui-dialog .tab-content .charsheet .kopf-titelzeile {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+.ui-dialog .tab-content .charsheet .kopf-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.ui-dialog .tab-content .charsheet .kopf-titel {
+  margin: 0;
+  color: var(--cva-secondary);
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.ui-dialog .tab-content .charsheet .kopf-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: flex-start;
+}
+.ui-dialog .tab-content .charsheet .kopf-ressourcen {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 8px 12px;
+}
+.ui-dialog .tab-content .charsheet .kopf-box {
+  border: 1px solid var(--cva-surface);
+  text-align: center;
+  padding: 4px 6px;
+  min-width: 84px;
+}
+.ui-dialog .tab-content .charsheet .kopf-wert {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 24px;
+}
+.ui-dialog .tab-content .charsheet .kopf-trenner {
+  font-size: 24px;
+}
+.ui-dialog .tab-content .charsheet .kopf-label {
+  color: var(--cva-text-light);
+  font-size: 12px;
+}
+.ui-dialog .tab-content .charsheet .cva-kopf input[type=text],
+.ui-dialog .tab-content .charsheet .cva-kopf input[type=number] {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: inherit;
+  text-align: center;
+  height: auto;
+}
+.ui-dialog .tab-content .charsheet .kopf-ressource input[type=number] {
+  width: 44px;
+  font-size: 24px;
+}
+.ui-dialog .tab-content .charsheet .kopf-verletzungen input[type=number],
+.ui-dialog .tab-content .charsheet .kopf-rast input[type=number],
+.ui-dialog .tab-content .charsheet .kopf-initiative input[type=number] {
+  font-size: 24px;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung {
+  border-collapse: collapse;
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung th,
+.ui-dialog .tab-content .charsheet .kopf-ruestung td {
+  border: 1px solid var(--cva-surface);
+  padding: 2px 6px;
+  text-align: center;
+  font-weight: 400;
+  color: var(--cva-surface);
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung th:first-child,
+.ui-dialog .tab-content .charsheet .kopf-ruestung td:first-child {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung td input {
+  font-size: 16px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung td[colspan] input {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung .kopf-vw {
+  white-space: nowrap;
+}
+.ui-dialog .tab-content .charsheet .kopf-ruestung .kopf-vw input {
+  display: inline-block;
+  width: 32px;
+}
+.ui-dialog .tab-content .charsheet .kopf-rast-init {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ui-dialog .tab-content .charsheet .kopf-rast {
+  padding: 0;
+}
+.ui-dialog .tab-content .charsheet .kopf-rast .kopf-wert {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kopf-rast input[type=number] {
+  width: 60px;
+}
+.ui-dialog .tab-content .charsheet .kopf-rast-knopf {
+  display: block;
+  width: 100%;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .kopf-rast-knopf:hover, .ui-dialog .tab-content .charsheet .kopf-rast-knopf:focus-visible {
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .kopf-name input {
+  text-align: left;
+  font-size: 40px;
+  line-height: 1.1;
+}
+.ui-dialog .tab-content .charsheet .kopf-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+}
+.ui-dialog .tab-content .charsheet .kopf-feld {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .kopf-feld input {
+  text-align: left;
+  font-size: 20px;
+  border-bottom: 1px solid var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .kopf-ep-werte {
+  display: flex;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .kopf-ep-werte input {
+  width: 48%;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 20px;
+}
+.ui-dialog .tab-content .charsheet .kopf-kaestchen {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ui-dialog .tab-content .charsheet .kopf-kaestchen input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
 .ui-dialog .tab-content .charsheet .tabs__nav-list {
   display: flex;
   margin: 0;
