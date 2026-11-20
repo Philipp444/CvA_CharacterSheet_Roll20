@@ -121,11 +121,18 @@ const regeln = (() => {
     return null;
   };
 
-  // Roll20-Roll-Templates brechen bei }} und ]]; Zeilenumbrueche als %NEWLINE%.
+  // Roll20-Roll-Templates brechen bei }} und ]]; ausserdem werden Inline-Rolls ([[ ]]), Attributaufrufe (@{}),
+  // Makros (%{}), Abfragen (?{}) und Chat-Befehle (&{}) aus Nutzertext per HTML-Entity unschaedlich gemacht.
+  // Zeilenumbrueche werden zu %NEWLINE%.
   const templateText = (text) =>
     String(text === undefined || text === null ? '' : text)
       .replace(/\}(?=\})/g, '} ')
-      .replace(/\](?=\])/g, '] ')
+      .replace(/\[/g, '&#91;')
+      .replace(/\]/g, '&#93;')
+      .replace(/@/g, '&#64;')
+      .replace(/%/g, '&#37;')
+      .replace(/&(?=\{)/g, '&#38;')
+      .replace(/\?(?=\{)/g, '&#63;')
       .replace(/\r\n|\n/g, '%NEWLINE%');
 
   // K-Scaffold macht aus Aktionsnamen Bindestriche (act_fertigkeit-raufen-ringen-wuerfeln).
@@ -145,6 +152,22 @@ const regeln = (() => {
     return t.endsWith('}') || t.endsWith(']') ? `${t} ` : t;
   };
 
+  const ABZUG = ['st', 'fo', 'ma', 'my'];
+  const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
+
+  // Welche Ergebnis-Kaesten das Template zeigt (Spec 5.1.8, Ruling R7), jeweils 0/1.
+  const ergebnisFlags = (e = {}) => {
+    const krit = !!e.kritFehlschlag;
+    const gelungen = !!e.gelungen;
+    const ausgezeichnet = !!e.ausgezeichnet;
+    return {
+      kritfehlschlag: krit ? 1 : 0,
+      ausgezeichnet: ausgezeichnet ? 1 : 0,
+      fehlschlag: !gelungen && !krit ? 1 : 0,
+      erfolg: gelungen && !ausgezeichnet ? 1 : 0,
+    };
+  };
+
   const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
 
   // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
@@ -154,22 +177,22 @@ const regeln = (() => {
     if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
     t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
     t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
-    const gs = daten.gs;
-    if (gs !== undefined && gs !== null && String(gs).trim() !== '') t.push('{{schaden=[[0]]}}');
+    if (gsGesetzt(daten.gs)) t.push('{{schaden=[[0]]}}');
     const warnungen = [];
     if (!daten.fertigkeitKey) warnungen.push('Keine Fertigkeit gewählt');
     else if (n === 0) warnungen.push('Keine Würfel');
     if (optionen.warnung) warnungen.push(optionen.warnung);
     if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
-    const sg = zahl(optionen.sg);
-    if (optionen.sg !== undefined && sg !== 1) t.push(`{{sg=${sg}}}`);
+    const sg = Math.max(1, zahl(optionen.sg));
+    if (sg !== 1) t.push(`{{sg=${sg}}}`);
     const mods = (optionen.mods || []).filter(Boolean)
       .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
     if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
+    // Nur tatsaechlich abgezogene Kosten (st/fo/ma/my) anzeigen.
     const kosten = [];
     const k = daten.kosten;
-    if (k && zahl(k.wert) > 0 && k.ressource) kosten.push(k);
-    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && z.ressource) kosten.push(z);
+    if (k && k.abziehen && zahl(k.wert) > 0 && ABZUG.includes(k.ressource)) kosten.push(k);
+    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && ABZUG.includes(z.ressource)) kosten.push(z);
     if (kosten.length) {
       t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
     }
@@ -181,7 +204,7 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate,
+    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt,
   };
 })();
 

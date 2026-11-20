@@ -238,7 +238,7 @@ describe('templateText', () => {
     const t = templateText('a }} b ]] c');
     expect(t).not.toContain('}}');
     expect(t).not.toContain(']]');
-    expect(t).toBe('a } } b ] ] c');
+    expect(t).toBe('a } } b &#93;&#93; c');
   });
   test('Zeilenumbrüche', () => {
     expect(templateText('a\nb\r\nc')).toBe('a%NEWLINE%b%NEWLINE%c');
@@ -250,6 +250,14 @@ describe('templateText', () => {
   test('Mehrfache Klammern', () => {
     expect(templateText('}}}')).not.toContain('}}');
     expect(templateText(']]]')).not.toContain(']]');
+  });
+  test('Roll20-Makrosyntax im Nutzertext wird neutralisiert', () => {
+    const t = templateText('[[1d20]] @{selected|x} %{a|b} &{template:x} ?{q|1} 50%');
+    for (const roh of ['[[', '@{', '%{', '&{', '?{']) expect(t).not.toContain(roh);
+    expect(t).not.toMatch(/[\[\]@]/);
+    expect(t).toContain('&#91;&#91;1d20&#93;&#93;');
+    expect(t).toContain('&#64;');
+    expect(t).toContain('&#37;');
   });
 });
 
@@ -337,5 +345,38 @@ describe('wurfTemplate', () => {
     expect(s).toContain('{{sg=2}}');
     expect(s).toContain('{{schaden=[[0]]}}');
     expect(s).toContain('{{kosten=2 ST}}');
+  });
+});
+
+describe('ergebnisFlags (Ruling R7)', () => {
+  const { ergebnisFlags } = regeln;
+  const f = (e) => ergebnisFlags(e);
+  const flags = (fehlschlag, erfolg, ausgezeichnet, kritfehlschlag) => ({ fehlschlag, erfolg, ausgezeichnet, kritfehlschlag });
+  test('einfacher Erfolg', () => expect(f({ gelungen: true })).toEqual(flags(0, 1, 0, 0)));
+  test('einfacher Fehlschlag', () => expect(f({ gelungen: false })).toEqual(flags(1, 0, 0, 0)));
+  test('Ausgezeichneter Erfolg nur ein Kasten', () =>
+    expect(f({ gelungen: true, ausgezeichnet: true })).toEqual(flags(0, 0, 1, 0)));
+  test('Kritischer Fehlschlag nur ein Kasten', () =>
+    expect(f({ gelungen: false, kritFehlschlag: true })).toEqual(flags(0, 0, 0, 1)));
+  test('gelungen + krit: Erfolg und Kritischer Fehlschlag', () =>
+    expect(f({ gelungen: true, kritFehlschlag: true })).toEqual(flags(0, 1, 0, 1)));
+  test('Doppelfall: Ausgezeichnet und Kritisch', () =>
+    expect(f({ gelungen: true, ausgezeichnet: true, kritFehlschlag: true })).toEqual(flags(0, 0, 1, 1)));
+  test('echte Auswertung [6,1]', () =>
+    expect(f(auswerten({ wuerfel: [6, 1] }))).toEqual(flags(0, 1, 0, 1)));
+});
+
+describe('wurfTemplate Nachbesserungen', () => {
+  const { wurfTemplate } = regeln;
+  const basis = { name: 'x', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik', gs: null,
+    kosten: { wert: 2, ressource: 'st', abziehen: true }, beschreibung: '' };
+  test('Kosten nur wenn abgezogen und Ressource st/fo/ma/my', () => {
+    expect(wurfTemplate({ ...basis, kosten: { wert: 2, ressource: 'st', abziehen: false } }, {}, 1)).not.toContain('{{kosten');
+    expect(wurfTemplate({ ...basis, kosten: { wert: 2, ressource: 'rp', abziehen: true } }, {}, 1)).not.toContain('{{kosten');
+    expect(wurfTemplate(basis, { zusatzKosten: [{ wert: 1, ressource: 'fo' }] }, 1)).toContain('{{kosten=2 ST, 1 FO}}');
+  });
+  test('SG unter 1 wird nie als sg=0 ausgegeben', () => {
+    expect(wurfTemplate(basis, { sg: 0 }, 1)).not.toContain('{{sg=');
+    expect(wurfTemplate(basis, { sg: -3 }, 1)).not.toContain('{{sg=');
   });
 });

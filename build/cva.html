@@ -3038,11 +3038,18 @@ const regeln = (() => {
     return null;
   };
 
-  // Roll20-Roll-Templates brechen bei }} und ]]; Zeilenumbrueche als %NEWLINE%.
+  // Roll20-Roll-Templates brechen bei }} und ]]; ausserdem werden Inline-Rolls ([[ ]]), Attributaufrufe (@{}),
+  // Makros (%{}), Abfragen (?{}) und Chat-Befehle (&{}) aus Nutzertext per HTML-Entity unschaedlich gemacht.
+  // Zeilenumbrueche werden zu %NEWLINE%.
   const templateText = (text) =>
     String(text === undefined || text === null ? '' : text)
       .replace(/\}(?=\})/g, '} ')
-      .replace(/\](?=\])/g, '] ')
+      .replace(/\[/g, '&#91;')
+      .replace(/\]/g, '&#93;')
+      .replace(/@/g, '&#64;')
+      .replace(/%/g, '&#37;')
+      .replace(/&(?=\{)/g, '&#38;')
+      .replace(/\?(?=\{)/g, '&#63;')
       .replace(/\r\n|\n/g, '%NEWLINE%');
 
   // K-Scaffold macht aus Aktionsnamen Bindestriche (act_fertigkeit-raufen-ringen-wuerfeln).
@@ -3062,6 +3069,22 @@ const regeln = (() => {
     return t.endsWith('}') || t.endsWith(']') ? `${t} ` : t;
   };
 
+  const ABZUG = ['st', 'fo', 'ma', 'my'];
+  const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
+
+  // Welche Ergebnis-Kaesten das Template zeigt (Spec 5.1.8, Ruling R7), jeweils 0/1.
+  const ergebnisFlags = (e = {}) => {
+    const krit = !!e.kritFehlschlag;
+    const gelungen = !!e.gelungen;
+    const ausgezeichnet = !!e.ausgezeichnet;
+    return {
+      kritfehlschlag: krit ? 1 : 0,
+      ausgezeichnet: ausgezeichnet ? 1 : 0,
+      fehlschlag: !gelungen && !krit ? 1 : 0,
+      erfolg: gelungen && !ausgezeichnet ? 1 : 0,
+    };
+  };
+
   const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
 
   // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
@@ -3071,22 +3094,22 @@ const regeln = (() => {
     if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
     t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
     t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
-    const gs = daten.gs;
-    if (gs !== undefined && gs !== null && String(gs).trim() !== '') t.push('{{schaden=[[0]]}}');
+    if (gsGesetzt(daten.gs)) t.push('{{schaden=[[0]]}}');
     const warnungen = [];
     if (!daten.fertigkeitKey) warnungen.push('Keine Fertigkeit gewählt');
     else if (n === 0) warnungen.push('Keine Würfel');
     if (optionen.warnung) warnungen.push(optionen.warnung);
     if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
-    const sg = zahl(optionen.sg);
-    if (optionen.sg !== undefined && sg !== 1) t.push(`{{sg=${sg}}}`);
+    const sg = Math.max(1, zahl(optionen.sg));
+    if (sg !== 1) t.push(`{{sg=${sg}}}`);
     const mods = (optionen.mods || []).filter(Boolean)
       .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
     if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
+    // Nur tatsaechlich abgezogene Kosten (st/fo/ma/my) anzeigen.
     const kosten = [];
     const k = daten.kosten;
-    if (k && zahl(k.wert) > 0 && k.ressource) kosten.push(k);
-    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && z.ressource) kosten.push(z);
+    if (k && k.abziehen && zahl(k.wert) > 0 && ABZUG.includes(k.ressource)) kosten.push(k);
+    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && ABZUG.includes(z.ressource)) kosten.push(z);
     if (kosten.length) {
       t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
     }
@@ -3098,7 +3121,7 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate,
+    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt,
   };
 })();
 
@@ -3169,12 +3192,15 @@ k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast });
   /* Wuerfeln (Spec 5.1, 8.3). Direkter Wurf ohne Panel; wurfAusfuehren ist der gemeinsame Kern
    fuer alle spaeteren wuerfelbaren Eintraege (Waffen, Zauber, Talente, Panel).
 
+   WICHTIG: Alles vor startRoll laeuft synchron ueber den K-Scaffold-`attributes`-Proxy
+   (kein getAttrsAsync/setAttrsAsync: das gibt es in Roll20 nicht). Der Proxy-Satz erfolgt per attributes.set().
+
    WurfDaten = { quelle, name, fertigkeitKey, fertigkeitName, basisWuerfel, fuenfZaehlt, gs|null,
                  erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText }
    Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg,
                  rpRessource, zusatzKosten:[{wert,ressource}] }  */
 
-// Dünner Alias: die Logik steht rein und getestet in regeln.cjs (akzeptiert Knopfname oder Trigger/Event).
+// Duenner Alias: die Logik steht rein und getestet in regeln.cjs (akzeptiert Knopfname oder Trigger/Event).
 const quelleAusKnopf = (knopf) => regeln.quelleAusKnopf(knopf);
 
 const KOSTEN_RESSOURCEN = ['st', 'fo', 'ma', 'my'];
@@ -3184,8 +3210,9 @@ const leereWurfDaten = (quelle) => ({
   gs: null, erprobt: true, kosten: { wert: 0, ressource: '', abziehen: true }, beschreibung: '', typText: '',
 });
 
-// Laedt alles, was fuer einen Wurf der Quelle noetig ist. Spaetere Tasks ergaenzen weitere Zweige.
-const wurfDatenLaden = async (quelle) => {
+// Synchron: wurfDatenLaden(quelle: string, attributes: K-Scaffold-Proxy) -> WurfDaten.
+// Spaetere Tasks ergaenzen weitere Zweige (Repeating-Zeilen lesen ueber attributes.repeating_*).
+const wurfDatenLaden = (quelle, attributes) => {
   const q = regeln.quelleParsen(quelle);
   const daten_ = leereWurfDaten(quelle);
   if (!q) return daten_;
@@ -3193,9 +3220,7 @@ const wurfDatenLaden = async (quelle) => {
     case 'fertigkeit': {
       const f = daten.FERTIGKEITEN.find((x) => x.key === q.key);
       if (!f) return daten_;
-      const felder = [`${q.key}_fw`, `${q.key}_sterbewert`, `${q.key}_ausbildung`, `${q.key}_praegung`, f.attribut];
-      const attrs = await getAttrsAsync(felder);
-      const w = fertigkeitWerte(q.key, attrs);
+      const w = fertigkeitWerte(q.key, attributes);
       return {
         ...daten_, name: f.name, fertigkeitKey: q.key, fertigkeitName: f.name,
         basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt, typText: 'Fertigkeit',
@@ -3206,8 +3231,9 @@ const wurfDatenLaden = async (quelle) => {
   }
 };
 
-// Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11). Liefert Warntext oder ''.
-const kostenAbbuchen = async (daten_, optionen) => {
+// Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11), synchron ueber den Proxy.
+// Liefert Warntext oder ''. Der Aufrufer muss danach attributes.set() aufrufen.
+const kostenAbbuchen = (daten_, optionen, attributes) => {
   const liste = [];
   const k = daten_.kosten;
   if (k && k.abziehen) liste.push(k);
@@ -3216,58 +3242,55 @@ const kostenAbbuchen = async (daten_, optionen) => {
   for (const c of liste) {
     if (c && KOSTEN_RESSOURCEN.includes(c.ressource)) summe[c.ressource] = (summe[c.ressource] || 0) + regeln.zahl(c.wert);
   }
-  const kuerzel = Object.keys(summe).filter((kz) => summe[kz] > 0);
-  if (!kuerzel.length) return '';
-  const attrs = await getAttrsAsync(kuerzel.map((kz) => daten.RESSOURCEN[kz]));
-  const setzen = {};
   const fehlt = [];
-  for (const kz of kuerzel) {
+  let geaendert = false;
+  for (const kz of Object.keys(summe)) {
+    if (summe[kz] <= 0) continue;
     const attr = daten.RESSOURCEN[kz];
-    const r = regeln.kostenAbziehen(attrs[attr], summe[kz]);
-    setzen[attr] = r.neu;
+    const r = regeln.kostenAbziehen(attributes[attr], summe[kz]);
+    attributes[attr] = r.neu;
+    geaendert = true;
     if (!r.reicht) fehlt.push(kz.toUpperCase());
   }
-  await setAttrsAsync(setzen);
+  if (geaendert) attributes.set();
   return fehlt.length ? `Ressource reicht nicht: ${fehlt.join(', ')}` : '';
 };
 
-const wurfAusfuehren = async (daten_, optionen = {}) => {
+// wurfAusfuehren(daten, optionen, attributes) -> Promise<void>. Alles bis startRoll ist synchron.
+const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const opt = { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [], ...optionen };
   const mods = regeln.modSumme(opt.mods);
   const anzahl = daten_.fertigkeitKey
     ? Math.max(0, regeln.wuerfelAnzahl(daten_.basisWuerfel, opt.mods) + regeln.zahl(opt.extraWuerfel))
     : 0;
-  const warnung = await kostenAbbuchen(daten_, opt);
+  const warnung = kostenAbbuchen(daten_, opt, attributes);
   const template = regeln.wurfTemplate(daten_, { ...opt, warnung }, anzahl);
-  const roll = await new Promise((fertig) => startRoll(template, fertig));
-  const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0, schaden: 0 };
+  const { rollId, results } = await startRoll(template);
+  const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0 };
+  if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
   try {
-    const wuerfel = (((roll.results || {}).erfolge || {}).dice) || [];
+    const wuerfel = (((results || {}).erfolge || {}).dice) || [];
     const e = regeln.auswerten({
       wuerfel, fuenfZaehlt: !!daten_.fuenfZaehlt, sg: opt.sg,
       bonusErfolge: mods.erfolg + regeln.zahl(opt.extraErfolge), erprobt: daten_.erprobt !== false,
     });
-    const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
-    Object.assign(ergebnis, {
-      erfolge: e.gesamtErfolge,
-      fehlschlag: e.gelungen ? 0 : 1,
-      erfolg: e.gelungen ? 1 : 0,
-      ausgezeichnet: e.ausgezeichnet ? 1 : 0,
-      kritfehlschlag: e.kritFehlschlag ? 1 : 0,
-      schaden: schaden === null ? 0 : schaden,
-    });
+    Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
+    if ('schaden' in ergebnis) {
+      const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
+      ergebnis.schaden = schaden === null ? 0 : schaden;
+    }
   } catch (fehler) {
     console.error('wurfAusfuehren', fehler);
   } finally {
-    finishRoll(roll.rollId, ergebnis);
+    if (rollId) finishRoll(rollId, ergebnis);
   }
 };
 
-const wuerfelnDirekt = async ({ trigger }) => {
+const wuerfelnDirekt = ({ trigger, attributes }) => {
   const quelle = quelleAusKnopf(trigger);
   if (!quelle) return;
-  const wurf = await wurfDatenLaden(quelle);
-  await wurfAusfuehren(wurf, { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [] });
+  const wurf = wurfDatenLaden(quelle, attributes);
+  return wurfAusfuehren(wurf, { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [] }, attributes);
 };
 
 // Task 13 ersetzt den Rumpf (Wurf-Panel).
