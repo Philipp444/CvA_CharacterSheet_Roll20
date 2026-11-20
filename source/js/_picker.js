@@ -12,12 +12,14 @@ const pickerOeffnen = ({ trigger, attributes }) => {
   attributes.set();
 };
 
-const pickerUebernehmen = ({ attributes, sections }) => {
+const pickerUebernehmen = ({ attributes }) => {
   const ziel = attributes.picker_ziel;
   // Zeile waehrend des offenen Overlays geloescht? Dann nichts schreiben (sonst entsteht eine Geisterzeile).
-  // (Roll20-Zeilen-IDs sind kleingeschrieben; K-Scaffold liefert in sections nur existierende Zeilen.)
-  const zeile = ziel && String(ziel).match(/^(repeating_[^_]+)_([^_]+)_/);
-  const zeileDa = !zeile || ((sections && sections[zeile[1]]) || []).some((id) => String(id).toLowerCase() === zeile[2].toLowerCase());
+  // Existenz ueber die geladenen Attribute der Zeile (Praefix repeating_<sec>_<id>_, ohne Gross-/Kleinschreibung),
+  // NICHT ueber `sections`: K-Scaffolds orderSection verwirft gemischtgeschriebene Row-IDs ausserhalb von _reporder.
+  const zeile = ziel && String(ziel).match(/^(repeating_[^_]+_[^_]+_)/);
+  const praefix = zeile && zeile[1].toLowerCase();
+  const zeileDa = !zeile || Object.keys(attributes.attributes || {}).some((n) => n.toLowerCase().startsWith(praefix));
   if (ziel && zeileDa) {
     const werte = {};
     for (const name of Object.keys(regeln.pickerAusListe(''))) werte[name] = attributes[name];

@@ -330,6 +330,7 @@ describe('Gaben-Tab (Task 8)', () => {
     expect(d.querySelector('button[name="act_kulturmerkmal-picker-oeffnen"]')).not.toBeNull();
     expect(d.querySelector('fieldset.repeating_gaben button[name="act_text-senden"]')).not.toBeNull();
     expect(d.querySelector('button[name="act_volksmerkmal-text-senden"]')).not.toBeNull();
+    expect(d.querySelector('button[name="act_kulturmerkmal-text-senden"]')).not.toBeNull();
   });
 
   test('alle Eingaben und Knöpfe im Tab haben Titel oder aria-label', () => {

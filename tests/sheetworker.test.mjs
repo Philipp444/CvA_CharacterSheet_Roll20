@@ -136,14 +136,14 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.log.startRoll[0]).toContain('{{kosten=2 MA}}');
   });
 
-  test('Picker: öffnen lädt die Liste, übernehmen schreibt Liste und Anzeige', async () => {
+  test('Picker (gemischtgeschriebene Row-ID ohne _reporder): öffnen lädt, übernehmen schreibt Liste und Anzeige', async () => {
     const b = bogenLaden({
-      attrs: { 'repeating_magisch_-np1_fertigkeiten': 'athletik,zaehigkeit', 'repeating_magisch_-np1_name': 'X' },
+      attrs: { 'repeating_magisch_-MbQ1xAbC_fertigkeiten': 'athletik,zaehigkeit', 'repeating_magisch_-MbQ1xAbC_name': 'X' },
     });
     await new Promise((r) => setTimeout(r, 10));
-    await klick(b, 'repeating_magisch_-np1_picker-oeffnen');
+    await klick(b, 'repeating_magisch_-MbQ1xAbC_picker-oeffnen');
     expect(b.log.fehler).toEqual([]);
-    expect(b.werte.picker_ziel).toBe('repeating_magisch_-np1_fertigkeiten');
+    expect(b.werte.picker_ziel).toBe('repeating_magisch_-MbQ1xAbC_fertigkeiten');
     expect(b.werte.picker_offen).toBe(1);
     expect(b.werte.picker_athletik).toBe(1);
     expect(b.werte.picker_zaehigkeit).toBe(1);
@@ -151,16 +151,16 @@ describe('Sheetworker-Rauchtest', () => {
     b.werte.picker_musik = '1';
     await klick(b, 'picker-uebernehmen');
     expect(b.log.fehler).toEqual([]);
-    expect(b.werte['repeating_magisch_-np1_fertigkeiten']).toBe('athletik,zaehigkeit,musik');
-    expect(b.werte['repeating_magisch_-np1_fertigkeiten_anzeige']).toBe('Athletik, Zähigkeit, Musik');
+    expect(b.werte['repeating_magisch_-MbQ1xAbC_fertigkeiten']).toBe('athletik,zaehigkeit,musik');
+    expect(b.werte['repeating_magisch_-MbQ1xAbC_fertigkeiten_anzeige']).toBe('Athletik, Zähigkeit, Musik');
     expect(b.werte.picker_offen).toBe(0);
   });
 
   test('Picker abbrechen ändert die Zeile nicht', async () => {
-    const b = bogenLaden({ attrs: { 'repeating_magisch_-np1_fertigkeiten': 'athletik', picker_offen: '1', picker_ziel: 'repeating_magisch_-np1_fertigkeiten', picker_musik: '1' } });
+    const b = bogenLaden({ attrs: { 'repeating_magisch_-MbQ1xAbC_fertigkeiten': 'athletik', picker_offen: '1', picker_ziel: 'repeating_magisch_-MbQ1xAbC_fertigkeiten', picker_musik: '1' } });
     await new Promise((r) => setTimeout(r, 10));
     await klick(b, 'picker-abbrechen');
-    expect(b.werte['repeating_magisch_-np1_fertigkeiten']).toBe('athletik');
+    expect(b.werte['repeating_magisch_-MbQ1xAbC_fertigkeiten']).toBe('athletik');
     expect(b.werte.picker_offen).toBe(0);
   });
 
@@ -228,6 +228,14 @@ describe('Sheetworker-Rauchtest', () => {
     await klick(b, 'volksmerkmal-text-senden');
     expect(b.log.fehler).toEqual([]);
     expect(b.log.startRoll[0]).toBe('&{template:cva} {{name=Infravision}} {{info=Volksmerkmal}} {{beschreibung=Wärme sehen}}');
+  });
+
+  test('Kulturmerkmal in den Chat', async () => {
+    const b = bogenLaden({ attrs: { kulturmerkmal_name: 'Heiße Flammen', kulturmerkmal_beschreibung: '+1 Schaden' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'kulturmerkmal-text-senden');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toBe('&{template:cva} {{name=Heiße Flammen}} {{info=Kulturmerkmal}} {{beschreibung=+1 Schaden}}');
   });
 
   test('Talisman: leeres kosten_abziehen zählt als an', async () => {
