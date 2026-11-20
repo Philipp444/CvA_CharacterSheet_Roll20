@@ -1,0 +1,252 @@
+// Allgemeine Tabellen-/Zeilenstile, auch fuer spaetere Tabs nutzbar
+// (Eingabefelder transparent, Icon-Schalter, Wuerfel-Knoepfe).
+@mixin tabellen {
+  // Zahlen- und Textfelder: transparent, Surface-Text
+  .cva-fertigkeiten input[type='number'],
+  .cva-fertigkeiten input[type='text'] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: inherit;
+    text-align: center;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      display: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: -2px;
+    }
+  }
+
+  // Icon-Schalter: echte Checkbox (unsichtbar, aber fokussierbar) + SVG davor/dahinter
+  .ikon-schalter {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--cva-surface);
+
+    input[type='checkbox'] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 1;
+    }
+
+    svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    input[type='checkbox']:checked + svg {
+      opacity: 1;
+    }
+
+    input[type='checkbox']:focus-visible + svg {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  // Wuerfel-Knoepfe: weiss = direkt, gold = mit Modifikatoren
+  .wuerfel-knoepfe {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .wuerfel-knopf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+
+    svg {
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: 1px solid var(--cva-text-light);
+    }
+  }
+
+  .wuerfel-weiss {
+    color: var(--cva-surface);
+  }
+
+  .wuerfel-gold {
+    color: var(--cva-secondary);
+  }
+}
+
+// Fertigkeiten-Tab: vier Bloecke nebeneinander, unter 1100px 2x2
+@mixin fertigkeiten {
+  .cva-fertigkeiten {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+
+    @media (max-width: 1099px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .fb {
+    position: relative;
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid var(--cva-surface);
+
+    // Zahnrad (Checkbox + SVG direkt hintereinander) oben rechts in der Kopfzeile
+    > .fb-anm,
+    > svg {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+    }
+
+    > .fb-anm {
+      z-index: 2;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    > svg {
+      box-sizing: border-box;
+      padding: 1px;
+      color: var(--cva-surface);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    > .fb-anm:checked + svg {
+      opacity: 1;
+    }
+
+    > .fb-anm:focus-visible + svg {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  .fb-kopf,
+  .fz {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 4px;
+    padding: 3px 6px;
+  }
+
+  .fb-kopf {
+    min-height: 28px;
+    border-bottom: 1px solid var(--cva-surface);
+    padding-right: 28px;
+    font-size: 16px;
+  }
+
+  .fz {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+    line-height: 1.2;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .fz-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .fb-titel {
+    font-size: 16px;
+  }
+
+  .fb-kopf .fz-name input {
+    width: 28px;
+    flex: 0 0 28px;
+    font-size: 16px;
+  }
+
+  .fz-schalter,
+  .fz-schalter-platz {
+    flex: 0 0 auto;
+    display: inline-flex;
+    gap: 2px;
+    width: 52px;
+  }
+
+  .fz-zahl {
+    flex: 0 0 28px;
+    width: 28px;
+  }
+
+  .fz-wuerfel-platz,
+  .fz .wuerfel-knoepfe {
+    flex: 0 0 auto;
+    width: 40px;
+  }
+
+  .fb-spalte {
+    color: var(--cva-text-light);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  // Anmerkungsfeld: standardmaessig aus, per Zahnrad-Checkbox (Geschwister davor) ein
+  .fz-notiz {
+    display: none;
+    flex: 1 1 100%;
+    margin-top: 2px;
+
+    input {
+      text-align: left;
+      border-bottom: 1px solid var(--cva-text-light);
+    }
+  }
+
+  .fb > .fb-anm:checked ~ .fb-zeilen .fz-notiz {
+    display: block;
+  }
+}

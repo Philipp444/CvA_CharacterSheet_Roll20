@@ -1,0 +1,33 @@
+/* Berechnete Werte (Spec 5.2). Alle Rechnungen laufen ueber regeln.* (leere Felder = 0).
+   Verdrahtung in Pug per K-Scaffold-Trigger:
+   - <key>_fw und Attribut (staerke, ...) -> affects: <key>_gw
+   - <key>_gw hat calculation: 'berechneGw'
+   - reflexe_gw / wahrnehmung_gw -> affects: initiative (calculation: 'berechneInitiative')
+   - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast') */
+
+// Werte einer Fertigkeit aus K-Scaffold-`attributes` (oder einem Objekt) lesen: {gw, fuenfZaehlt, name} | null.
+// Task 6 nutzt dies fuer Wuerfe.
+const fertigkeitWerte = (key, attributes) => {
+  const f = daten.FERTIGKEITEN.find((x) => x.key === key);
+  if (!f) return null;
+  const werte = {};
+  for (const name of [`${key}_fw`, `${key}_sterbewert`, `${key}_ausbildung`, `${key}_praegung`, f.attribut]) {
+    werte[name] = attributes[name];
+  }
+  return regeln.fertigkeitWerte(key, werte);
+};
+
+// calculation-Funktionen: Rueckgabewert wird als Wert des ausloesenden Attributs gesetzt.
+const berechneGw = ({ trigger, attributes }) => {
+  const key = trigger.name.replace(/^attr_/, '').replace(/_gw$/, '');
+  const w = fertigkeitWerte(key, attributes);
+  return w ? w.gw : 0;
+};
+
+const berechneInitiative = ({ attributes }) =>
+  regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw);
+
+const berechneTraglast = ({ attributes }) =>
+  regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw);
+
+k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast });

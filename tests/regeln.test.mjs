@@ -252,3 +252,26 @@ describe('templateText', () => {
     expect(templateText(']]]')).not.toContain(']]');
   });
 });
+
+describe('fertigkeitWerte', () => {
+  const { fertigkeitWerte } = regeln;
+  test('Athletik FW 2 + Stärke 1 ergibt GW 3', () => {
+    const r = fertigkeitWerte('athletik', { athletik_fw: '2', staerke: '1' });
+    expect(r).toEqual({ gw: 3, fuenfZaehlt: false, name: 'Athletik' });
+  });
+  test('Prägung/Ausbildung aktivieren die 5', () => {
+    expect(fertigkeitWerte('athletik', { athletik_praegung: '1' }).fuenfZaehlt).toBe(true);
+    expect(fertigkeitWerte('athletik', { athletik_ausbildung: 'on' }).fuenfZaehlt).toBe(true);
+    expect(fertigkeitWerte('athletik', { athletik_sterbewert: '0' }).fuenfZaehlt).toBe(false);
+  });
+  test('leere Felder ergeben GW 0, nie NaN', () => {
+    expect(fertigkeitWerte('charme', {}).gw).toBe(0);
+    expect(fertigkeitWerte('charme', { charme_fw: '', seele: '' }).gw).toBe(0);
+  });
+  test('nutzt das Attribut der Fertigkeit', () => {
+    expect(fertigkeitWerte('charme', { charme_fw: 1, seele: 2, staerke: 9 }).gw).toBe(3);
+  });
+  test('unbekannter Key ergibt null', () => {
+    expect(fertigkeitWerte('gibtsnicht', {})).toBeNull();
+  });
+});

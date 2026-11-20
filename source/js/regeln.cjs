@@ -18,6 +18,22 @@ const regeln = (() => {
   const fuenfZaehlt = ({ sterbewert, ausbildung, praegung } = {}) =>
     istAn(sterbewert) || istAn(ausbildung) || istAn(praegung);
 
+  // Gesamtwert und Eigenschaften einer Fertigkeit aus einem flachen Werte-Objekt
+  // ({athletik_fw, staerke, athletik_sterbewert, ...}); unbekannter Key -> null.
+  const fertigkeitWerte = (key, werte = {}) => {
+    const f = D.FERTIGKEITEN.find((x) => x.key === key);
+    if (!f) return null;
+    return {
+      gw: gesamtwert(werte[`${key}_fw`], werte[f.attribut]),
+      fuenfZaehlt: fuenfZaehlt({
+        sterbewert: werte[`${key}_sterbewert`],
+        ausbildung: werte[`${key}_ausbildung`],
+        praegung: werte[`${key}_praegung`],
+      }),
+      name: f.name,
+    };
+  };
+
   const summeArt = (mods, art) =>
     (mods || []).filter((m) => m && m.art === art).reduce((s, m) => s + zahl(m.wert), 0);
 
@@ -115,7 +131,7 @@ const regeln = (() => {
   return {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
-    fertigkeitenAnzeige, quelleParsen, templateText,
+    fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
   };
 })();
 

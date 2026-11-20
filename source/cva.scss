@@ -3,6 +3,7 @@
 @use 'scss/basis';
 @use 'scss/tabs';
 @use 'scss/kopf';
+@use 'scss/tabellen';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
 
 .ui-dialog .tab-content .charsheet {
@@ -10,4 +11,6 @@
   @include basis.basis;
   @include kopf.kopf;
   @include tabs.tabs;
+  @include tabellen.tabellen;
+  @include tabellen.fertigkeiten;
 }
