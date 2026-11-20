@@ -341,7 +341,7 @@ describe('wurfTemplate', () => {
     expect(sk).toContain('{{erfolge=[[0]]}}');
   });
   test('SG nur wenn ungleich 1, Schaden nur mit GS, Kosten', () => {
-    const s = wurfTemplate({ ...basis, gs: '3', kosten: { wert: 2, ressource: 'st', abziehen: true } }, { sg: 2 }, 2);
+    const s = wurfTemplate({ ...basis, gs: '3' }, { sg: 2, kostenText: '2 ST' }, 2);
     expect(s).toContain('{{sg=2}}');
     expect(s).toContain('{{schaden=[[0]]}}');
     expect(s).toContain('{{kosten=2 ST}}');
@@ -370,10 +370,10 @@ describe('wurfTemplate Nachbesserungen', () => {
   const { wurfTemplate } = regeln;
   const basis = { name: 'x', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik', gs: null,
     kosten: { wert: 2, ressource: 'st', abziehen: true }, beschreibung: '' };
-  test('Kosten nur wenn abgezogen und Ressource st/fo/ma/my', () => {
-    expect(wurfTemplate({ ...basis, kosten: { wert: 2, ressource: 'st', abziehen: false } }, {}, 1)).not.toContain('{{kosten');
-    expect(wurfTemplate({ ...basis, kosten: { wert: 2, ressource: 'rp', abziehen: true } }, {}, 1)).not.toContain('{{kosten');
-    expect(wurfTemplate(basis, { zusatzKosten: [{ wert: 1, ressource: 'fo' }] }, 1)).toContain('{{kosten=2 ST, 1 FO}}');
+  test('Kosten und Warnung kommen vorberechnet aus optionen', () => {
+    expect(wurfTemplate(basis, {}, 1)).not.toContain('{{kosten');
+    expect(wurfTemplate(basis, { kostenText: '2 RP (nicht abgezogen)' }, 1)).toContain('{{kosten=2 RP (nicht abgezogen)}}');
+    expect(wurfTemplate(basis, { warnung: 'Ressource reicht nicht (MA)' }, 1)).toContain('{{warnung=Ressource reicht nicht (MA)}}');
   });
   test('SG unter 1 wird nie als sg=0 ausgegeben', () => {
     expect(wurfTemplate(basis, { sg: 0 }, 1)).not.toContain('{{sg=');
@@ -531,5 +531,40 @@ describe('neuerTalentbaumName (Fix-Runde Task 9)', () => {
     expect(n(['Talentbaum 1', 'Talentbaum 3'])).toBe('Talentbaum 4');
     expect(n([' talentbaum 2 ', undefined, null, 5])).toBe('Talentbaum 3');
     expect(n(['Talentbaum 2b', 'Mein Talentbaum 7'])).toBe('Talentbaum 1');
+  });
+});
+
+describe('kostenPlan (Task 11)', () => {
+  const { kostenPlan } = regeln;
+  const res = { st: 5, fo: 5, ma: 0, my: 2 };
+  test('zu wenig: Warnung, auf 0', () => {
+    const r = kostenPlan([{ wert: 1, ressource: 'ma' }], '', res);
+    expect(r.warnung).toBe('Ressource reicht nicht (MA)');
+    expect(r.neu.ma).toBe(0);
+  });
+  test('RP ohne Wahl wird nicht abgezogen', () => {
+    const r = kostenPlan([{ wert: 2, ressource: 'rp' }], '', res);
+    expect(r.neu).toEqual({});
+    expect(r.text).toBe('2 RP (nicht abgezogen)');
+    expect(r.warnung).toBe('');
+  });
+  test('RP mit Wahl zieht von der Ressource ab', () => {
+    const r = kostenPlan([{ wert: 2, ressource: 'rp' }], 'fo', res);
+    expect(r.neu.fo).toBe(3);
+    expect(r.warnung).toBe('');
+  });
+  test('Mehrere Eintraege summieren sich', () => {
+    const r = kostenPlan([{ wert: 1, ressource: 'my' }, { wert: 2, ressource: 'st' }, { wert: 1, ressource: 'my' }], '', res);
+    expect(r.neu).toEqual({ my: 0, st: 3 });
+    expect(r.text).toBe('2 MY, 2 ST');
+  });
+  test('gemischt: einer reicht, einer nicht', () => {
+    const r = kostenPlan([{ wert: 2, ressource: 'st' }, { wert: 3, ressource: 'my' }], '', res);
+    expect(r.neu).toEqual({ st: 3, my: 0 });
+    expect(r.warnung).toBe('Ressource reicht nicht (MY)');
+  });
+  test('abziehen aus und Nullkosten werden ignoriert', () => {
+    const r = kostenPlan([{ wert: 2, ressource: 'st', abziehen: false }, { wert: 0, ressource: 'fo' }, { wert: '', ressource: 'ma' }], '', res);
+    expect(r).toEqual({ neu: {}, text: '', warnung: '' });
   });
 });

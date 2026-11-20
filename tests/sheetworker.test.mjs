@@ -57,7 +57,7 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
   };
   const ctx = vm.createContext(roll20);
   vm.runInContext(skript, ctx);
-  return { handler, log, werte };
+  return { handler, log, werte, ctx };
 };
 
 // Roll20-Eventname fuer Knoepfe in Repeating Sections: clicked:repeating_<section>:<knopf>,
@@ -276,6 +276,40 @@ describe('Sheetworker-Rauchtest', () => {
     await new Promise((r) => setTimeout(r, 10));
     await klick(b, 'repeating_magisch_-Na2_artefakt-benutzen');
     expect(b.werte.mana).toBe(3);
+  });
+});
+
+describe('Kosten (Task 11)', () => {
+  test('Talisman mit 2 RP (weißer Knopf): kein Abzug, Text nicht abgezogen', async () => {
+    const b = bogenLaden({
+      attrs: {
+        athletik_fw: '2', staerke: '1', mana: '5', stamina: '5', fokus: '5', mystik: '5',
+        'repeating_magisch_-Nr1_typ': 'talisman', 'repeating_magisch_-Nr1_name': 'G', 'repeating_magisch_-Nr1_fertigkeit': 'athletik',
+        'repeating_magisch_-Nr1_kosten': '2', 'repeating_magisch_-Nr1_kosten_ressource': 'rp', 'repeating_magisch_-Nr1_kosten_abziehen': '1',
+      },
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_magisch_-Nr1_talisman-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    for (const k of ['mana', 'stamina', 'fokus', 'mystik']) expect(b.werte[k]).toBe('5');
+    expect(b.log.startRoll[0]).toContain('2 RP (nicht abgezogen)');
+  });
+
+  test('wurfAusfuehren: Zusatzkosten summieren, alles vor startRoll', async () => {
+    const b = bogenLaden({});
+    await new Promise((r) => setTimeout(r, 10));
+    const attrs = { mana: '5', stamina: '5', fokus: '5', set() { b.log.reihenfolge.push('set'); } };
+    const wurfAusfuehren = vm.runInContext('wurfAusfuehren', b.ctx);
+    await wurfAusfuehren(
+      { name: 'Z', fertigkeitKey: 'athletik', basisWuerfel: 2, kosten: { wert: 1, ressource: 'ma', abziehen: true } },
+      { rpRessource: 'fo', zusatzKosten: [{ wert: 2, ressource: 'st' }] }, attrs,
+    );
+    expect(b.log.fehler).toEqual([]);
+    expect(attrs.mana).toBe(4);
+    expect(attrs.stamina).toBe(3);
+    expect(attrs.fokus).toBe('5');
+    expect(b.log.reihenfolge.indexOf('set')).toBeLessThan(b.log.reihenfolge.indexOf('startRoll'));
+    expect(b.log.startRoll[0]).toContain('{{kosten=1 MA, 2 ST}}');
   });
 });
 

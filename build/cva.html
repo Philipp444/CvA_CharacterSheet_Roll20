@@ -7221,6 +7221,46 @@ const regeln = (() => {
     return { neu: Math.max(0, a - k), reicht: a >= k };
   };
 
+  // Reine Kostenlogik (Spec 5.4): kostenListe [{wert, ressource, abziehen?}], rpRessource (st/fo/ma/my oder ''),
+  // ressourcen {st,fo,ma,my} (aktuelle Werte) -> {neu:{...nur betroffene}, text, warnung}.
+  // Eintraege mit abziehen === false zaehlen nicht; RP ohne Wahl wird nicht abgezogen.
+  const kostenPlan = (kostenListe, rpRessource, ressourcen = {}) => {
+    const KEYS = ['st', 'fo', 'ma', 'my'];
+    const summe = {};
+    const direkt = {};
+    let rpOffen = 0;
+    const teile = [];
+    const rpTeile = [];
+    for (const c of kostenListe || []) {
+      if (!c || c.abziehen === false) continue;
+      const w = zahl(c.wert);
+      if (w <= 0) continue;
+      if (KEYS.includes(c.ressource)) {
+        if (!(c.ressource in direkt)) teile.push(c.ressource);
+        summe[c.ressource] = (summe[c.ressource] || 0) + w;
+        direkt[c.ressource] = (direkt[c.ressource] || 0) + w;
+      } else if (c.ressource === 'rp') {
+        if (KEYS.includes(rpRessource)) {
+          summe[rpRessource] = (summe[rpRessource] || 0) + w;
+          rpTeile.push(`${w} RP (${String(rpRessource).toUpperCase()})`);
+        } else rpOffen += w;
+      }
+    }
+    const neu = {};
+    const warnungen = [];
+    for (const k of Object.keys(summe)) {
+      const r = kostenAbziehen((ressourcen || {})[k], summe[k]);
+      neu[k] = r.neu;
+      if (!r.reicht) warnungen.push(`Ressource reicht nicht (${k.toUpperCase()})`);
+    }
+    const text = [
+      ...teile.map((k) => `${direkt[k]} ${k.toUpperCase()}`),
+      ...rpTeile,
+      ...(rpOffen > 0 ? [`${rpOffen} RP (nicht abgezogen)`] : []),
+    ].join(', ');
+    return { neu, text, warnung: warnungen.join(', ') };
+  };
+
   const heldenchronikStufe = (epGesamt) => {
     const ep = zahl(epGesamt);
     let stufe = D.HELDENCHRONIK[0].key;
@@ -7391,7 +7431,6 @@ const regeln = (() => {
     return `Talentbaum ${max + 1}`;
   };
 
-  const ABZUG = ['st', 'fo', 'ma', 'my'];
   const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
 
   // Welche Ergebnis-Kaesten das Template zeigt (Spec 5.1.8, Ruling R7), jeweils 0/1.
@@ -7427,21 +7466,15 @@ const regeln = (() => {
     const mods = (optionen.mods || []).filter(Boolean)
       .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
     if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
-    // Nur tatsaechlich abgezogene Kosten (st/fo/ma/my) anzeigen.
-    const kosten = [];
-    const k = daten.kosten;
-    if (k && k.abziehen && zahl(k.wert) > 0 && ABZUG.includes(k.ressource)) kosten.push(k);
-    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && ABZUG.includes(z.ressource)) kosten.push(z);
-    if (kosten.length) {
-      t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
-    }
+    // Kostentext kommt vorberechnet aus kostenPlan (optionen.kostenText).
+    if (optionen.kostenText) t.push(`{{kosten=${feldText(optionen.kostenText)}}}`);
     if (daten.beschreibung) t.push(`{{beschreibung=${feldText(daten.beschreibung)}}}`);
     return t.join(' ');
   };
 
   return {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
-    auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
+    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
@@ -7648,29 +7681,16 @@ const talentWurfDaten = (q, daten_, attributes) => {
   return typ === 'zauber' ? { ...wurf, gs: gsWert(g('gs')) } : { ...wurf, beschreibung: g('beschreibung') || '' };
 };
 
-// Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11), synchron ueber den Proxy.
-// Liefert Warntext oder ''. Der Aufrufer muss danach attributes.set() aufrufen.
-const kostenAbbuchen = (daten_, optionen, attributes) => {
-  const liste = [];
-  const k = daten_.kosten;
-  if (k && k.abziehen) liste.push(k);
-  for (const z of optionen.zusatzKosten || []) liste.push(z);
-  const summe = {};
-  for (const c of liste) {
-    if (c && KOSTEN_RESSOURCEN.includes(c.ressource)) summe[c.ressource] = (summe[c.ressource] || 0) + regeln.zahl(c.wert);
-  }
-  const fehlt = [];
-  let geaendert = false;
-  for (const kz of Object.keys(summe)) {
-    if (summe[kz] <= 0) continue;
-    const attr = daten.RESSOURCEN[kz];
-    const r = regeln.kostenAbziehen(attributes[attr], summe[kz]);
-    attributes[attr] = r.neu;
-    geaendert = true;
-    if (!r.reicht) fehlt.push(kz.toUpperCase());
-  }
-  if (geaendert) attributes.set();
-  return fehlt.length ? `Ressource reicht nicht: ${fehlt.join(', ')}` : '';
+// Wendet Kosten synchron ueber den Proxy an (Logik: regeln.kostenPlan) und schreibt Ressourcen
+// per attributes.set(). Liefert {text, warnung}.
+const kostenAnwenden = (kostenListe, rpRessource, attributes) => {
+  const ressourcen = {};
+  for (const k of KOSTEN_RESSOURCEN) ressourcen[k] = attributes[daten.RESSOURCEN[k]];
+  const plan = regeln.kostenPlan(kostenListe, rpRessource, ressourcen);
+  const keys = Object.keys(plan.neu);
+  for (const k of keys) attributes[daten.RESSOURCEN[k]] = plan.neu[k];
+  if (keys.length) attributes.set();
+  return { text: plan.text, warnung: plan.warnung };
 };
 
 // wurfAusfuehren(daten, optionen, attributes) -> Promise<void>. Alles bis startRoll ist synchron.
@@ -7680,8 +7700,8 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const anzahl = daten_.fertigkeitKey
     ? Math.max(0, regeln.wuerfelAnzahl(daten_.basisWuerfel, opt.mods) + regeln.zahl(opt.extraWuerfel))
     : 0;
-  const warnung = kostenAbbuchen(daten_, opt, attributes);
-  const template = regeln.wurfTemplate(daten_, { ...opt, warnung }, anzahl);
+  const { text: kostenText, warnung } = kostenAnwenden([daten_.kosten, ...opt.zusatzKosten], opt.rpRessource, attributes);
+  const template = regeln.wurfTemplate(daten_, { ...opt, kostenText, warnung }, anzahl);
   const { rollId, results } = await startRoll(template);
   const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0 };
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
@@ -7728,13 +7748,11 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
     felder.push(`{{info=${regeln.feldText(`Verwendungen: 0/${max}`)}}}`, '{{warnung=Keine Verwendungen übrig}}');
   } else {
     const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')) };
-    const warnung = kostenAbbuchen({ kosten }, {}, attributes);
+    const { text: kostenText, warnung } = kostenAnwenden([kosten], '', attributes);
     attributes[`${p}verwendungen`] = uebrig - 1;
     attributes.set();
     felder.push(`{{info=${regeln.feldText(`Verwendungen: ${uebrig - 1}/${max}`)}}}`);
-    if (regeln.zahl(kosten.wert) > 0 && kosten.abziehen && ['st', 'fo', 'ma', 'my'].includes(kosten.ressource)) {
-      felder.push(`{{kosten=${regeln.zahl(kosten.wert)} ${kosten.ressource.toUpperCase()}}}`);
-    }
+    if (kostenText) felder.push(`{{kosten=${regeln.feldText(kostenText)}}}`);
     if (warnung) felder.push(`{{warnung=${regeln.feldText(warnung)}}}`);
   }
   if (g('beschreibung')) felder.push(`{{beschreibung=${regeln.feldText(g('beschreibung'))}}}`);

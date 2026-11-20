@@ -87,6 +87,46 @@ const regeln = (() => {
     return { neu: Math.max(0, a - k), reicht: a >= k };
   };
 
+  // Reine Kostenlogik (Spec 5.4): kostenListe [{wert, ressource, abziehen?}], rpRessource (st/fo/ma/my oder ''),
+  // ressourcen {st,fo,ma,my} (aktuelle Werte) -> {neu:{...nur betroffene}, text, warnung}.
+  // Eintraege mit abziehen === false zaehlen nicht; RP ohne Wahl wird nicht abgezogen.
+  const kostenPlan = (kostenListe, rpRessource, ressourcen = {}) => {
+    const KEYS = ['st', 'fo', 'ma', 'my'];
+    const summe = {};
+    const direkt = {};
+    let rpOffen = 0;
+    const teile = [];
+    const rpTeile = [];
+    for (const c of kostenListe || []) {
+      if (!c || c.abziehen === false) continue;
+      const w = zahl(c.wert);
+      if (w <= 0) continue;
+      if (KEYS.includes(c.ressource)) {
+        if (!(c.ressource in direkt)) teile.push(c.ressource);
+        summe[c.ressource] = (summe[c.ressource] || 0) + w;
+        direkt[c.ressource] = (direkt[c.ressource] || 0) + w;
+      } else if (c.ressource === 'rp') {
+        if (KEYS.includes(rpRessource)) {
+          summe[rpRessource] = (summe[rpRessource] || 0) + w;
+          rpTeile.push(`${w} RP (${String(rpRessource).toUpperCase()})`);
+        } else rpOffen += w;
+      }
+    }
+    const neu = {};
+    const warnungen = [];
+    for (const k of Object.keys(summe)) {
+      const r = kostenAbziehen((ressourcen || {})[k], summe[k]);
+      neu[k] = r.neu;
+      if (!r.reicht) warnungen.push(`Ressource reicht nicht (${k.toUpperCase()})`);
+    }
+    const text = [
+      ...teile.map((k) => `${direkt[k]} ${k.toUpperCase()}`),
+      ...rpTeile,
+      ...(rpOffen > 0 ? [`${rpOffen} RP (nicht abgezogen)`] : []),
+    ].join(', ');
+    return { neu, text, warnung: warnungen.join(', ') };
+  };
+
   const heldenchronikStufe = (epGesamt) => {
     const ep = zahl(epGesamt);
     let stufe = D.HELDENCHRONIK[0].key;
@@ -257,7 +297,6 @@ const regeln = (() => {
     return `Talentbaum ${max + 1}`;
   };
 
-  const ABZUG = ['st', 'fo', 'ma', 'my'];
   const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
 
   // Welche Ergebnis-Kaesten das Template zeigt (Spec 5.1.8, Ruling R7), jeweils 0/1.
@@ -293,21 +332,15 @@ const regeln = (() => {
     const mods = (optionen.mods || []).filter(Boolean)
       .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
     if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
-    // Nur tatsaechlich abgezogene Kosten (st/fo/ma/my) anzeigen.
-    const kosten = [];
-    const k = daten.kosten;
-    if (k && k.abziehen && zahl(k.wert) > 0 && ABZUG.includes(k.ressource)) kosten.push(k);
-    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && ABZUG.includes(z.ressource)) kosten.push(z);
-    if (kosten.length) {
-      t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
-    }
+    // Kostentext kommt vorberechnet aus kostenPlan (optionen.kostenText).
+    if (optionen.kostenText) t.push(`{{kosten=${feldText(optionen.kostenText)}}}`);
     if (daten.beschreibung) t.push(`{{beschreibung=${feldText(daten.beschreibung)}}}`);
     return t.join(' ');
   };
 
   return {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
-    auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
+    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
