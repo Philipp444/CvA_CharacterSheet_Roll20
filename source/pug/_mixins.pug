@@ -43,7 +43,9 @@ mixin ikonSchalter(name, ikon, titel)
 //- Felder, deren W sich aendert, wenn sich ein GW aendert (K-Scaffold: affects ueber Sections hinweg
 //- berechnet jede Zeile neu). Spaetere Tasks haengen weitere W-Felder hier an.
 //- (kleingeschrieben, weil K-Scaffold affects ohnehin lowercased; sonst entstehen Duplikate)
-- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w'];
+- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w'].concat(regeln.talentSlots().map((s) => 'repeating_talentbaeume_$x_' + s.prefix + 'w'));
+//- Leitfertigkeits-FW jedes Talentbaums haengt am FW der gewaehlten Fertigkeit (Task 9)
+- var LEIT_FW = 'repeating_talentbaeume_$x_leitfertigkeit_fw';
 
 //- Favoriten-Stern: echte Checkbox `<prefix>favorit`, als Stern dargestellt (star-empty/star).
 mixin favoritStern(prefix)
@@ -94,8 +96,14 @@ mixin fertigkeitWahl(prefix)
   - prefix = prefix || '';
   +select({name:prefix + 'fertigkeit', trigger:{affects:[(k.repeatingPrefix + prefix + 'w').toLowerCase()]}})(title='Fertigkeit' aria-label='Fertigkeit')
     +option({value:'', selected:''}) Keine
-    each f in daten.FERTIGKEITEN
-      +option({value:f.key})= f.name
+    +fertigkeitOptionen
+
+//- Optionen der 36 Fertigkeiten fuer ein +select. K-Scaffolds +option rendert seinen Block erst NACH der
+//- Schleife; mit `each` (var-Bindung) zeigte jede Option den letzten Namen. Daher for...of mit const.
+mixin fertigkeitOptionen
+  - for (const f of daten.FERTIGKEITEN) {
+    +option({value:f.key})= f.name
+  - }
 
 //- W = GW der gewaehlten Fertigkeit (berechnet, schreibgeschuetzt).
 mixin wFeld(prefix)

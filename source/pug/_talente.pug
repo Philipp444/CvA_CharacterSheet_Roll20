@@ -1,1 +1,145 @@
-//- Platzhalter: wird von einem spaeteren Task gefuellt (talente).
+//- Talente-Tab nach docs/design/TalenteTab-Grundzauber.png und TalenteTab-Talentbaum.png (Spec 6.6, 7).
+//- Unter-Tab-Leiste (.tl-leiste, Flex mit Umbruch): Reiter "Grundzauber", je Baumzeile ein Reiter, "+".
+//- Die Baeume sind Zeilen von repeating_talentbaeume. Roll20 rendert die Zeilen in .repcontainer/.repitem;
+//- beide bekommen display: contents, so dass Reiter-Knopf und Inhalt jeder Zeile direkte Flex-Kinder der
+//- Leiste werden: Reiter (order 1) bilden die erste Reihe, der Inhalt (order 2, 100 % breit) die zweite.
+//- Sichtbar ist nur der Inhalt mit ist_aktiv = 1 bzw. Grundzauber bei talente_aktiv = 'grundzauber'.
+//- Logik: js/_talente.js (talentbaumHinzufuegen/-Waehlen/-Loeschen, grundzauberWaehlen/-Hinzufuegen).
+
+//- Ein Talent-Slot (Praefix g<grad>_t<nr>_). Versteckte Spiegel von Typ und Erlernt steuern per CSS
+//- die Spalten je Typ und das Ausgrauen nicht erlernter Talente.
+mixin talentSlot(s)
+  - var p = s.prefix;
+  - var titel = 'Talent Grad ' + s.grad + ' Nr. ' + s.nr;
+  .tal
+    input.typ-wert(type='hidden' name='attr_' + p + 'typ' value='leer')
+    input.erlernt-wert(type='hidden' name='attr_' + p + 'erlernt' value='0')
+    .mg.tal-karte
+      .mg-reihe.tal-kopf
+        .mg-z.mg-name
+          .mg-l Name
+          .mg-namefeld
+            +text({name:p + 'name'})(title=titel + ': Name' aria-label=titel + ': Name')
+            +favoritStern(p)
+        .mg-z.mg-kosten.t-boni.t-text.t-zauber
+          .mg-l Kosten
+          +kostenFelder(p)
+        +buffFelder(p, 't-boni t-passiv')
+        .mg-z.mg-kurz.t-boni.t-text.t-zauber
+          .mg-l AP
+          +text({name:p + 'ap'})(title=titel + ': Aktionspunkte (AP)' aria-label=titel + ': Aktionspunkte (AP)')
+        .mg-z.mg-kurz.t-zauber
+          .mg-l GS
+          +text({name:p + 'gs'})(title=titel + ': Grundschaden (GS)' aria-label=titel + ': Grundschaden (GS)')
+        .mg-z.mg-kurz.t-zauber
+          .mg-l RW
+          +text({name:p + 'rw'})(title=titel + ': Reichweite (RW)' aria-label=titel + ': Reichweite (RW)')
+        .mg-z.mg-mittel.t-zauber
+          .mg-l Schadensart
+          +text({name:p + 'schadensart'})(title=titel + ': Schadensart' aria-label=titel + ': Schadensart')
+        .mg-z.mg-mittel.tal-hinten.t-text.t-zauber
+          .mg-l Fertigkeit
+          +fertigkeitWahl(p)
+        .mg-z.mg-kurz.tal-hinten.t-text.t-zauber
+          .mg-l W
+          +wFeld(p)
+        .mg-z.mg-werk.tal-hinten.t-text.t-zauber
+          +wuerfelKnoepfe({name:s.slot, beschriftung:titel})
+      .mg-beschreibung
+        +text({name:p + 'beschreibung', class:'tal-beschr'})(title=titel + ': Beschreibung' aria-label=titel + ': Beschreibung' placeholder='Beschreibung')
+        span.tal-leer-text Leeres Talentfeld
+        label.tal-erlernt
+          +checkbox({name:p + 'erlernt', value:1})(title=titel + ': Erlernt' aria-label=titel + ': Erlernt')
+          span Erlernt
+        +select({name:p + 'typ'})(title=titel + ': Typ' aria-label=titel + ': Typ')
+          //- for...of mit const statt each: +option rendert seinen Block verzoegert (siehe +fertigkeitOptionen)
+          +option({value:'leer', selected:''}) Leer
+          - for (const t of s.typen.slice(1)) {
+            +option({value:t})= daten.TALENT_TYPEN[t]
+          - }
+
+.cva-talente
+  +hidden({name:'talente_aktiv', value:'grundzauber', class:'talente-aktiv'})
+  .tl-leiste
+    +action({name:'grundzauber_waehlen', title:'Grundzauber anzeigen', class:'tl-reiter tl-reiter-gz', trigger:{triggeredFuncs:['grundzauberWaehlen']}})(aria-label='Grundzauber anzeigen') Grundzauber
+
+    //- Seite Grundzauber
+    .tl-inhalt.tl-gz
+      .tl-gz-kopf
+        +action({name:'grundzauber_hinzufuegen', title:'Grundzauber hinzufügen', class:'tl-knopf', trigger:{triggeredFuncs:['grundzauberHinzufuegen']}})(aria-label='Grundzauber hinzufügen') Grundzauber hinzufügen
+      +fieldset({name:'grundzauber'})
+        .gz
+          //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon) blendet die Kosten ein
+          +checkbox({name:'optionen', value:1, class:'gz-opt-box'})(title='Kosten anzeigen' aria-label='Kosten anzeigen')
+          .mg.gz-karte
+            .mg-reihe
+              .mg-z.mg-name
+                .mg-l Name
+                .mg-namefeld
+                  +text({name:'name'})(title='Name des Grundzaubers' aria-label='Name des Grundzaubers')
+                  +favoritStern()
+              .mg-z.mg-kurz.gz-dauer
+                .mg-l Dauer
+                +text({name:'dauer'})(title='Dauer' aria-label='Dauer')
+              .mg-z.mg-mittel
+                .mg-l Talentbaum
+                +text({name:'talentbaum'})(title='Talentbaum' aria-label='Talentbaum')
+              .mg-z.mg-mittel
+                .mg-l Fertigkeit
+                +fertigkeitWahl()
+              .mg-z.mg-kurz
+                .mg-l W
+                +wFeld()
+              .mg-z.mg-werk
+                span.gz-zahnrad
+                  include ../assets/gear.svg
+                +wuerfelKnoepfe({name:'grundzauber', beschriftung:'Grundzauber'})
+            .gz-optionen
+              span.mg-l Kosten
+              +kostenFelder()
+            +textarea({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
+
+    //- Talentbaeume: je Zeile Reiter-Knopf + Inhalt (siehe Kopfkommentar)
+    +fieldset({name:'talentbaeume'})
+      +hidden({name:'ist_aktiv', value:0, class:'tl-aktiv'})
+      +action({name:'talentbaum_waehlen', title:'Talentbaum anzeigen', class:'tl-reiter tl-reiter-baum', trigger:{triggeredFuncs:['talentbaumWaehlen']}})(aria-label='Talentbaum anzeigen')
+        span.tl-reiter-name(name='attr_name')
+      .tl-inhalt.tl-baum
+        //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon im Kopf) blendet Umbenennen/Loeschen ein
+        +checkbox({name:'optionen', value:1, class:'tl-opt-box'})(title='Talentbaum bearbeiten' aria-label='Talentbaum bearbeiten')
+        .tl-baum-kopf
+          label.tl-frei
+            +checkbox({name:'freigeschaltet', value:1})(title='Freigeschaltet' aria-label='Freigeschaltet')
+            span Freigeschaltet
+          .tl-leit
+            span Leitfertigkeit:
+            +select({name:'leitfertigkeit', trigger:{affects:['repeating_talentbaeume_$x_leitfertigkeit_fw']}})(title='Leitfertigkeit' aria-label='Leitfertigkeit')
+              +option({value:'', selected:''}) Keine
+              +fertigkeitOptionen
+            span FW:
+            +number({name:'leitfertigkeit_fw', value:0, trigger:{calculation:'berechneLeitFw'}})(readonly title='FW der Leitfertigkeit' aria-label='FW der Leitfertigkeit')
+          span.tl-zahnrad
+            include ../assets/gear.svg
+        .tl-optionen
+          label.tl-opt-zeile
+            span Name
+            +text({name:'name'})(title='Name des Talentbaums' aria-label='Name des Talentbaums')
+          .tl-opt-zeile
+            +checkbox({name:'loeschen_bestaetigt', value:1, class:'tl-loeschen-box'})(title='Löschen bestätigen' aria-label='Löschen bestätigen')
+            span Löschen bestätigen
+            +action({name:'talentbaum_loeschen', title:'Talentbaum löschen', class:'tl-knopf tl-loeschen', trigger:{triggeredFuncs:['talentbaumLoeschen']}})(aria-label='Talentbaum löschen') Talentbaum löschen
+        each g in daten.TALENT_GRADE
+          .tl-grad
+            if g.grad === 1
+              +checkbox({name:'grad1_offen', value:1, checked:'', class:'tl-grad-offen'})(title='Grad 1 aufklappen' aria-label='Grad 1 aufklappen')
+            else
+              +checkbox({name:'grad' + g.grad + '_offen', value:1, class:'tl-grad-offen'})(title='Grad ' + g.grad + ' aufklappen' aria-label='Grad ' + g.grad + ' aufklappen')
+            .tl-grad-titel
+              span= 'Grad ' + g.grad
+              include ../assets/arrow.svg
+            .tl-grad-inhalt
+              each s in regeln.talentSlots().filter((x) => x.grad === g.grad)
+                +talentSlot(s)
+
+    +action({name:'talentbaum_hinzufuegen', title:'Talentbaum hinzufügen', class:'tl-reiter tl-plus', trigger:{triggeredFuncs:['talentbaumHinzufuegen']}})(aria-label='Talentbaum hinzufügen')
+      include ../assets/plus.svg

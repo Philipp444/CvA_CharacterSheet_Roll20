@@ -5,7 +5,8 @@
    (kein getAttrsAsync/setAttrsAsync: das gibt es in Roll20 nicht). Der Proxy-Satz erfolgt per attributes.set().
 
    WurfDaten = { quelle, name, fertigkeitKey, fertigkeitName, basisWuerfel, fuenfZaehlt, gs|null,
-                 erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText }
+                 erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText,
+                 nichtWuerfelbar? (Talente: nicht erlernt bzw. Typ Boni/Passiv/leer -> kein Wurf) }
    Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg,
                  rpRessource, zusatzKosten:[{wert,ressource}] }  */
 
@@ -37,44 +38,71 @@ const wurfDatenLaden = (quelle, attributes) => {
     }
     case 'repeating':
       return repeatingWurfDaten(q, daten_, attributes);
+    case 'talent':
+      return talentWurfDaten(q, daten_, attributes);
     default:
       return daten_;
   }
 };
 
-// Zeile einer Repeating Section (Waffe, magischer Gegenstand) -> WurfDaten.
+// GS/RW sind Textfelder: "-" oder leer = kein Schaden
+const gsWert = (v) => (/^-?\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? v : null);
+
+// Teil-WurfDaten der gewaehlten Fertigkeit eines Eintrags (leer/unbekannt -> 0 Wuerfel).
+const fertigkeitTeil = (key, attributes) => {
+  const w = key ? fertigkeitWerte(key, attributes) : null;
+  return w
+    ? { fertigkeitKey: key, fertigkeitName: w.name, basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt }
+    : { fertigkeitKey: '', fertigkeitName: '', basisWuerfel: 0, fuenfZaehlt: false };
+};
+
+// Kosten aus +kostenFelder (kosten, kosten_ressource, kosten_abziehen; leeres abziehen = an).
+const kostenTeil = (g) => ({
+  wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')),
+});
+
+// Zeile einer Repeating Section (Waffe, magischer Gegenstand, Grundzauber) -> WurfDaten.
 const repeatingWurfDaten = (q, daten_, attributes) => {
   const p = `${q.section}_${q.rowId}_`;
   const g = (feld) => attributes[p + feld];
-  // GS/RW sind Textfelder: "-" oder leer = kein Schaden
-  const gsWert = (v) => (/^-?\d+$/.test(String(v === undefined || v === null ? '' : v).trim()) ? v : null);
-  const fertigkeit = (key) => {
-    const w = key ? fertigkeitWerte(key, attributes) : null;
-    return w
-      ? { fertigkeitKey: key, fertigkeitName: w.name, basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt }
-      : { fertigkeitKey: '', fertigkeitName: '', basisWuerfel: 0, fuenfZaehlt: false };
-  };
   if (q.section === 'repeating_waffen') {
     // Erprobt gilt nur fuer Waffen (Spec 5.1.4); Waffen haben keine Kosten.
     return {
-      ...daten_, ...fertigkeit(g('fertigkeit')), name: g('name') || 'Waffe', gs: gsWert(g('gs')),
+      ...daten_, ...fertigkeitTeil(g('fertigkeit'), attributes), name: g('name') || 'Waffe', gs: gsWert(g('gs')),
       erprobt: regeln.istAn(g('erprobt')), typText: 'Waffe',
     };
   }
   if (q.section === 'repeating_magisch') {
     const typ = g('typ') || 'talisman';
-    const abziehen = g('kosten_abziehen');
     const basis = { ...daten_, name: g('name') || 'Gegenstand', beschreibung: g('beschreibung') || '' };
     if (typ !== 'talisman') return { ...basis, typText: typ.charAt(0).toUpperCase() + typ.slice(1) };
     return {
-      ...basis, ...fertigkeit(g('fertigkeit')), gs: gsWert(g('gs')), typText: 'Talisman',
-      kosten: {
-        wert: g('kosten'), ressource: g('kosten_ressource') || 'st',
-        abziehen: regeln.kostenAbziehenAn(abziehen),
-      },
+      ...basis, ...fertigkeitTeil(g('fertigkeit'), attributes), gs: gsWert(g('gs')), typText: 'Talisman', kosten: kostenTeil(g),
+    };
+  }
+  if (q.section === 'repeating_grundzauber') {
+    // Grundzauber (Spec 6.6): Fertigkeit -> W, optionale Kosten, kein GS.
+    return {
+      ...daten_, ...fertigkeitTeil(g('fertigkeit'), attributes), name: g('name') || 'Grundzauber', typText: 'Grundzauber',
+      kosten: kostenTeil(g),
     };
   }
   return daten_;
+};
+
+// Talent-Slot im Baum (repeating_talentbaeume:<id>:g<grad>_t<nr>) -> WurfDaten (Spec 6.6, 7).
+// Wuerfelbar sind nur erlernte Talente vom Typ Zauber oder Text; alles andere liefert
+// nichtWuerfelbar: true (Abwehr, falls die Aktion trotz ausgeblendetem Knopf ausgeloest wird).
+const talentWurfDaten = (q, daten_, attributes) => {
+  if (q.section !== 'repeating_talentbaeume' || !/^g[1-5]_t[1-4]$/.test(q.slot)) return { ...daten_, nichtWuerfelbar: true };
+  const p = `${q.section}_${q.rowId}_${q.slot}_`;
+  const g = (feld) => attributes[p + feld];
+  const typ = String(g('typ') || 'leer');
+  const basis = { ...daten_, name: g('name') || 'Talent', typText: daten.TALENT_TYPEN[typ] || '' };
+  if (!regeln.istAn(g('erlernt')) || (typ !== 'zauber' && typ !== 'text')) return { ...basis, nichtWuerfelbar: true };
+  const wurf = { ...basis, ...fertigkeitTeil(g('fertigkeit'), attributes), kosten: kostenTeil(g) };
+  // Zauber: Schaden ueber GS; Text: Probe + Beschreibung im Chat (Spec 7, 8.3)
+  return typ === 'zauber' ? { ...wurf, gs: gsWert(g('gs')) } : { ...wurf, beschreibung: g('beschreibung') || '' };
 };
 
 // Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11), synchron ueber den Proxy.
@@ -136,6 +164,8 @@ const wuerfelnDirekt = ({ trigger, attributes }) => {
   const quelle = quelleAusKnopf(trigger);
   if (!quelle) return;
   const wurf = wurfDatenLaden(quelle, attributes);
+  // Nicht erlernte Talente und Boni/Passiv sind nicht wuerfelbar (Spec 6.6) -> kein Wurf, keine Kosten.
+  if (wurf.nichtWuerfelbar) return;
   return wurfAusfuehren(wurf, { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [] }, attributes);
 };
 
@@ -169,7 +199,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
 };
 
 // Text-Daten eines Eintrags (Gabe, Volks-/Kulturmerkmal) -> {name, beschreibung, typText} oder null.
-// Task 9 ergaenzt Text-Talente (art 'talent').
+// Text-Talente (art 'talent', Typ text) liefern Name + Beschreibung (fuer spaetere Chat-Knoepfe).
 const textDatenLaden = (quelle, attributes) => {
   const q = regeln.quelleParsen(quelle);
   if (!q) return null;
@@ -180,6 +210,11 @@ const textDatenLaden = (quelle, attributes) => {
   if (q.art === 'repeating' && q.section === 'repeating_gaben') {
     const p = `${q.section}_${q.rowId}_`;
     return { name: attributes[`${p}name`] || 'Gabe', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Gabe' };
+  }
+  if (q.art === 'talent' && q.section === 'repeating_talentbaeume') {
+    const p = `${q.section}_${q.rowId}_${q.slot}_`;
+    if (String(attributes[`${p}typ`]) !== 'text') return null;
+    return { name: attributes[`${p}name`] || 'Talent', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Text' };
   }
   return null;
 };

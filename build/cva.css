@@ -2262,6 +2262,459 @@
   text-align: right;
   text-align-last: right;
 }
+.ui-dialog .tab-content .charsheet .cva-talente input[type=text],
+.ui-dialog .tab-content .charsheet .cva-talente input[type=number],
+.ui-dialog .tab-content .charsheet .cva-talente select,
+.ui-dialog .tab-content .charsheet .cva-talente textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  margin: 0;
+  padding: 1px 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .cva-talente input[type=text]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .cva-talente input[type=text]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente input[type=number]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente input[type=number]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente select::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente select::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente textarea::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-talente textarea::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .cva-talente input[type=text]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-talente input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-talente select:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-talente textarea:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .cva-talente select {
+  -moz-appearance: auto;
+}
+.ui-dialog .tab-content .charsheet .cva-talente select option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .cva-talente input[readonly] {
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .cva-talente input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .cva-talente .mg-kurz input,
+.ui-dialog .tab-content .charsheet .cva-talente .buff-wert input[type=number],
+.ui-dialog .tab-content .charsheet .cva-talente .kosten-felder input[type=number] {
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .tl-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+.ui-dialog .tab-content .charsheet .tl-leiste > .repcontainer,
+.ui-dialog .tab-content .charsheet .tl-leiste > .repcontainer > .repitem {
+  display: contents !important;
+}
+.ui-dialog .tab-content .charsheet .tl-leiste > .repcontrol,
+.ui-dialog .tab-content .charsheet .tl-leiste > .repcontainer > .repitem > .itemcontrol {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .tl-reiter {
+  order: 1;
+  flex: 1 1 0;
+  min-width: 96px;
+  margin: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--cva-surface);
+  border-left: 1px solid var(--cva-surface);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+  text-align: center;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .tl-reiter:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .tl-reiter-gz {
+  border-left: 0;
+}
+.ui-dialog .tab-content .charsheet .tl-plus {
+  flex: 0 0 64px;
+  min-width: 64px;
+}
+.ui-dialog .tab-content .charsheet .tl-plus svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 0 auto;
+}
+.ui-dialog .tab-content .charsheet .tl-reiter-name:empty::before {
+  content: "Talentbaum";
+}
+.ui-dialog .tab-content .charsheet .tl-inhalt {
+  display: none;
+  order: 2;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  padding-top: 16px;
+}
+.ui-dialog .tab-content .charsheet .talente-aktiv[value=grundzauber] ~ .tl-leiste > .tl-reiter-gz,
+.ui-dialog .tab-content .charsheet .tl-aktiv[value="1"] ~ .tl-reiter {
+  color: var(--cva-secondary);
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .talente-aktiv[value=grundzauber] ~ .tl-leiste > .tl-gz,
+.ui-dialog .tab-content .charsheet .tl-aktiv[value="1"] ~ .tl-inhalt {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .tl-knopf {
+  margin: 0;
+  padding: 6px 20px;
+  border: 1px solid var(--cva-surface);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .tl-knopf:hover, .ui-dialog .tab-content .charsheet .tl-knopf:focus-visible {
+  border-color: var(--cva-secondary);
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .tl-gz-kopf {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.ui-dialog .tab-content .charsheet .tl-gz .repcontainer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin: 0;
+}
+@media (max-width: 899px) {
+  .ui-dialog .tab-content .charsheet .tl-gz .repcontainer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-dialog .tab-content .charsheet .tl-gz .repcontrol_add {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .tl-gz .repcontrol {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+.ui-dialog .tab-content .charsheet .tl-gz .repcontrol button {
+  margin: 0;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+}
+.ui-dialog .tab-content .charsheet .gz {
+  position: relative;
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .gz-karte .mg-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .gz-dauer {
+  flex: 0 0 80px;
+}
+.ui-dialog .tab-content .charsheet .gz-karte .mg-werk {
+  flex: 0 0 56px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: 56px !important;
+  height: 22px !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .gz-zahnrad {
+  display: block;
+  width: 100%;
+}
+.ui-dialog .tab-content .charsheet .gz-zahnrad svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 2px auto 4px;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad svg {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box:checked ~ .gz-karte .gz-zahnrad {
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .gz-optionen {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .gz-optionen .kosten-felder {
+  flex: 0 0 180px;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box:checked ~ .gz-karte .gz-optionen {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .gz-karte textarea {
+  display: block;
+  min-height: 110px;
+  padding: 4px 6px;
+  font-size: 14px;
+  resize: vertical;
+}
+.ui-dialog .tab-content .charsheet .tl-baum {
+  position: relative;
+}
+.ui-dialog .tab-content .charsheet .tl-baum-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.ui-dialog .tab-content .charsheet .tl-frei {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.ui-dialog .tab-content .charsheet .tl-leit {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .tl-leit select {
+  width: auto;
+  min-width: 150px;
+}
+.ui-dialog .tab-content .charsheet .tl-leit input[type=number] {
+  width: 36px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .tl-zahnrad svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box {
+  position: absolute;
+  top: 16px;
+  right: 0;
+  z-index: 1;
+  width: 28px !important;
+  height: 28px !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad {
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad svg {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .tl-optionen {
+  display: none;
+  margin: 0 0 12px auto;
+  max-width: 460px;
+  padding: 6px 8px;
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-optionen {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-zeile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 3px 0;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-zeile > span {
+  flex: 0 0 auto;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-zeile input[type=text] {
+  flex: 1 1 auto;
+  border-bottom: 1px solid var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .tl-loeschen {
+  margin-left: auto;
+  padding: 2px 12px;
+  font-size: 14px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.ui-dialog .tab-content .charsheet .tl-loeschen-box:checked ~ .tl-loeschen {
+  border-color: var(--cva-secondary);
+  color: var(--cva-secondary);
+  opacity: 1;
+  pointer-events: auto;
+}
+.ui-dialog .tab-content .charsheet .tl-grad {
+  position: relative;
+  margin-bottom: 12px;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 110px !important;
+  height: 30px !important;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-titel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-left: 6px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-titel svg {
+  width: 18px;
+  height: 18px;
+  transform: rotate(-90deg);
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen:checked ~ .tl-grad-titel svg {
+  transform: none;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen:focus-visible ~ .tl-grad-titel {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .tl-grad-inhalt {
+  display: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 24px;
+  align-items: start;
+  margin-top: 4px;
+}
+@media (max-width: 899px) {
+  .ui-dialog .tab-content .charsheet .tl-grad-inhalt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen:checked ~ .tl-grad-inhalt {
+  display: grid;
+}
+.ui-dialog .tab-content .charsheet .tal-karte {
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-name {
+  flex: 1 1 120px;
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-kosten {
+  flex: 0 0 112px;
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-mittel {
+  flex: 1 1 84px;
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-z:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-beschreibung {
+  gap: 6px;
+}
+.ui-dialog .tab-content .charsheet .tal-karte .mg-beschreibung select {
+  flex: 0 0 84px;
+  width: 84px;
+  text-align: right;
+  text-align-last: right;
+}
+.ui-dialog .tab-content .charsheet .tal-kopf > .fert-z {
+  order: 1;
+}
+.ui-dialog .tab-content .charsheet .tal-kopf > .tal-hinten {
+  order: 2;
+}
+.ui-dialog .tab-content .charsheet .tal-erlernt {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--cva-text-light);
+  font-size: 12px;
+}
+.ui-dialog .tab-content .charsheet .tal-leer-text {
+  display: none;
+  flex: 1 1 auto;
+  color: var(--cva-text-light);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .tal .t-boni,
+.ui-dialog .tab-content .charsheet .tal .t-text,
+.ui-dialog .tab-content .charsheet .tal .t-zauber,
+.ui-dialog .tab-content .charsheet .tal .t-passiv {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=boni] ~ .tal-karte .t-boni {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=text] ~ .tal-karte .t-text {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=zauber] ~ .tal-karte .t-zauber {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=passiv] ~ .tal-karte .t-passiv {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=leer] ~ .tal-karte {
+  border-style: dashed;
+  border-color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=leer] ~ .tal-karte .tal-kopf,
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=leer] ~ .tal-karte .tal-beschr,
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=leer] ~ .tal-karte .tal-erlernt {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .tal .typ-wert[value=leer] ~ .tal-karte .tal-leer-text {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .tal .erlernt-wert:not([value="1"]) ~ .tal-karte .tal-kopf,
+.ui-dialog .tab-content .charsheet .tal .erlernt-wert:not([value="1"]) ~ .tal-karte .tal-beschr {
+  opacity: 0.45;
+}
+.ui-dialog .tab-content .charsheet .tal .erlernt-wert:not([value="1"]) ~ .tal-karte .wuerfel-knoepfe {
+  visibility: hidden;
+}
 .ui-dialog .tab-content .charsheet .cva-picker {
   display: none;
 }

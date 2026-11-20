@@ -13,6 +13,13 @@ const lies = (datei) => readFileSync(new URL(datei, BUILD), 'utf8');
 // mehrfachen Namen erzeugt. Eintraege nur mit Begruendung ergaenzen.
 const ERLAUBTE_DOPPELTE = [];
 
+// W-Felder, die jeder <key>_gw neu berechnet (Waffen, Magie, Grundzauber, 18 Talent-Slots je Baum)
+const SLOTS = [];
+for (let g = 1; g <= 4; g++) for (let n = 1; n <= 4; n++) SLOTS.push(`g${g}_t${n}`);
+SLOTS.push('g5_t1', 'g5_t2');
+const W_ALLE = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w',
+  ...SLOTS.map((s) => `repeating_talentbaeume_$x_${s}_w`)];
+
 describe('Build', () => {
   test('Build erzeugt Bogen-Dateien', () => {
     for (const datei of ['cva.html', 'cva.css', 'sheet.json']) {
@@ -163,13 +170,13 @@ describe('Build', () => {
     test('Trigger-Verdrahtung (Cascade) nutzt Attributnamen, nicht Titel', () => {
       const html = lies('cva.html');
     const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
-      expect(casc('athletik_fw').affects).toEqual(['athletik_gw']);
+      expect(casc('athletik_fw').affects).toEqual(['athletik_gw', 'repeating_talentbaeume_$x_leitfertigkeit_fw']);
       expect(casc('staerke').affects).toContain('athletik_gw');
       expect(casc('athletik_gw').calculation).toBe('berechneGw');
-      expect(casc('athletik_gw').affects).toEqual(['traglast', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
-      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
-      expect(casc('reflexe_gw').affects).toEqual(['initiative', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
-      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative', 'repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+      expect(casc('athletik_gw').affects).toEqual(['traglast', ...W_ALLE]);
+      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast', ...W_ALLE]);
+      expect(casc('reflexe_gw').affects).toEqual(['initiative', ...W_ALLE]);
+      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative', ...W_ALLE]);
       expect(casc('initiative').calculation).toBe('berechneInitiative');
       expect(casc('traglast').calculation).toBe('berechneTraglast');
     });
@@ -287,7 +294,7 @@ describe('Ausrüstung-Tab und Picker (Task 7)', () => {
   test('W-Verdrahtung: jeder GW und die Fertigkeits-Auswahl lösen W aus', () => {
     const html = lies('cva.html');
     const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n.replaceAll('$', '\\$')}":(\\{[^}]*\\})`))[1]);
-    expect(casc('musik_gw').affects).toEqual(['repeating_waffen_$x_w', 'repeating_magisch_$x_w']);
+    expect(casc('musik_gw').affects).toEqual(W_ALLE);
     expect(casc('repeating_waffen_$x_fertigkeit').affects).toEqual(['repeating_waffen_$x_w']);
     expect(casc('repeating_magisch_$x_fertigkeit').affects).toEqual(['repeating_magisch_$x_w']);
     expect(casc('repeating_waffen_$x_w').calculation).toBe('berechneW');
@@ -351,5 +358,141 @@ describe('Gaben-Tab (Task 8)', () => {
     for (const n of ['kopf_kopf_sr', 'kopf_krit', 'kopf_notiz']) {
       expect(d.querySelector(`[name="attr_${n}"]`).getAttribute('title'), n).toMatch(/\S/);
     }
+  });
+});
+
+describe('Talente-Tab (Task 9)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const casc = (n) => JSON.parse(lies('cva.html').match(new RegExp(`"attr_${n.replaceAll('$', '\\$')}":(\\{[^}]*\\})`))[1]);
+  const optionen = (d, sel) => [...d.querySelectorAll(`${sel} option`)].map((o) => o.getAttribute('value'));
+
+  test('Grundzauber-Section mit Feldern und Knöpfen', () => {
+    const d = doc();
+    const feld = (f) => d.querySelector(`fieldset.repeating_grundzauber [name="attr_${f}"]`);
+    for (const f of ['name', 'dauer', 'talentbaum', 'fertigkeit', 'w', 'beschreibung', 'favorit', 'kosten', 'kosten_ressource',
+      'kosten_abziehen', 'optionen']) {
+      expect(feld(f), f).not.toBeNull();
+    }
+    expect(feld('w').hasAttribute('readonly')).toBe(true);
+    expect(optionen(d, 'fieldset.repeating_grundzauber select[name="attr_fertigkeit"]')).toHaveLength(37);
+    expect(d.querySelector('fieldset.repeating_grundzauber button[name="act_grundzauber-wuerfeln"]')).not.toBeNull();
+    expect(d.querySelector('fieldset.repeating_grundzauber button[name="act_grundzauber-panel"]')).not.toBeNull();
+    const add = d.querySelector('button[name="act_grundzauber-hinzufuegen"]');
+    expect(add).not.toBeNull();
+    expect(add.closest('fieldset')).toBeNull();
+    expect(add.textContent.trim()).toBe('Grundzauber hinzufügen');
+  });
+
+  test('Talentbaum-Zeile: Kopf, Unter-Tab-Steuerung, Grade', () => {
+    const d = doc();
+    const feld = (f) => d.querySelector(`fieldset.repeating_talentbaeume [name="attr_${f}"]`);
+    for (const f of ['name', 'freigeschaltet', 'leitfertigkeit', 'leitfertigkeit_fw', 'ist_aktiv', 'optionen', 'loeschen_bestaetigt',
+      'grad1_offen', 'grad2_offen', 'grad3_offen', 'grad4_offen', 'grad5_offen']) {
+      expect(feld(f), f).not.toBeNull();
+    }
+    expect(feld('ist_aktiv').getAttribute('type')).toBe('hidden');
+    expect(feld('leitfertigkeit_fw').hasAttribute('readonly')).toBe(true);
+    expect(feld('freigeschaltet').getAttribute('type')).toBe('checkbox');
+    expect(feld('grad1_offen').hasAttribute('checked')).toBe(true);
+    expect(feld('grad2_offen').hasAttribute('checked')).toBe(false);
+    const leit = optionen(d, 'fieldset.repeating_talentbaeume select[name="attr_leitfertigkeit"]');
+    expect(leit).toEqual(['', ...daten.FERTIGKEITEN.map((f) => f.key)]);
+    for (const a of ['talentbaum-waehlen', 'talentbaum-loeschen']) {
+      expect(d.querySelector(`fieldset.repeating_talentbaeume button[name="act_${a}"]`), a).not.toBeNull();
+    }
+    const aktiv = d.querySelector('input[name="attr_talente_aktiv"]');
+    expect(aktiv.getAttribute('type')).toBe('hidden');
+    expect(aktiv.getAttribute('value')).toBe('grundzauber');
+  });
+
+  test('Unter-Tab-Leiste: Grundzauber, Baum-Zeilen, + in dieser Reihenfolge', () => {
+    const d = doc();
+    const leiste = d.querySelector('.cva-talente .tl-leiste');
+    expect(leiste).not.toBeNull();
+    const gz = leiste.querySelector(':scope > button[name="act_grundzauber-waehlen"]');
+    const fs = leiste.querySelector(':scope > fieldset.repeating_talentbaeume');
+    const plus = leiste.querySelector(':scope > button[name="act_talentbaum-hinzufuegen"]');
+    expect(gz && fs && plus).toBeTruthy();
+    expect(gz.textContent.trim()).toBe('Grundzauber');
+    expect(gz.compareDocumentPosition(fs) & 4).toBeTruthy();
+    expect(fs.compareDocumentPosition(plus) & 4).toBeTruthy();
+    // Reiter-Knopf je Zeile zeigt den Baumnamen
+    expect(fs.querySelector('button[name="act_talentbaum-waehlen"] span[name="attr_name"]')).not.toBeNull();
+  });
+
+  test('genau 18 Slot-Präfixe, Grad 3 nur leer/passiv', () => {
+    const d = doc();
+    const typSelects = [...d.querySelectorAll('fieldset.repeating_talentbaeume select')]
+      .map((s) => s.getAttribute('name').match(/^attr_(g\d_t\d)_typ$/)).filter(Boolean).map((m) => m[1]);
+    expect(typSelects).toEqual(SLOTS);
+    const praefixe = new Set([...d.querySelectorAll('fieldset.repeating_talentbaeume [name^="attr_g"]')]
+      .map((e) => e.getAttribute('name').match(/^attr_(g\d_t\d)_|^attr_(grad\d)_/)).map((m) => m[1]).filter(Boolean));
+    expect([...praefixe]).toEqual(SLOTS);
+    for (const s of SLOTS) {
+      const w = optionen(d, `fieldset.repeating_talentbaeume select[name="attr_${s}_typ"]`);
+      expect(w, s).toEqual(s.startsWith('g3') ? ['leer', 'passiv'] : ['leer', 'boni', 'text', 'zauber']);
+    }
+  });
+
+  test('jeder Slot hat alle Felder und Knöpfe', () => {
+    const d = doc();
+    for (const s of SLOTS) {
+      for (const f of ['typ', 'name', 'erlernt', 'favorit', 'ap', 'gs', 'rw', 'schadensart', 'fertigkeit', 'w', 'beschreibung',
+        'kosten', 'kosten_ressource', 'kosten_abziehen', 'buff_art', 'buff_wert', 'buff_text', 'fertigkeiten', 'fertigkeiten_anzeige']) {
+        expect(d.querySelector(`fieldset.repeating_talentbaeume [name="attr_${s}_${f}"]`), `${s}_${f}`).not.toBeNull();
+      }
+      const b = s.replace('_', '-');
+      for (const a of ['wuerfeln', 'panel', 'picker-oeffnen']) {
+        expect(d.querySelector(`fieldset.repeating_talentbaeume button[name="act_${b}-${a}"]`), `${b}-${a}`).not.toBeNull();
+      }
+      // Erlernt: Checkbox + versteckter Spiegel fuer die CSS-Ausgrauung; Typ: Select + Spiegel
+      expect(d.querySelector(`fieldset.repeating_talentbaeume input[type="checkbox"][name="attr_${s}_erlernt"]`)).not.toBeNull();
+      expect(d.querySelector(`fieldset.repeating_talentbaeume input.erlernt-wert[type="hidden"][name="attr_${s}_erlernt"]`)).not.toBeNull();
+      expect(d.querySelector(`fieldset.repeating_talentbaeume input.typ-wert[type="hidden"][name="attr_${s}_typ"]`)).not.toBeNull();
+    }
+  });
+
+  test('Cascade: W der Slots und Grundzauber, Leitfertigkeits-FW', () => {
+    expect(casc('repeating_talentbaeume_$x_g1_t1_fertigkeit').affects).toEqual(['repeating_talentbaeume_$x_g1_t1_w']);
+    expect(casc('repeating_talentbaeume_$x_g5_t2_w').calculation).toBe('berechneW');
+    expect(casc('repeating_grundzauber_$x_fertigkeit').affects).toEqual(['repeating_grundzauber_$x_w']);
+    expect(casc('repeating_grundzauber_$x_w').calculation).toBe('berechneW');
+    expect(casc('repeating_talentbaeume_$x_leitfertigkeit').affects).toEqual(['repeating_talentbaeume_$x_leitfertigkeit_fw']);
+    expect(casc('repeating_talentbaeume_$x_leitfertigkeit_fw').calculation).toBe('berechneLeitFw');
+    expect(casc('seefahrt_fischen_fw').affects).toEqual(['seefahrt_fischen_gw', 'repeating_talentbaeume_$x_leitfertigkeit_fw']);
+  });
+
+  test('alle Eingaben und Knöpfe im Tab haben Titel oder aria-label', () => {
+    const tab = doc().querySelector('.cva-talente');
+    expect(tab).not.toBeNull();
+    const ohne = [...tab.querySelectorAll('input, button, select, textarea')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('CSS: Unter-Tabs über display: contents, kein :has', () => {
+    const css = lies('cva.css');
+    expect(css).toContain('display: contents');
+    expect(css).toMatch(/\.tl-aktiv\[value=["']?1["']?\]/);
+    expect(css).not.toContain(':has(');
+  });
+});
+
+describe('Select-Beschriftungen (Nachbesserung Task 9)', () => {
+  // K-Scaffolds +option rendert seinen Block verzoegert: in Schleifen sah jede Option den letzten Wert.
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const texte = (sel) => [...sel.querySelectorAll('option')].map((o) => o.textContent.trim());
+  test('Fertigkeits-Auswahlen zeigen die Fertigkeitsnamen', () => {
+    const d = doc();
+    const erwartet = ['Keine', ...daten.FERTIGKEITEN.map((f) => f.name)];
+    for (const sel of d.querySelectorAll('select[name="attr_fertigkeit"], select[name$="_fertigkeit"], select[name="attr_leitfertigkeit"]')) {
+      expect(texte(sel), sel.getAttribute('name')).toEqual(erwartet);
+    }
+  });
+  test('Talent-Typen beschriftet', () => {
+    const d = doc();
+    expect(texte(d.querySelector('select[name="attr_g1_t1_typ"]'))).toEqual(['Leer', 'Boni', 'Text', 'Zauber']);
+    expect(texte(d.querySelector('select[name="attr_g3_t4_typ"]'))).toEqual(['Leer', 'Passiv']);
   });
 });

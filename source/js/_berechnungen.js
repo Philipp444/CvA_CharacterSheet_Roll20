@@ -5,7 +5,8 @@
    - reflexe_gw / wahrnehmung_gw -> affects: initiative (calculation: 'berechneInitiative')
    - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast')
    - jeder <key>_gw -> affects: W-Felder aller Eintraege (berechneW); Fertigkeits-Select -> eigenes W
-   - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung) */
+   - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung)
+   - <key>_fw und Baum-Select leitfertigkeit -> affects: repeating_talentbaeume_$x_leitfertigkeit_fw (berechneLeitFw) */
 
 // Werte einer Fertigkeit aus K-Scaffold-`attributes` (oder einem Objekt) lesen: {gw, fuenfZaehlt, name} | null.
 // Task 6 nutzt dies fuer Wuerfe.
@@ -39,10 +40,18 @@ const berechneW = ({ trigger, attributes }) => {
   return w ? w.gw : 0;
 };
 
+// Leitfertigkeits-FW eines Talentbaums = FW der gewaehlten Fertigkeit (Spec 6.6, "Leitfertigkeit: X FW: n").
+// Ausloeser: Auswahl leitfertigkeit der Zeile und jeder <key>_fw (affects ueber alle Baumzeilen).
+const berechneLeitFw = ({ trigger, attributes }) => {
+  const prefix = trigger.name.replace(/^attr_/, '').replace(/leitfertigkeit_fw$/, '');
+  const key = attributes[`${prefix}leitfertigkeit`];
+  return daten.FERTIGKEITEN.some((f) => f.key === key) ? regeln.zahl(attributes[`${key}_fw`]) : 0;
+};
+
 // Kopf-Rüstungsanzeige spiegelt die Ruestung im Ausruestungs-Tab (kopf_torso_sr <- ruestung_torso_sr).
 const spiegelRuestung = ({ trigger, attributes }) => {
   const quelle = attributes[trigger.name.replace(/^attr_/, '').replace(/^kopf_/, 'ruestung_')];
   return quelle === undefined || quelle === null ? '' : quelle;
 };
 
-k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast, berechneW, spiegelRuestung });
+k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });

@@ -141,6 +141,9 @@ const regeln = (() => {
   const quelleAusKnopf = (knopf) => {
     const roh = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
     const name = String(roh || '').replace(/^clicked:/, '').replace(/^act_/, '');
+    // Talent-Slot im Baum: repeating_talentbaeume_<rowId>_g1-t3-wuerfeln -> repeating_talentbaeume:<rowId>:g1_t3
+    const s = name.match(/^(repeating_[^_]+)_([^_]+)_g(\d)-t(\d)-(?:wuerfeln|panel|text-senden)$/);
+    if (s) return `${s[1]}:${s[2]}:g${s[3]}_t${s[4]}`;
     // Knopf in einer Repeating-Zeile: K-Scaffold liefert trigger.name = repeating_<section>_<rowId>_<aktion>
     // (Aktionsname mit Bindestrichen, z. B. repeating_waffen_-Nabc_waffe-wuerfeln).
     const r = name.match(/^(repeating_[^_]+)_([^_]+)_.+-(?:wuerfeln|panel)$/);
@@ -210,6 +213,40 @@ const regeln = (() => {
     return t.join(' ');
   };
 
+  // ---- Talente (Task 9) ----
+
+  // Die 18 Slots eines Talentbaums in Anzeige-Reihenfolge: {grad, nr, slot:'g1_t1', prefix:'g1_t1_', typen}.
+  const talentSlots = () => D.TALENT_GRADE.flatMap(({ grad, anzahl, typen }) =>
+    Array.from({ length: anzahl }, (_, i) => ({
+      grad, nr: i + 1, slot: `g${grad}_t${i + 1}`, prefix: `g${grad}_t${i + 1}_`, typen: [...typen],
+    })));
+
+  // Row-IDs einer Section aus Attributnamen (repeating_<sec>_<id>_<feld>), Schreibweise wie geladen,
+  // ohne Duplikate (Vergleich ohne Gross-/Kleinschreibung). Ersatz fuer K-Scaffolds `sections` (Ruling R9).
+  const zeilenIds = (namen, section) => {
+    const praefix = `${section}_`.toLowerCase();
+    const ids = [];
+    const gesehen = new Set();
+    for (const n of namen || []) {
+      if (!String(n).toLowerCase().startsWith(praefix)) continue;
+      const id = String(n).slice(praefix.length).split('_')[0];
+      if (!id || gesehen.has(id.toLowerCase())) continue;
+      gesehen.add(id.toLowerCase());
+      ids.push(id);
+    }
+    return ids;
+  };
+
+  // Unter-Tab-Zustand: aktiv = 'grundzauber' oder eine vorhandene Row-ID (Schreibweise aus ids);
+  // ist = {id: 0|1} fuer jede Zeile. Unbekannte/geloeschte IDs fallen auf Grundzauber zurueck.
+  const talentTabZustand = (aktiv, ids) => {
+    const gesucht = String(aktiv === undefined || aktiv === null ? '' : aktiv).toLowerCase();
+    const treffer = (ids || []).find((id) => id.toLowerCase() === gesucht);
+    const ist = {};
+    for (const id of ids || []) ist[id] = id === treffer ? 1 : 0;
+    return { aktiv: treffer || 'grundzauber', ist };
+  };
+
   const ABZUG = ['st', 'fo', 'ma', 'my'];
   const gsGesetzt = (gs) => gs !== undefined && gs !== null && String(gs).trim() !== '';
 
@@ -264,6 +301,7 @@ const regeln = (() => {
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
+    talentSlots, zeilenIds, talentTabZustand,
   };
 })();
 

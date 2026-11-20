@@ -1,0 +1,548 @@
+// Talente-Tab nach docs/design/TalenteTab-Grundzauber.png und TalenteTab-Talentbaum.png.
+// Zellen (.mg-*), Kosten-/Buff-Felder, Stern, Wuerfel- und Picker-Knopf stammen aus dem Ausruestung-Stil;
+// hier Unter-Tab-Leiste, Karten-Raster, Typ-Umschaltung und Ausgrauen nicht erlernter Talente.
+@mixin talente {
+  .cva-talente {
+    input[type='text'],
+    input[type='number'],
+    select,
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 1px 3px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: left;
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: -2px;
+      }
+    }
+
+    select {
+      -moz-appearance: auto;
+
+      option {
+        background: var(--cva-primary);
+        color: var(--cva-surface);
+      }
+    }
+
+    input[readonly] {
+      color: var(--cva-text-light);
+    }
+
+    input[type='checkbox'] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+
+    .mg-kurz input,
+    .buff-wert input[type='number'],
+    .kosten-felder input[type='number'] {
+      text-align: center;
+    }
+  }
+
+  // ---- Unter-Tab-Leiste ----
+  // Flex mit Umbruch: Reiter (order 1) in der ersten Reihe, genau ein sichtbarer Inhalt (order 2, 100 %) darunter.
+  // Roll20 rendert die Baumzeilen in .repcontainer > .repitem: display: contents macht Reiter und Inhalt
+  // jeder Zeile zu direkten Kindern der Leiste.
+  .tl-leiste {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+
+    > .repcontainer,
+    > .repcontainer > .repitem {
+      display: contents !important;
+    }
+
+    // Eigene Knoepfe (+, Zahnrad-Menue) statt der Roll20-Steuerung
+    > .repcontrol,
+    > .repcontainer > .repitem > .itemcontrol {
+      display: none !important;
+    }
+  }
+
+  .tl-reiter {
+    order: 1;
+    flex: 1 1 0;
+    min-width: 96px;
+    margin: 0;
+    padding: 10px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--cva-surface);
+    border-left: 1px solid var(--cva-surface);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: 16px;
+    text-align: center;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: -2px;
+    }
+  }
+
+  .tl-reiter-gz {
+    border-left: 0;
+  }
+
+  .tl-plus {
+    flex: 0 0 64px;
+    min-width: 64px;
+
+    svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+      margin: 0 auto;
+    }
+  }
+
+  .tl-reiter-name:empty::before {
+    content: 'Talentbaum';
+  }
+
+  .tl-inhalt {
+    display: none;
+    order: 2;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    min-width: 0;
+    padding-top: 16px;
+  }
+
+  // Aktiver Unter-Tab: Grundzauber ueber talente_aktiv, Baeume ueber ist_aktiv der Zeile
+  .talente-aktiv[value='grundzauber'] ~ .tl-leiste > .tl-reiter-gz,
+  .tl-aktiv[value='1'] ~ .tl-reiter {
+    color: var(--cva-secondary);
+    font-weight: 700;
+  }
+
+  .talente-aktiv[value='grundzauber'] ~ .tl-leiste > .tl-gz,
+  .tl-aktiv[value='1'] ~ .tl-inhalt {
+    display: block;
+  }
+
+  .tl-knopf {
+    margin: 0;
+    padding: 6px 20px;
+    border: 1px solid var(--cva-surface);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--cva-secondary);
+      color: var(--cva-secondary);
+    }
+  }
+
+  // ---- Grundzauber ----
+  .tl-gz-kopf {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 16px;
+  }
+
+  .tl-gz .repcontainer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    margin: 0;
+
+    @media (max-width: 899px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Hinzufuegen ueber den eigenen Knopf; "Modify" (Loeschen/Sortieren) bleibt
+  .tl-gz .repcontrol_add {
+    display: none !important;
+  }
+
+  .tl-gz .repcontrol {
+    display: flex;
+    justify-content: flex-start;
+    padding-top: 8px;
+
+    button {
+      margin: 0;
+      padding: 0 14px;
+      border: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+    }
+  }
+
+  .gz {
+    position: relative;
+    border: 1px solid var(--cva-surface);
+  }
+
+  .gz-karte .mg-z:last-child {
+    border-right: 0;
+  }
+
+  .gz-dauer {
+    flex: 0 0 80px;
+  }
+
+  // Letzte Spalte: Zahnrad oben (Kopfzeile), Wuerfel darunter
+  .gz-karte .mg-werk {
+    flex: 0 0 56px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  // Zahnrad-Schalter liegt ueber dem Zahnrad-Icon der letzten Zelle
+  .gz-opt-box {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 1;
+    width: 56px !important;
+    height: 22px !important;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .gz-zahnrad {
+    display: block;
+    width: 100%;
+
+    svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      margin: 2px auto 4px;
+    }
+  }
+
+  .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad svg {
+    outline: 2px solid var(--cva-secondary);
+  }
+
+  .gz-opt-box:checked ~ .gz-karte .gz-zahnrad {
+    color: var(--cva-secondary);
+  }
+
+  .gz-optionen {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+
+    .kosten-felder {
+      flex: 0 0 180px;
+    }
+  }
+
+  .gz-opt-box:checked ~ .gz-karte .gz-optionen {
+    display: flex;
+  }
+
+  .gz-karte textarea {
+    display: block;
+    min-height: 110px;
+    padding: 4px 6px;
+    font-size: 14px;
+    resize: vertical;
+  }
+
+  // ---- Talentbaum ----
+  .tl-baum {
+    position: relative;
+  }
+
+  .tl-baum-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .tl-frei {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .tl-leit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--cva-surface);
+
+    select {
+      width: auto;
+      min-width: 150px;
+    }
+
+    input[type='number'] {
+      width: 36px;
+      text-align: center;
+    }
+  }
+
+  .tl-zahnrad svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+  }
+
+  // Zahnrad-Schalter ueber dem Zahnrad-Icon (oben rechts)
+  .tl-opt-box {
+    position: absolute;
+    top: 16px;
+    right: 0;
+    z-index: 1;
+    width: 28px !important;
+    height: 28px !important;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad {
+    color: var(--cva-secondary);
+  }
+
+  .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad svg {
+    outline: 2px solid var(--cva-secondary);
+  }
+
+  .tl-optionen {
+    display: none;
+    margin: 0 0 12px auto;
+    max-width: 460px;
+    padding: 6px 8px;
+    border: 1px solid var(--cva-surface);
+  }
+
+  .tl-opt-box:checked ~ .tl-optionen {
+    display: block;
+  }
+
+  .tl-opt-zeile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 3px 0;
+
+    > span {
+      flex: 0 0 auto;
+    }
+
+    input[type='text'] {
+      flex: 1 1 auto;
+      border-bottom: 1px solid var(--cva-text-light);
+    }
+  }
+
+  // Loeschen erst nach Bestaetigung moeglich (die Funktion prueft zusaetzlich)
+  .tl-loeschen {
+    margin-left: auto;
+    padding: 2px 12px;
+    font-size: 14px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .tl-loeschen-box:checked ~ .tl-loeschen {
+    border-color: var(--cva-secondary);
+    color: var(--cva-secondary);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  // ---- Grade (einklappbar) ----
+  .tl-grad {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .tl-grad-offen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 110px !important;
+    height: 30px !important;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .tl-grad-titel {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding-left: 6px;
+    font-size: 20px;
+    font-weight: 700;
+
+    svg {
+      width: 18px;
+      height: 18px;
+      transform: rotate(-90deg);
+    }
+  }
+
+  .tl-grad-offen:checked ~ .tl-grad-titel svg {
+    transform: none;
+  }
+
+  .tl-grad-offen:focus-visible ~ .tl-grad-titel {
+    outline: 2px solid var(--cva-secondary);
+  }
+
+  .tl-grad-inhalt {
+    display: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px 24px;
+    align-items: start;
+    margin-top: 4px;
+
+    @media (max-width: 899px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .tl-grad-offen:checked ~ .tl-grad-inhalt {
+    display: grid;
+  }
+
+  // ---- Talent-Karten ----
+  .tal-karte {
+    border: 1px solid var(--cva-surface);
+
+    // etwas schmaler als im Ausruestungs-Tab, damit eine Karte in eine halbe Spalte passt
+    .mg-name {
+      flex: 1 1 120px;
+    }
+
+    .mg-kosten {
+      flex: 0 0 112px;
+    }
+
+    .mg-mittel {
+      flex: 1 1 84px;
+    }
+
+    .mg-z:last-child {
+      border-right: 0;
+    }
+
+    .mg-beschreibung {
+      gap: 6px;
+
+      select {
+        flex: 0 0 84px;
+        width: 84px;
+        text-align: right;
+        text-align-last: right;
+      }
+    }
+  }
+
+  // Spaltenfolge laut Design: Name, Kosten, Buff, AP, GS, RW, Schadensart | Fertigkeit/en | Fertigkeit, W, Wuerfel
+  .tal-kopf > .fert-z {
+    order: 1;
+  }
+
+  .tal-kopf > .tal-hinten {
+    order: 2;
+  }
+
+  .tal-erlernt {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: var(--cva-text-light);
+    font-size: 12px;
+  }
+
+  .tal-leer-text {
+    display: none;
+    flex: 1 1 auto;
+    color: var(--cva-text-light);
+    font-size: 14px;
+  }
+
+  // Typ-Umschaltung: versteckter Spiegel des Typ-Selects blendet die Spalten ein
+  .tal .t-boni,
+  .tal .t-text,
+  .tal .t-zauber,
+  .tal .t-passiv {
+    display: none;
+  }
+
+  @each $typ in boni, text, zauber, passiv {
+    .tal .typ-wert[value='#{$typ}'] ~ .tal-karte .t-#{$typ} {
+      display: flex;
+    }
+  }
+
+  // Leeres Talentfeld kompakt: nur Hinweis + Typ-Auswahl
+  .tal .typ-wert[value='leer'] ~ .tal-karte {
+    border-style: dashed;
+    border-color: var(--cva-text-light);
+
+    .tal-kopf,
+    .tal-beschr,
+    .tal-erlernt {
+      display: none;
+    }
+
+    .tal-leer-text {
+      display: block;
+    }
+  }
+
+  // Nicht erlernt: ausgegraut, ohne Wuerfelknoepfe (Favorisieren und Bearbeiten bleiben moeglich)
+  .tal .erlernt-wert:not([value='1']) ~ .tal-karte {
+    .tal-kopf,
+    .tal-beschr {
+      opacity: 0.45;
+    }
+
+    .wuerfel-knoepfe {
+      visibility: hidden;
+    }
+  }
+}

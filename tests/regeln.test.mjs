@@ -480,3 +480,45 @@ describe('quelleAusKnopf text-senden (Task 8)', () => {
     expect(regeln.quelleAusKnopf('kulturmerkmal-text-senden')).toBe('kulturmerkmal');
   });
 });
+
+describe('Talente (Task 9)', () => {
+  test('talentSlots: 18 Slots in fester Reihenfolge, Grad 3 nur leer/passiv', () => {
+    const s = regeln.talentSlots();
+    expect(s).toHaveLength(18);
+    const erwartet = [];
+    for (let g = 1; g <= 4; g++) for (let n = 1; n <= 4; n++) erwartet.push(`g${g}_t${n}`);
+    erwartet.push('g5_t1', 'g5_t2');
+    expect(s.map((x) => x.slot)).toEqual(erwartet);
+    expect(s[0]).toEqual({ grad: 1, nr: 1, slot: 'g1_t1', prefix: 'g1_t1_', typen: ['leer', 'boni', 'text', 'zauber'] });
+    for (const x of s) {
+      expect(x.typen, x.slot).toEqual(x.grad === 3 ? ['leer', 'passiv'] : ['leer', 'boni', 'text', 'zauber']);
+    }
+  });
+
+  test('quelleAusKnopf: Slot-Knöpfe im Talentbaum', () => {
+    const q = regeln.quelleAusKnopf;
+    expect(q('repeating_talentbaeume_-Nabc_g1-t3-wuerfeln')).toBe('repeating_talentbaeume:-Nabc:g1_t3');
+    expect(q('clicked:repeating_talentbaeume_-MbQ1xAbC_g5-t2-panel')).toBe('repeating_talentbaeume:-MbQ1xAbC:g5_t2');
+    expect(q({ trigger: { name: 'repeating_talentbaeume_-Nx-9_g4-t1-text-senden' } })).toBe('repeating_talentbaeume:-Nx-9:g4_t1');
+    expect(q('repeating_talentbaeume_-Nabc_talentbaum-waehlen')).toBeNull();
+    expect(q('repeating_talentbaeume_-Nabc_talentbaum-loeschen')).toBeNull();
+    expect(q('repeating_talentbaeume_-Nabc_g1-t3-picker-oeffnen')).toBeNull();
+    // Grundzauber bleibt eine normale Zeilen-Quelle
+    expect(q('repeating_grundzauber_-Ng1_grundzauber-wuerfeln')).toBe('repeating_grundzauber:-Ng1');
+  });
+
+  test('zeilenIds: Row-IDs aus Attributnamen, Groß-/Kleinschreibung erhalten, ohne Duplikate', () => {
+    const keys = ['talente_aktiv', 'repeating_talentbaeume_-MbQ1xAbC_name', 'repeating_talentbaeume_-MbQ1xAbC_ist_aktiv',
+      'repeating_grundzauber_-Zz_name', 'repeating_talentbaeume_-Xy2_g1_t1_name', 'repeating_talentbaeume_-mbq1xabc_name'];
+    expect(regeln.zeilenIds(keys, 'repeating_talentbaeume')).toEqual(['-MbQ1xAbC', '-Xy2']);
+    expect(regeln.zeilenIds([], 'repeating_talentbaeume')).toEqual([]);
+  });
+
+  test('talentTabZustand: genau ein aktiver Baum, sonst Grundzauber', () => {
+    const ids = ['-MbQ1xAbC', '-Xy2'];
+    expect(regeln.talentTabZustand('-mbq1xabc', ids)).toEqual({ aktiv: '-MbQ1xAbC', ist: { '-MbQ1xAbC': 1, '-Xy2': 0 } });
+    expect(regeln.talentTabZustand('grundzauber', ids)).toEqual({ aktiv: 'grundzauber', ist: { '-MbQ1xAbC': 0, '-Xy2': 0 } });
+    expect(regeln.talentTabZustand('-weg', ids)).toEqual({ aktiv: 'grundzauber', ist: { '-MbQ1xAbC': 0, '-Xy2': 0 } });
+    expect(regeln.talentTabZustand(undefined, [])).toEqual({ aktiv: 'grundzauber', ist: {} });
+  });
+});

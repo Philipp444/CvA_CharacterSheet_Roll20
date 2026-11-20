@@ -60,6 +60,15 @@ const daten = {
     { key: 'epos', name: 'Epos', ab: 280 },
     { key: 'mythos', name: 'Mythos', ab: 350 },
   ],
+  // Feste Struktur eines Talentbaums (Spec 6.6): Grad, Anzahl Talente, erlaubte Typen (leer = noch nicht belegt)
+  TALENT_GRADE: [
+    { grad: 1, anzahl: 4, typen: ['leer', 'boni', 'text', 'zauber'] },
+    { grad: 2, anzahl: 4, typen: ['leer', 'boni', 'text', 'zauber'] },
+    { grad: 3, anzahl: 4, typen: ['leer', 'passiv'] },
+    { grad: 4, anzahl: 4, typen: ['leer', 'boni', 'text', 'zauber'] },
+    { grad: 5, anzahl: 2, typen: ['leer', 'boni', 'text', 'zauber'] },
+  ],
+  TALENT_TYPEN: { leer: 'Leer', boni: 'Boni', text: 'Text', zauber: 'Zauber', passiv: 'Passiv' },
 };
 
 if (typeof module !== 'undefined') module.exports = daten;

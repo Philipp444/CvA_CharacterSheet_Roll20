@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const daten = require('./source/js/daten.cjs');
+const regeln = require('./source/js/regeln.cjs');
 
 // Ruling R4: Roll20 kann keine Repo-Dateien laden, Bilder werden als data-URI eingebettet.
 const alsDataUri = (pfad, mime) =>
@@ -15,5 +16,5 @@ export default {
   source: './source',
   destination: './build',
   templates: './source', // translation.json, sheet.json, readme.md als Vorlagen
-  pugOptions: { suppressStack: true, daten, assets }, // daten/assets als Pug-Locals
+  pugOptions: { suppressStack: true, daten, regeln, assets }, // daten/regeln/assets als Pug-Locals
 };
