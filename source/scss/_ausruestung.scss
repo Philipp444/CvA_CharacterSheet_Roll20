@@ -79,7 +79,8 @@
   }
 
   // Standard-Steuerung der Repeating Sections ("+") als schmale Zeile
-  .cva-ausruestung .repcontrol {
+  .cva-ausruestung .repcontrol,
+  .cva-gaben .repcontrol {
     display: flex;
     justify-content: center;
     gap: 8px;
@@ -98,7 +99,8 @@
     }
   }
 
-  .cva-ausruestung .repcontainer {
+  .cva-ausruestung .repcontainer,
+  .cva-gaben .repcontainer {
     margin: 0;
   }
 
@@ -160,22 +162,15 @@
     border-bottom: 1px solid var(--cva-surface);
   }
 
+  // Zahnrad: Icon in der Werkzeug-Zelle; die echte Checkbox (.wz-opt-box) liegt absolut darueber
+  .wz-wert {
+    min-height: 28px;
+  }
+
   .wz-zahnrad {
-    position: relative;
     display: inline-flex;
     width: 16px;
     height: 16px;
-
-    input[type='checkbox'] {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      opacity: 0;
-      cursor: pointer;
-    }
 
     svg {
       width: 16px;
@@ -184,14 +179,31 @@
       color: var(--cva-surface);
       pointer-events: none;
     }
+  }
 
-    input:checked + svg {
-      opacity: 1;
-    }
+  .wz-werk {
+    justify-content: flex-end;
+    padding-right: 6px;
+  }
 
-    input:focus-visible + svg {
-      outline: 2px solid var(--cva-secondary);
-    }
+  .wz-zeile > .wz-opt-box {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad svg {
+    opacity: 1;
+  }
+
+  .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
+    outline: 2px solid var(--cva-secondary);
   }
 
   .wz-optionen {
@@ -203,7 +215,7 @@
     font-size: 14px;
   }
 
-  .wz-zeile:has(.wz-zahnrad input:checked) .wz-optionen {
+  .wz-zeile > .wz-opt-box:checked ~ .wz-optionen {
     display: flex;
   }
 

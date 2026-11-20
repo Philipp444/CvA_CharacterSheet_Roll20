@@ -12,9 +12,13 @@ const pickerOeffnen = ({ trigger, attributes }) => {
   attributes.set();
 };
 
-const pickerUebernehmen = ({ attributes }) => {
+const pickerUebernehmen = ({ attributes, sections }) => {
   const ziel = attributes.picker_ziel;
-  if (ziel) {
+  // Zeile waehrend des offenen Overlays geloescht? Dann nichts schreiben (sonst entsteht eine Geisterzeile).
+  // (Roll20-Zeilen-IDs sind kleingeschrieben; K-Scaffold liefert in sections nur existierende Zeilen.)
+  const zeile = ziel && String(ziel).match(/^(repeating_[^_]+)_([^_]+)_/);
+  const zeileDa = !zeile || ((sections && sections[zeile[1]]) || []).some((id) => String(id).toLowerCase() === zeile[2].toLowerCase());
+  if (ziel && zeileDa) {
     const werte = {};
     for (const name of Object.keys(regeln.pickerAusListe(''))) werte[name] = attributes[name];
     const liste = regeln.pickerZuListe(werte);

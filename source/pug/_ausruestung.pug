@@ -17,6 +17,8 @@
         .wz-z.wz-werk
       +fieldset({name:'waffen'})
         .wz-zeile
+          //- Zahnrad-Schalter: Checkbox VOR .wz-optionen (Geschwister-Selektor ~, kein :has noetig)
+          +checkbox({name:'optionen', value:1, class:'wz-opt-box'})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
           .wz-sichtbar
             .wz.wz-wert
               .wz-z.wz-name
@@ -40,9 +42,8 @@
                 +wFeld()
               .wz-z.wz-werk
                 +wuerfelKnoepfe({name:'waffe', beschriftung:'Waffe'})
-                //- Zahnrad (Checkbox + Icon) blendet Fertigkeit und Erprobt ein
+                //- Zahnrad-Icon (die Checkbox liegt ueber der Zeile, siehe oben)
                 span.wz-zahnrad
-                  +checkbox({name:'optionen', value:1})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
                   include ../assets/gear.svg
           .wz-optionen
             label.wz-opt

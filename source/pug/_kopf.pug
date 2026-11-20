@@ -34,15 +34,15 @@
           th SR
           each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
             td
-              +number({name:'kopf_' + zone[0] + '_sr', value:0, trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Schutzrating ' + zone[1])
+              +number({name:'kopf_' + zone[0] + '_sr', value:0, trigger:{calculation:'spiegelRuestung'}})(readonly title='Schutzrating ' + zone[1] aria-label='Schutzrating ' + zone[1])
         tr
           th Krit
           td(colspan='4')
-            +text({name:'kopf_krit', trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Kritischer Treffer der Rüstung')
+            +text({name:'kopf_krit', trigger:{calculation:'spiegelRuestung'}})(readonly title='Kritischer Treffer der Rüstung' aria-label='Kritischer Treffer der Rüstung')
         tr
           th Notiz
           td(colspan='4')
-            +text({name:'kopf_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly aria-label='Rüstungsnotiz')
+            +text({name:'kopf_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly title='Rüstungsnotiz' aria-label='Rüstungsnotiz')
     .kopf-rast-init
       .kopf-box.kopf-rast
         .kopf-wert
