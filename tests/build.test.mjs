@@ -191,3 +191,26 @@ describe('Build', () => {
     });
   });
 });
+
+describe('Roll-Template', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  test('rolltemplate cva ist vorhanden mit allen Feldern', () => {
+    const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva');
+    expect(rt).not.toBeNull();
+    const html = lies('cva.html');
+    for (const f of ['name', 'fertigkeit', 'erfolge',
+      'sg', 'schaden', 'mods', 'kosten', 'warnung', 'beschreibung', 'info']) {
+      expect(html, f).toContain(`{{${f}}}`);
+    }
+    for (const f of ['fehlschlag', 'erfolg', 'ausgezeichnet', 'kritfehlschlag']) {
+      expect(html, f).toContain(`{{#rollGreater() ${f} 0}}`);
+    }
+    for (const l of ['Erfolg', 'Fehlschlag', 'Ausgezeichneter Erfolg', 'Kritischer Fehlschlag']) {
+      expect(rt.textContent, l).toContain(l);
+    }
+  });
+  test('CSS für das Template, Wurf-Funktionen im Bogen', () => {
+    expect(lies('cva.css')).toContain('.sheet-rolltemplate-cva');
+    expect(lies('cva.html')).toContain('wurfAusfuehren');
+  });
+});

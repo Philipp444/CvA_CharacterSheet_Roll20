@@ -1,0 +1,37 @@
+//- Roll-Template cva (Chat). Felder: name, fertigkeit, erfolge (Inline-Roll, computed = Gesamterfolge),
+//- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), sg, schaden, mods, kosten, warnung, beschreibung, info.
++rolltemplate('cva')
+  .cva-roll
+    +templateConditionalDisplay('name')
+      .cva-roll__name {{name}}
+    +templateConditionalDisplay('fertigkeit')
+      .cva-roll__fertigkeit {{fertigkeit}}
+    +templateConditionalDisplay('info')
+      .cva-roll__info {{info}}
+    +templateConditionalDisplay('warnung')
+      .cva-roll__warnung {{warnung}}
+    +templateConditionalDisplay('erfolge')
+      .cva-roll__box.cva-roll__erfolge
+        | {{erfolge}}&nbsp;
+        +rollBetween({values:'erfolge 1 1'})
+          | Erfolg
+        +rollBetween({values:'erfolge 1 1', invert:true})
+          | Erfolge
+    +templateConditionalDisplay('sg')
+      .cva-roll__zeile Schwierigkeitsgrad: {{sg}}
+    +rollGreater({values:'ausgezeichnet 0'})
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__ausgezeichnet Ausgezeichneter Erfolg
+    +rollGreater({values:'erfolg 0'})
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__erfolg Erfolg
+    +rollGreater({values:'fehlschlag 0'})
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__fehlschlag Fehlschlag
+    +rollGreater({values:'kritfehlschlag 0'})
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__kritfehlschlag Kritischer Fehlschlag
+    +templateConditionalDisplay('schaden')
+      .cva-roll__zeile Schaden: {{schaden}}
+    +templateConditionalDisplay('mods')
+      .cva-roll__zeile Modifikatoren: {{mods}}
+    +templateConditionalDisplay('kosten')
+      .cva-roll__zeile Kosten: {{kosten}}
+    +templateConditionalDisplay('beschreibung')
+      .cva-roll__beschreibung {{beschreibung}}

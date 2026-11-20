@@ -1,8 +1,9 @@
 /* Rast (Spec 5.3): fuellt ST, FO, LP, MA, MY um rast_wert auf, gedeckelt auf das Maximum. */
 
-// Chatausgabe der Rast. Task 6 ersetzt diese Funktion durch das Roll-Template.
+// Chatausgabe der Rast ueber das Roll-Template cva (Felder name + info).
 const rastMeldung = (name, betrag) => {
-  const text = `/em ${name} rastet (+${betrag} auf ST, FO, LP, MA, MY)`;
+  const text = `&{template:cva} {{name=${regeln.templateText(`${name} rastet`)}}} `
+    + `{{info=${regeln.templateText(`+${betrag} auf ST, FO, LP, MA, MY`)}}}`;
   startRoll(text, (roll) => finishRoll(roll.rollId));
 };
 

@@ -1,0 +1,51 @@
+// Roll-Template cva. Liegt ausserhalb von .charsheet: keine CSS-Variablen, nur SCSS-Variablen/Hex.
+@use 'variablen' as v;
+
+.sheet-rolltemplate-cva {
+  font-family: 'Inter', sans-serif;
+
+  .cva-roll {
+    background: v.$primary;
+    color: v.$text-light;
+    padding: 10px 12px;
+    text-align: center;
+    border-radius: 4px;
+  }
+  .cva-roll__name {
+    color: v.$surface;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .cva-roll__fertigkeit {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  .cva-roll__info,
+  .cva-roll__zeile,
+  .cva-roll__beschreibung {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .cva-roll__beschreibung { text-align: left; }
+  .cva-roll__warnung {
+    color: v.$secondary;
+    font-size: 12px;
+    font-weight: 700;
+    margin: 4px 0;
+  }
+  .cva-roll__box {
+    border: 1px solid v.$secondary;
+    border-radius: 3px;
+    margin: 6px auto 0;
+    padding: 4px 10px;
+    font-weight: 700;
+    color: v.$surface;
+  }
+  .cva-roll__erfolge { font-size: 16px; }
+  .cva-roll__ergebnis { font-size: 14px; }
+  .cva-roll__ausgezeichnet,
+  .cva-roll__erfolg { color: v.$secondary; }
+  .cva-roll__fehlschlag { color: v.$text-light; }
+  .cva-roll__kritfehlschlag { color: #E57373; border-color: #E57373; }
+}

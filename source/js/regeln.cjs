@@ -128,10 +128,60 @@ const regeln = (() => {
       .replace(/\](?=\])/g, '] ')
       .replace(/\r\n|\n/g, '%NEWLINE%');
 
+  // K-Scaffold macht aus Aktionsnamen Bindestriche (act_fertigkeit-raufen-ringen-wuerfeln).
+  // Akzeptiert Knopfname oder Trigger-/Event-Objekt ({trigger:{name}} oder {name});
+  // liefert die Quelle ('fertigkeit:raufen_ringen') oder null. Spaeter fuer Repeating-Zeilen erweiterbar.
+  const quelleAusKnopf = (knopf) => {
+    const name = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
+    const m = String(name || '').replace(/^act_/, '').match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
+    if (!m) return null;
+    const f = D.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
+    return f ? `fertigkeit:${f.key}` : null;
+  };
+
+  // Template-sicherer Feldtext: kein }} / ]], kein haengendes } oder ] vor dem Feldende.
+  const feldText = (text) => {
+    const t = templateText(text);
+    return t.endsWith('}') || t.endsWith(']') ? `${t} ` : t;
+  };
+
+  const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
+
+  // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
+  const wurfTemplate = (daten = {}, optionen = {}, anzahl = 0) => {
+    const n = Math.max(0, zahl(anzahl));
+    const t = ['&{template:cva}', `{{name=${feldText(daten.name)}}}`];
+    if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
+    t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
+    t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
+    const gs = daten.gs;
+    if (gs !== undefined && gs !== null && String(gs).trim() !== '') t.push('{{schaden=[[0]]}}');
+    const warnungen = [];
+    if (!daten.fertigkeitKey) warnungen.push('Keine Fertigkeit gewählt');
+    else if (n === 0) warnungen.push('Keine Würfel');
+    if (optionen.warnung) warnungen.push(optionen.warnung);
+    if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
+    const sg = zahl(optionen.sg);
+    if (optionen.sg !== undefined && sg !== 1) t.push(`{{sg=${sg}}}`);
+    const mods = (optionen.mods || []).filter(Boolean)
+      .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
+    if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
+    const kosten = [];
+    const k = daten.kosten;
+    if (k && zahl(k.wert) > 0 && k.ressource) kosten.push(k);
+    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && z.ressource) kosten.push(z);
+    if (kosten.length) {
+      t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
+    }
+    if (daten.beschreibung) t.push(`{{beschreibung=${feldText(daten.beschreibung)}}}`);
+    return t.join(' ');
+  };
+
   return {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
+    quelleAusKnopf, wurfTemplate,
   };
 })();
 

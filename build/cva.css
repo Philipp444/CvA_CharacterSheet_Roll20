@@ -1,4 +1,65 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap");
+.sheet-rolltemplate-cva {
+  font-family: "Inter", sans-serif;
+}
+.sheet-rolltemplate-cva .cva-roll {
+  background: #071C2C;
+  color: #BBBFC2;
+  padding: 10px 12px;
+  text-align: center;
+  border-radius: 4px;
+}
+.sheet-rolltemplate-cva .cva-roll__name {
+  color: #FDFAF1;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.sheet-rolltemplate-cva .cva-roll__fertigkeit {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.sheet-rolltemplate-cva .cva-roll__info,
+.sheet-rolltemplate-cva .cva-roll__zeile,
+.sheet-rolltemplate-cva .cva-roll__beschreibung {
+  font-size: 12px;
+  margin-top: 6px;
+}
+.sheet-rolltemplate-cva .cva-roll__beschreibung {
+  text-align: left;
+}
+.sheet-rolltemplate-cva .cva-roll__warnung {
+  color: #D69A18;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 4px 0;
+}
+.sheet-rolltemplate-cva .cva-roll__box {
+  border: 1px solid #D69A18;
+  border-radius: 3px;
+  margin: 6px auto 0;
+  padding: 4px 10px;
+  font-weight: 700;
+  color: #FDFAF1;
+}
+.sheet-rolltemplate-cva .cva-roll__erfolge {
+  font-size: 16px;
+}
+.sheet-rolltemplate-cva .cva-roll__ergebnis {
+  font-size: 14px;
+}
+.sheet-rolltemplate-cva .cva-roll__ausgezeichnet,
+.sheet-rolltemplate-cva .cva-roll__erfolg {
+  color: #D69A18;
+}
+.sheet-rolltemplate-cva .cva-roll__fehlschlag {
+  color: #BBBFC2;
+}
+.sheet-rolltemplate-cva .cva-roll__kritfehlschlag {
+  color: #E57373;
+  border-color: #E57373;
+}
+
 .ui-dialog .tab-content .charsheet select,
 .ui-dialog .tab-content .charsheet textarea,
 .ui-dialog .tab-content .charsheet input,

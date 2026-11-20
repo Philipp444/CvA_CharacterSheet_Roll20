@@ -1212,6 +1212,25 @@
     </div>
   </div>
 </div>
+<rolltemplate class="sheet-rolltemplate-cva">
+  <div class="cva-roll">{{#name}}
+    <div class="cva-roll__name">{{name}}</div>{{/name}}{{#fertigkeit}}
+    <div class="cva-roll__fertigkeit">{{fertigkeit}}</div>{{/fertigkeit}}{{#info}}
+    <div class="cva-roll__info">{{info}}</div>{{/info}}{{#warnung}}
+    <div class="cva-roll__warnung">{{warnung}}</div>{{/warnung}}{{#erfolge}}
+    <div class="cva-roll__box cva-roll__erfolge">{{erfolge}}&nbsp;{{#rollBetween() erfolge 1 1}}Erfolg{{/rollBetween() erfolge 1 1}}{{#^rollBetween() erfolge 1 1}}Erfolge{{/^rollBetween() erfolge 1 1}}
+    </div>{{/erfolge}}{{#sg}}
+    <div class="cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#rollGreater() ausgezeichnet 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__ausgezeichnet">Ausgezeichneter Erfolg</div>{{/rollGreater() ausgezeichnet 0}}{{#rollGreater() erfolg 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__erfolg">Erfolg</div>{{/rollGreater() erfolg 0}}{{#rollGreater() fehlschlag 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__fehlschlag">Fehlschlag</div>{{/rollGreater() fehlschlag 0}}{{#rollGreater() kritfehlschlag 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__kritfehlschlag">Kritischer Fehlschlag</div>{{/rollGreater() kritfehlschlag 0}}{{#schaden}}
+    <div class="cva-roll__zeile">Schaden: {{schaden}}</div>{{/schaden}}{{#mods}}
+    <div class="cva-roll__zeile">Modifikatoren: {{mods}}</div>{{/mods}}{{#kosten}}
+    <div class="cva-roll__zeile">Kosten: {{kosten}}</div>{{/kosten}}{{#beschreibung}}
+    <div class="cva-roll__beschreibung">{{beschreibung}}</div>{{/beschreibung}}
+  </div>
+</rolltemplate>
 <script type="text/worker">//# sourceURL=cva.js
   
   const k = (function(){
@@ -3026,10 +3045,60 @@ const regeln = (() => {
       .replace(/\](?=\])/g, '] ')
       .replace(/\r\n|\n/g, '%NEWLINE%');
 
+  // K-Scaffold macht aus Aktionsnamen Bindestriche (act_fertigkeit-raufen-ringen-wuerfeln).
+  // Akzeptiert Knopfname oder Trigger-/Event-Objekt ({trigger:{name}} oder {name});
+  // liefert die Quelle ('fertigkeit:raufen_ringen') oder null. Spaeter fuer Repeating-Zeilen erweiterbar.
+  const quelleAusKnopf = (knopf) => {
+    const name = knopf && typeof knopf === 'object' ? ((knopf.trigger && knopf.trigger.name) || knopf.name) : knopf;
+    const m = String(name || '').replace(/^act_/, '').match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
+    if (!m) return null;
+    const f = D.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
+    return f ? `fertigkeit:${f.key}` : null;
+  };
+
+  // Template-sicherer Feldtext: kein }} / ]], kein haengendes } oder ] vor dem Feldende.
+  const feldText = (text) => {
+    const t = templateText(text);
+    return t.endsWith('}') || t.endsWith(']') ? `${t} ` : t;
+  };
+
+  const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
+
+  // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
+  const wurfTemplate = (daten = {}, optionen = {}, anzahl = 0) => {
+    const n = Math.max(0, zahl(anzahl));
+    const t = ['&{template:cva}', `{{name=${feldText(daten.name)}}}`];
+    if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
+    t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
+    t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
+    const gs = daten.gs;
+    if (gs !== undefined && gs !== null && String(gs).trim() !== '') t.push('{{schaden=[[0]]}}');
+    const warnungen = [];
+    if (!daten.fertigkeitKey) warnungen.push('Keine Fertigkeit gewählt');
+    else if (n === 0) warnungen.push('Keine Würfel');
+    if (optionen.warnung) warnungen.push(optionen.warnung);
+    if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
+    const sg = zahl(optionen.sg);
+    if (optionen.sg !== undefined && sg !== 1) t.push(`{{sg=${sg}}}`);
+    const mods = (optionen.mods || []).filter(Boolean)
+      .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
+    if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
+    const kosten = [];
+    const k = daten.kosten;
+    if (k && zahl(k.wert) > 0 && k.ressource) kosten.push(k);
+    for (const z of optionen.zusatzKosten || []) if (z && zahl(z.wert) > 0 && z.ressource) kosten.push(z);
+    if (kosten.length) {
+      t.push(`{{kosten=${feldText(kosten.map((c) => `${zahl(c.wert)} ${String(c.ressource).toUpperCase()}`).join(', '))}}}`);
+    }
+    if (daten.beschreibung) t.push(`{{beschreibung=${feldText(daten.beschreibung)}}}`);
+    return t.join(' ');
+  };
+
   return {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
+    quelleAusKnopf, wurfTemplate,
   };
 })();
 
@@ -3037,9 +3106,10 @@ if (typeof module !== 'undefined') module.exports = regeln;
   /* Sheetworker-Einstieg. Funktionen spaeter mit k.registerFuncs({...}) registrieren. */
   /* Rast (Spec 5.3): fuellt ST, FO, LP, MA, MY um rast_wert auf, gedeckelt auf das Maximum. */
 
-// Chatausgabe der Rast. Task 6 ersetzt diese Funktion durch das Roll-Template.
+// Chatausgabe der Rast ueber das Roll-Template cva (Felder name + info).
 const rastMeldung = (name, betrag) => {
-  const text = `/em ${name} rastet (+${betrag} auf ST, FO, LP, MA, MY)`;
+  const text = `&{template:cva} {{name=${regeln.templateText(`${name} rastet`)}}} `
+    + `{{info=${regeln.templateText(`+${betrag} auf ST, FO, LP, MA, MY`)}}}`;
   startRoll(text, (roll) => finishRoll(roll.rollId));
 };
 
@@ -3096,23 +3166,113 @@ const berechneTraglast = ({ attributes }) =>
   regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw);
 
 k.registerFuncs({ berechneGw, berechneInitiative, berechneTraglast });
-  /* Wuerfel-Aktionen. Platzhalter: Task 6 (Wurf) und Task 13 (Panel) ersetzen die Rumpf-Funktionen.
-   Der ausloesende Knopf heisst z. B. act_fertigkeit-athletik-wuerfeln -> Quelle 'fertigkeit:athletik'. */
-// K-Scaffold macht aus Aktionsnamen Bindestriche (act_fertigkeit-raufen-ringen-wuerfeln).
-// Liefert die Quelle ('fertigkeit:raufen_ringen') zum Knopfnamen oder null.
-const quelleAusKnopf = (knopfName) => {
-  const m = String(knopfName || '').replace(/^act_/, '').match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
-  if (!m) return null;
-  const f = daten.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
-  return f ? `fertigkeit:${f.key}` : null;
+  /* Wuerfeln (Spec 5.1, 8.3). Direkter Wurf ohne Panel; wurfAusfuehren ist der gemeinsame Kern
+   fuer alle spaeteren wuerfelbaren Eintraege (Waffen, Zauber, Talente, Panel).
+
+   WurfDaten = { quelle, name, fertigkeitKey, fertigkeitName, basisWuerfel, fuenfZaehlt, gs|null,
+                 erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText }
+   Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg,
+                 rpRessource, zusatzKosten:[{wert,ressource}] }  */
+
+// Dünner Alias: die Logik steht rein und getestet in regeln.cjs (akzeptiert Knopfname oder Trigger/Event).
+const quelleAusKnopf = (knopf) => regeln.quelleAusKnopf(knopf);
+
+const KOSTEN_RESSOURCEN = ['st', 'fo', 'ma', 'my'];
+
+const leereWurfDaten = (quelle) => ({
+  quelle, name: '', fertigkeitKey: '', fertigkeitName: '', basisWuerfel: 0, fuenfZaehlt: false,
+  gs: null, erprobt: true, kosten: { wert: 0, ressource: '', abziehen: true }, beschreibung: '', typText: '',
+});
+
+// Laedt alles, was fuer einen Wurf der Quelle noetig ist. Spaetere Tasks ergaenzen weitere Zweige.
+const wurfDatenLaden = async (quelle) => {
+  const q = regeln.quelleParsen(quelle);
+  const daten_ = leereWurfDaten(quelle);
+  if (!q) return daten_;
+  switch (q.art) {
+    case 'fertigkeit': {
+      const f = daten.FERTIGKEITEN.find((x) => x.key === q.key);
+      if (!f) return daten_;
+      const felder = [`${q.key}_fw`, `${q.key}_sterbewert`, `${q.key}_ausbildung`, `${q.key}_praegung`, f.attribut];
+      const attrs = await getAttrsAsync(felder);
+      const w = fertigkeitWerte(q.key, attrs);
+      return {
+        ...daten_, name: f.name, fertigkeitKey: q.key, fertigkeitName: f.name,
+        basisWuerfel: w.gw, fuenfZaehlt: w.fuenfZaehlt, typText: 'Fertigkeit',
+      };
+    }
+    default:
+      return daten_;
+  }
 };
 
-const wuerfelnDirekt = ({ trigger }) => {
-  console.log('wuerfelnDirekt', trigger && trigger.name, quelleAusKnopf(trigger && trigger.name));
+// Zieht Kosten von st/fo/ma/my ab (RP und weitere Logik: Task 11). Liefert Warntext oder ''.
+const kostenAbbuchen = async (daten_, optionen) => {
+  const liste = [];
+  const k = daten_.kosten;
+  if (k && k.abziehen) liste.push(k);
+  for (const z of optionen.zusatzKosten || []) liste.push(z);
+  const summe = {};
+  for (const c of liste) {
+    if (c && KOSTEN_RESSOURCEN.includes(c.ressource)) summe[c.ressource] = (summe[c.ressource] || 0) + regeln.zahl(c.wert);
+  }
+  const kuerzel = Object.keys(summe).filter((kz) => summe[kz] > 0);
+  if (!kuerzel.length) return '';
+  const attrs = await getAttrsAsync(kuerzel.map((kz) => daten.RESSOURCEN[kz]));
+  const setzen = {};
+  const fehlt = [];
+  for (const kz of kuerzel) {
+    const attr = daten.RESSOURCEN[kz];
+    const r = regeln.kostenAbziehen(attrs[attr], summe[kz]);
+    setzen[attr] = r.neu;
+    if (!r.reicht) fehlt.push(kz.toUpperCase());
+  }
+  await setAttrsAsync(setzen);
+  return fehlt.length ? `Ressource reicht nicht: ${fehlt.join(', ')}` : '';
 };
 
+const wurfAusfuehren = async (daten_, optionen = {}) => {
+  const opt = { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [], ...optionen };
+  const mods = regeln.modSumme(opt.mods);
+  const anzahl = daten_.fertigkeitKey
+    ? Math.max(0, regeln.wuerfelAnzahl(daten_.basisWuerfel, opt.mods) + regeln.zahl(opt.extraWuerfel))
+    : 0;
+  const warnung = await kostenAbbuchen(daten_, opt);
+  const template = regeln.wurfTemplate(daten_, { ...opt, warnung }, anzahl);
+  const roll = await new Promise((fertig) => startRoll(template, fertig));
+  const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0, schaden: 0 };
+  try {
+    const wuerfel = (((roll.results || {}).erfolge || {}).dice) || [];
+    const e = regeln.auswerten({
+      wuerfel, fuenfZaehlt: !!daten_.fuenfZaehlt, sg: opt.sg,
+      bonusErfolge: mods.erfolg + regeln.zahl(opt.extraErfolge), erprobt: daten_.erprobt !== false,
+    });
+    const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
+    Object.assign(ergebnis, {
+      erfolge: e.gesamtErfolge,
+      fehlschlag: e.gelungen ? 0 : 1,
+      erfolg: e.gelungen ? 1 : 0,
+      ausgezeichnet: e.ausgezeichnet ? 1 : 0,
+      kritfehlschlag: e.kritFehlschlag ? 1 : 0,
+      schaden: schaden === null ? 0 : schaden,
+    });
+  } catch (fehler) {
+    console.error('wurfAusfuehren', fehler);
+  } finally {
+    finishRoll(roll.rollId, ergebnis);
+  }
+};
+
+const wuerfelnDirekt = async ({ trigger }) => {
+  const quelle = quelleAusKnopf(trigger);
+  if (!quelle) return;
+  const wurf = await wurfDatenLaden(quelle);
+  await wurfAusfuehren(wurf, { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [] });
+};
+
+// Task 13 ersetzt den Rumpf (Wurf-Panel).
 const panelOeffnen = ({ trigger }) => {
-  console.log('panelOeffnen', trigger && trigger.name, quelleAusKnopf(trigger && trigger.name));
+  console.log('panelOeffnen', trigger && trigger.name, quelleAusKnopf(trigger));
 };
 
 k.registerFuncs({ wuerfelnDirekt, panelOeffnen });

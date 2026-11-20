@@ -275,3 +275,67 @@ describe('fertigkeitWerte', () => {
     expect(fertigkeitWerte('gibtsnicht', {})).toBeNull();
   });
 });
+
+describe('quelleAusKnopf', () => {
+  const { quelleAusKnopf } = regeln;
+  test('alle 36 Fertigkeiten Round-Trip (wuerfeln und panel)', () => {
+    expect(daten.FERTIGKEITEN).toHaveLength(36);
+    for (const f of daten.FERTIGKEITEN) {
+      const basis = `act_fertigkeit-${f.key.replace(/_/g, '-')}`;
+      expect(quelleAusKnopf(`${basis}-wuerfeln`)).toBe(`fertigkeit:${f.key}`);
+      expect(quelleAusKnopf(`${basis}-panel`)).toBe(`fertigkeit:${f.key}`);
+    }
+  });
+  test('akzeptiert Trigger-/Event-Objekte', () => {
+    expect(quelleAusKnopf({ trigger: { name: 'act_fertigkeit-athletik-wuerfeln' } })).toBe('fertigkeit:athletik');
+    expect(quelleAusKnopf({ name: 'fertigkeit-athletik-panel' })).toBe('fertigkeit:athletik');
+  });
+  test('unbekannte Namen ergeben null', () => {
+    for (const n of ['act_fertigkeit-gibtsnicht-wuerfeln', 'act_rast', '', undefined, null, {}]) {
+      expect(quelleAusKnopf(n)).toBeNull();
+    }
+  });
+});
+
+describe('wurfTemplate', () => {
+  const { wurfTemplate } = regeln;
+  const basis = { name: 'Schlag', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik', gs: null,
+    kosten: { wert: 0, ressource: 'st', abziehen: true }, beschreibung: '' };
+  test('Grundaufbau mit Würfelwurf und Flags', () => {
+    const s = wurfTemplate(basis, { sg: 1 }, 3);
+    expect(s).toContain('&{template:cva}');
+    expect(s).toContain('{{erfolge=[[3d6]]}}');
+    for (const f of ['fehlschlag', 'erfolg', 'ausgezeichnet', 'kritfehlschlag']) expect(s).toContain(`{{${f}=[[0]]}}`);
+    expect(s).not.toContain('{{schaden');
+    expect(s).not.toContain('{{sg=');
+    expect(s).not.toContain('{{warnung');
+  });
+  test('Sonderzeichen im Namen erzeugen kein rohes }}', () => {
+    const s = wurfTemplate({ ...basis, name: 'A}}B' }, {}, 2);
+    const name = s.match(/\{\{name=(.*?)\}\} \{\{/)[1];
+    expect(name).not.toContain('}}');
+    expect(name).toContain('A');
+    expect(wurfTemplate({ ...basis, name: 'X}' }, {}, 2)).not.toContain('}}}');
+  });
+  test('alle Nutzertexte werden bereinigt', () => {
+    const s = wurfTemplate({ ...basis, fertigkeitName: 'F]]x', beschreibung: 'a\nb }} c' },
+      { mods: [{ art: 'wuerfel', wert: 1, name: 'M}}' }] }, 1);
+    expect(s).not.toMatch(/\]\]x/);
+    expect(s).toContain('%NEWLINE%');
+    expect(s).toContain('{{mods=');
+  });
+  test('Anzahl 0 und fehlende Fertigkeit', () => {
+    const s0 = wurfTemplate(basis, {}, 0);
+    expect(s0).toContain('{{erfolge=[[0]]}}');
+    expect(s0).toContain('{{warnung=Keine Würfel}}');
+    const sk = wurfTemplate({ ...basis, fertigkeitKey: '', fertigkeitName: '' }, {}, 0);
+    expect(sk).toContain('{{warnung=Keine Fertigkeit gewählt}}');
+    expect(sk).toContain('{{erfolge=[[0]]}}');
+  });
+  test('SG nur wenn ungleich 1, Schaden nur mit GS, Kosten', () => {
+    const s = wurfTemplate({ ...basis, gs: '3', kosten: { wert: 2, ressource: 'st', abziehen: true } }, { sg: 2 }, 2);
+    expect(s).toContain('{{sg=2}}');
+    expect(s).toContain('{{schaden=[[0]]}}');
+    expect(s).toContain('{{kosten=2 ST}}');
+  });
+});
