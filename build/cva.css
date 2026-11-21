@@ -1165,7 +1165,7 @@
 .ui-dialog .tab-content .charsheet .kopf-leiste {
   display: flex;
   flex-wrap: nowrap;
-  gap: 12px 20px;
+  gap: 12px 16px;
   align-items: flex-start;
 }
 @media (max-width: 1099px) {
@@ -1175,10 +1175,14 @@
 }
 .ui-dialog .tab-content .charsheet .kopf-ressourcen {
   display: grid;
-  grid-template-columns: repeat(3, 84px);
+  grid-template-columns: repeat(3, 94px);
   justify-content: start;
   flex: 0 0 auto;
-  gap: 8px;
+  gap: 6px;
+}
+.ui-dialog .tab-content .charsheet .kopf-ressourcen .kopf-label {
+  font-size: 10px;
+  white-space: nowrap;
 }
 .ui-dialog .tab-content .charsheet .kopf-box {
   box-sizing: border-box;
@@ -1391,6 +1395,7 @@
   color: var(--cva-surface);
   font-family: inherit;
   font-size: 16px;
+  text-align: center;
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .tabs__button.k-active-button {
@@ -1516,7 +1521,7 @@
 .ui-dialog .tab-content .charsheet .fb > .ikon {
   position: absolute;
   top: 6px;
-  right: 6px;
+  right: 16px;
   width: 16px;
   height: 16px;
   margin: 0;
@@ -1545,13 +1550,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 4px;
-  padding: 3px 6px;
+  gap: 0 2px;
+  padding: 3px 4px;
 }
 .ui-dialog .tab-content .charsheet .fb-kopf {
   min-height: 28px;
   border-bottom: 1px solid var(--cva-surface);
-  padding-right: 28px;
   font-size: 16px;
 }
 .ui-dialog .tab-content .charsheet .fz {
@@ -1568,7 +1572,10 @@
   gap: 4px;
   flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+}
+.ui-dialog .tab-content .charsheet .fz .fz-name {
+  font-size: 13px;
 }
 .ui-dialog .tab-content .charsheet .fb-titel {
   font-size: 16px;
@@ -1586,8 +1593,8 @@
   width: 52px;
 }
 .ui-dialog .tab-content .charsheet .fz-zahl {
-  flex: 0 0 28px;
-  width: 28px;
+  flex: 0 0 24px;
+  width: 24px;
 }
 .ui-dialog .tab-content .charsheet .fz-wuerfel-platz,
 .ui-dialog .tab-content .charsheet .fz .wuerfel-knoepfe {
@@ -1759,7 +1766,7 @@
   border-bottom: 1px solid var(--cva-surface);
 }
 .ui-dialog .tab-content .charsheet .wz-wert {
-  min-height: 28px;
+  height: 28px;
 }
 .ui-dialog .tab-content .charsheet .wz-zahnrad {
   display: inline-flex;
@@ -1779,11 +1786,11 @@
 }
 .ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 0;
+  right: 0;
   z-index: 2;
-  width: 16px;
-  height: 16px;
+  width: 28px;
+  height: 28px;
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -1982,22 +1989,22 @@
   border-bottom: 1px solid var(--cva-surface);
 }
 .ui-dialog .tab-content .charsheet .mg-name {
-  flex: 1 1 140px;
+  flex: 1 1 90px;
 }
 .ui-dialog .tab-content .charsheet .mg-kurz {
-  flex: 0 0 48px;
+  flex: 0 0 38px;
 }
 .ui-dialog .tab-content .charsheet .mg-mittel {
-  flex: 1 1 100px;
+  flex: 1 1 78px;
 }
 .ui-dialog .tab-content .charsheet .mg-kosten {
-  flex: 0 0 150px;
+  flex: 0 0 124px;
 }
 .ui-dialog .tab-content .charsheet .mg-verwendung {
-  flex: 2 1 220px;
+  flex: 2 1 180px;
 }
 .ui-dialog .tab-content .charsheet .mg-werk {
-  flex: 0 0 52px;
+  flex: 0 0 46px;
   flex-direction: row;
   justify-content: center;
 }
@@ -2023,8 +2030,8 @@
   flex: 1 1 36px;
 }
 .ui-dialog .tab-content .charsheet .kosten-felder select {
-  flex: 0 0 48px;
-  width: 48px;
+  flex: 0 0 44px;
+  width: 44px;
 }
 .ui-dialog .tab-content .charsheet .kosten-felder input[type=checkbox] {
   flex: 0 0 auto;
@@ -2034,10 +2041,47 @@
   accent-color: var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .buff-z {
-  flex: 1 1 130px;
+  flex: 1 1 120px;
 }
 .ui-dialog .tab-content .charsheet .fert-z {
-  flex: 1 1 150px;
+  flex: 1 1 120px;
+}
+.ui-dialog .tab-content .charsheet .buff-z {
+  position: relative;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit,
+.ui-dialog .tab-content .charsheet .buff-z > .buff-zahn {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit {
+  z-index: 2;
+  opacity: 0;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-zahn {
+  color: var(--cva-surface);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:checked + .buff-zahn {
+  opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:focus-visible + .buff-zahn {
+  outline: 2px solid var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .buff-bearbeiten {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:checked ~ .buff-bearbeiten {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .buff-kurz input[type=text] {
+  text-align: center;
 }
 .ui-dialog .tab-content .charsheet .buff-wert {
   display: flex;
@@ -3235,6 +3279,37 @@
   align-items: center;
   justify-content: center;
   background: rgba(7, 28, 44, 0.7);
+}
+.ui-dialog .tab-content .charsheet .cva-picker,
+.ui-dialog .tab-content .charsheet .cva-panel,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte {
+  font-family: "Inter", sans-serif;
+}
+.ui-dialog .tab-content .charsheet .cva-picker span,
+.ui-dialog .tab-content .charsheet .cva-picker label,
+.ui-dialog .tab-content .charsheet .cva-picker p,
+.ui-dialog .tab-content .charsheet .cva-picker h3,
+.ui-dialog .tab-content .charsheet .cva-picker h4,
+.ui-dialog .tab-content .charsheet .cva-picker input,
+.ui-dialog .tab-content .charsheet .cva-picker select,
+.ui-dialog .tab-content .charsheet .cva-picker button,
+.ui-dialog .tab-content .charsheet .cva-panel span,
+.ui-dialog .tab-content .charsheet .cva-panel label,
+.ui-dialog .tab-content .charsheet .cva-panel p,
+.ui-dialog .tab-content .charsheet .cva-panel h3,
+.ui-dialog .tab-content .charsheet .cva-panel h4,
+.ui-dialog .tab-content .charsheet .cva-panel input,
+.ui-dialog .tab-content .charsheet .cva-panel select,
+.ui-dialog .tab-content .charsheet .cva-panel button,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte span,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte label,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte p,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte h3,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte h4,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte input,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte select,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte button {
+  font-family: inherit;
 }
 .ui-dialog .tab-content .charsheet .cva-overlay-karte {
   box-sizing: border-box;

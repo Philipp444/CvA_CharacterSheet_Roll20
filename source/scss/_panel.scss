@@ -23,6 +23,24 @@
     background: rgba(7, 28, 44, 0.7);
   }
 
+  // V6: Roll20 setzt fuer span/label/p eigene (Serifen-)Schriften; Overlay und alles darin erbt Inter ausdruecklich.
+  .cva-picker,
+  .cva-panel,
+  .cva-overlay-karte {
+    font-family: 'Inter', sans-serif;
+
+    span,
+    label,
+    p,
+    h3,
+    h4,
+    input,
+    select,
+    button {
+      font-family: inherit;
+    }
+  }
+
   .cva-overlay-karte {
     box-sizing: border-box;
     width: min(92vw, 760px);

@@ -174,6 +174,8 @@ const wuerfelnDirekt = ({ trigger, attributes }) => {
 const artefaktBenutzen = ({ trigger, attributes }) => {
   const spiegel = spiegelKlick(trigger, attributes);
   if (spiegel && !spiegel.quelle) return verwaistMelden(spiegel, attributes);
+  // Nur Artefakte (repeating_magisch-Zeilen) haben Verwendungen: fremde Quelle -> nichts tun, nichts schreiben
+  if (spiegel && (regeln.quelleParsen(spiegel.quelle) || {}).section !== 'repeating_magisch') return;
   const p = spiegel
     ? `${spiegel.quelle.replace(':', '_')}_`
     : String(trigger.name).replace(/^clicked:/, '').replace(/artefakt-benutzen$/, '');

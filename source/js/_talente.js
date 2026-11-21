@@ -54,7 +54,7 @@ const talentbaumLoeschen = ({ trigger, attributes, sections }) => {
   // Ausstehende Schreibzugriffe und geladene Werte der geloeschten Zeile verwerfen (sonst entstuende eine
   // Geisterzeile); danach Talent-Favoriten des Baums aus dem Kampf-Tab entfernen (js/_favoriten.js).
   zeileVergessen(attributes, `${TALENT_SECTION}_${id}`);
-  favoritenAbgleichen({ attributes });
+  favoritenAbgleichen({ attributes, sections });
   talentTabSetzen(attributes, String(attributes.talente_aktiv), rest);
 };
 

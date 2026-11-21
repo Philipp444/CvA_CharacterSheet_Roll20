@@ -911,3 +911,76 @@ describe('Wurf-Panel (Task 13)', () => {
     expect(zeilen(b, PM)).toEqual([]);
   });
 });
+
+describe('Nachbesserungen aus Reviews (Task 14)', () => {
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+
+  test('T1: FW-Änderung aktualisiert das W der Waffe zur Laufzeit (gemischtgeschriebene Row-ID)', async () => {
+    const W = 'repeating_waffen_-MwAbC1_';
+    const b = await start({ athletik_fw: '2', staerke: '1', [`${W}name`]: 'Schwert', [`${W}fertigkeit`]: 'athletik', [`${W}w`]: '3' });
+    await aendern(b, 'athletik_fw', '5');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${W}w`]).toBe(6);
+  });
+
+  test('T1b: Änderung des Attributs aktualisiert das W der Waffe', async () => {
+    const W = 'repeating_waffen_-MwAbC1_';
+    const b = await start({ athletik_fw: '2', staerke: '1', [`${W}fertigkeit`]: 'athletik', [`${W}w`]: '3' });
+    await aendern(b, 'staerke', '4');
+    expect(b.werte[`${W}w`]).toBe(6);
+  });
+
+  test("T2: weißer Wurf mit kosten_abziehen '0' zieht nichts ab und zeigt keine Kosten-Zeile", async () => {
+    const M = 'repeating_magisch_-Nk0_';
+    const b = await start({
+      athletik_fw: '2', staerke: '1', mana: '5',
+      [`${M}typ`]: 'talisman', [`${M}name`]: 'Geschoss', [`${M}fertigkeit`]: 'athletik',
+      [`${M}kosten`]: '2', [`${M}kosten_ressource`]: 'ma', [`${M}kosten_abziehen`]: '0',
+    });
+    await klick(b, `${M}talisman-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(1);
+    expect(b.werte.mana).toBe('5');
+    expect(b.log.startRoll[0]).not.toContain('{{kosten=');
+  });
+
+  test('C4: Artefakt-benutzen auf einer Spiegelzeile mit fremder Quelle (keine magische Zeile) tut nichts', async () => {
+    const b = await start({
+      'repeating_waffen_-Nw9_name': 'Schwert', 'repeating_waffen_-Nw9_verwendungen': '2',
+      'repeating_favmagisch_-NF1_quelle': 'repeating_waffen:-Nw9', 'repeating_favmagisch_-NF1_name': 'Schwert',
+    });
+    await klick(b, 'repeating_favmagisch_-NF1_artefakt-benutzen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte['repeating_waffen_-Nw9_verwendungen']).toBe('2');
+    expect(b.log.startRoll).toEqual([]);
+  });
+
+  test('C8: Heldenchronik wird beim Öffnen des Bogens aus ep_gesamt neu berechnet', async () => {
+    const b = await start({ ep_gesamt: '150', heldenchronik: 'geruecht' });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.heldenchronik).toBe('saga');
+  });
+});
+
+describe('Buff-Kurzanzeige (V5)', () => {
+  test('buff_wert/-art/-text aktualisieren buff_anzeige (Zeile und Kulturmerkmal)', async () => {
+    const G = 'repeating_gaben_-NgAb1_';
+    const b = bogenLaden({ attrs: { [`${G}name`]: 'X', [`${G}buff_art`]: 'wuerfel', [`${G}buff_wert`]: '0', kulturmerkmal_buff_art: 'wuerfel' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await aendern(b, `${G}buff_wert`, '1');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${G}buff_anzeige`]).toBe('+1 Würfel');
+    await aendern(b, `${G}buff_art`, 'schaden');
+    expect(b.werte[`${G}buff_anzeige`]).toBe('+1 Schaden');
+    await aendern(b, `${G}buff_art`, 'sonstiges');
+    await aendern(b, `${G}buff_text`, 'Doppelt');
+    expect(b.werte[`${G}buff_anzeige`]).toBe('Doppelt');
+    await aendern(b, 'kulturmerkmal_buff_wert', '2');
+    expect(b.werte.kulturmerkmal_buff_anzeige).toBe('+2 Würfel');
+  });
+});

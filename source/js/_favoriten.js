@@ -36,12 +36,15 @@ const zeileVergessen = (attributes, zeile) => {
   }
 };
 
-const spiegelZeileEntfernen = (attributes, zeile) => {
+// `sections` (K-Scaffold, optional): geloeschte Zeile austragen. Nur Schreibseite, Lesen bleibt ueber Attributnamen (R9).
+const spiegelZeileEntfernen = (attributes, zeile, sections) => {
   removeRepeatingRow(zeile);
   zeileVergessen(attributes, zeile);
+  const m = zeile.match(/^(repeating_[^_]+)_(.+)$/);
+  if (sections && m && sections[m[1]]) sections[m[1]] = sections[m[1]].filter((id) => String(id).toLowerCase() !== m[2].toLowerCase());
 };
 
-const favoritenAbgleichen = ({ attributes }) => {
+const favoritenAbgleichen = ({ attributes, sections }) => {
   const werte = attributWerte(attributes);
   const namen = Object.keys(werte);
   const soll = regeln.favoritenSoll(werte);
@@ -50,8 +53,11 @@ const favoritenAbgleichen = ({ attributes }) => {
     const vorhanden = regeln.zeilenIds(namen, section);
     const ist = vorhanden.map((rowId) => ({ rowId, quelle: werte[`${section}_${rowId}_quelle`] }));
     const diff = regeln.spiegelDiff(eintraege, ist);
-    for (const rowId of diff.entfernen) spiegelZeileEntfernen(attributes, `${section}_${rowId}`);
+    for (const rowId of diff.entfernen) spiegelZeileEntfernen(attributes, `${section}_${rowId}`, sections);
     const zeilen = [...diff.aktualisieren, ...diff.hinzufuegen.map((quelle) => ({ rowId: generateRowID(), quelle, neu: true }))];
+    // Neue Row-IDs vor dem Schreiben in `sections` eintragen: K-Scaffold expandiert die Cascade dann einmal statt je Feld.
+    const neue = zeilen.filter((z) => z.neu).map((z) => z.rowId);
+    if (sections && neue.length) sections[section] = [...(sections[section] || []), ...neue];
     const nachQuelle = new Map(zeilen.map((z) => [z.quelle.toLowerCase(), z]));
     for (const e of eintraege) {
       const { rowId } = nachQuelle.get(e.quelle.toLowerCase());
@@ -67,11 +73,11 @@ const favoritenAbgleichen = ({ attributes }) => {
 };
 
 // Stern einer Quelle umgeschaltet (Trigger aus +favoritStern)
-const favoritUmschalten = ({ attributes }) => favoritenAbgleichen({ attributes });
+const favoritUmschalten = ({ attributes, sections }) => favoritenAbgleichen({ attributes, sections });
 
 // K-Scaffold-'all'-Handler: laeuft bei jedem Event; nur Anzeige-relevante Aenderungen gleichen ab.
-const favoritenBeobachten = ({ trigger, attributes }) => {
-  if (trigger && trigger.type !== 'fieldset' && regeln.favoritAusloeser(trigger.name)) favoritenAbgleichen({ attributes });
+const favoritenBeobachten = ({ trigger, attributes, sections }) => {
+  if (trigger && trigger.type !== 'fieldset' && regeln.favoritAusloeser(trigger.name)) favoritenAbgleichen({ attributes, sections });
 };
 
 const SPIEGEL_RX = new RegExp(`^(${Object.keys(regeln.SPIEGEL_FELDER).join('|')})_([^_]+)_`, 'i');
@@ -101,12 +107,12 @@ const klickQuelle = (trigger, attributes) => {
 };
 
 // Stern im Spiegel: Favorit an der Quelle loeschen (nur wenn sie noch existiert -> keine Geisterzeile), dann abgleichen.
-const favoritEntfernen = ({ trigger, attributes }) => {
+const favoritEntfernen = ({ trigger, attributes, sections }) => {
   const spiegel = spiegelKlick(trigger, attributes);
   if (!spiegel) return;
   const attr = spiegel.quelle && regeln.favoritAttribut(spiegel.quelle);
   if (attr) attributes[attr] = 0;
-  favoritenAbgleichen({ attributes });
+  favoritenAbgleichen({ attributes, sections });
 };
 
 k.registerFuncs({ favoritUmschalten, favoritEntfernen });

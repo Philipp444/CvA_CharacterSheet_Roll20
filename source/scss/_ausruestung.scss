@@ -163,8 +163,9 @@
   }
 
   // Zahnrad: Icon in der Werkzeug-Zelle; die echte Checkbox (.wz-opt-box) liegt absolut darueber
+  // feste Zeilenhoehe: Zahnrad (in der letzten Zelle, vertikal zentriert) und Checkbox-Ueberlagerung decken sich immer
   .wz-wert {
-    min-height: 28px;
+    height: 28px;
   }
 
   .wz-zahnrad {
@@ -186,13 +187,14 @@
     padding-right: 6px;
   }
 
+  // Ueberlagerung = gesamte Hoehe der ersten Zeile am rechten Rand (deckt das Zahnrad unabhaengig von dessen Mass ab)
   .wz-zeile > .wz-opt-box {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    top: 0;
+    right: 0;
     z-index: 2;
-    width: 16px;
-    height: 16px;
+    width: 28px;
+    height: 28px;
     margin: 0;
     opacity: 0;
     cursor: pointer;
@@ -435,28 +437,30 @@
     border-bottom: 1px solid var(--cva-surface);
   }
 
+  // V4: Talisman in EINER Kopfzeile bei 1280px (linke Spalte ca. 593px):
+  // 90 + 124 + 4 x 38 + 2 x 78 + 46 = 568px Mindestbreite, der Rest verteilt sich auf Name/Schadensart/Fertigkeit.
   .mg-name {
-    flex: 1 1 140px;
+    flex: 1 1 90px;
   }
 
   .mg-kurz {
-    flex: 0 0 48px;
+    flex: 0 0 38px;
   }
 
   .mg-mittel {
-    flex: 1 1 100px;
+    flex: 1 1 78px;
   }
 
   .mg-kosten {
-    flex: 0 0 150px;
+    flex: 0 0 124px;
   }
 
   .mg-verwendung {
-    flex: 2 1 220px;
+    flex: 2 1 180px;
   }
 
   .mg-werk {
-    flex: 0 0 52px;
+    flex: 0 0 46px;
     flex-direction: row;
     justify-content: center;
   }
@@ -487,8 +491,8 @@
     }
 
     select {
-      flex: 0 0 48px;
-      width: 48px;
+      flex: 0 0 44px;
+      width: 44px;
     }
 
     input[type='checkbox'] {
@@ -501,11 +505,58 @@
   }
 
   .buff-z {
-    flex: 1 1 130px;
+    flex: 1 1 120px;
   }
 
   .fert-z {
-    flex: 1 1 150px;
+    flex: 1 1 120px;
+  }
+
+  // V5: Kurzanzeige ("+1 Würfel"); Bearbeitungsfelder nur bei geoeffnetem Zahnrad (.buff-edit steht VOR den Geschwistern)
+  .buff-z {
+    position: relative;
+
+    > .buff-edit,
+    > .buff-zahn {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      width: 14px;
+      height: 14px;
+      margin: 0;
+    }
+
+    > .buff-edit {
+      z-index: 2;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    > .buff-zahn {
+      color: var(--cva-surface);
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    > .buff-edit:checked + .buff-zahn {
+      opacity: 1;
+    }
+
+    > .buff-edit:focus-visible + .buff-zahn {
+      outline: 2px solid var(--cva-secondary);
+    }
+  }
+
+  .buff-bearbeiten {
+    display: none;
+  }
+
+  .buff-z > .buff-edit:checked ~ .buff-bearbeiten {
+    display: block;
+  }
+
+  .buff-kurz input[type='text'] {
+    text-align: center;
   }
 
   .buff-wert {

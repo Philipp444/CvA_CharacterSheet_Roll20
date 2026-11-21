@@ -43,7 +43,7 @@
   .kopf-leiste {
     display: flex;
     flex-wrap: nowrap;
-    gap: 12px 20px;
+    gap: 12px 16px;
     align-items: flex-start;
 
     @media (max-width: 1099px) {
@@ -53,10 +53,17 @@
 
   .kopf-ressourcen {
     display: grid;
-    grid-template-columns: repeat(3, 84px);
+    // V2: 94px-Boxen, Label einzeilig (10px) -> "Lebenspunkte (LP)" bricht nicht um; Summe bleibt <= 734px
+    // (3 x 94 + 2 x 6 = 294, + 16 Luecke + 300 Ruestung + 16 Luecke + 100 Rast = 726)
+    grid-template-columns: repeat(3, 94px);
     justify-content: start;
     flex: 0 0 auto;
-    gap: 8px;
+    gap: 6px;
+
+    .kopf-label {
+      font-size: 10px;
+      white-space: nowrap;
+    }
   }
 
   .kopf-box {

@@ -907,3 +907,80 @@ describe('Wurf-Panel (Task 13)', () => {
     expect(wurfTemplate({ name: 'A', fertigkeitKey: 'athletik' }, { mods: [{ name: 'M', art: 'wuerfel', wert: -1 }] }, 1)).toContain('{{mods=M -1}}');
   });
 });
+
+describe('Nachbesserungen aus Reviews (Task 14)', () => {
+  const { favoritenSoll, favoritAusloeser, quelleAufloesen } = regeln;
+
+  // C2: Jedes Feld, das favoritenSoll liest (ausser dem Stern), muss favoritAusloeser ausloesen.
+  // Vorgehen: voller Datensatz, jedes Attribut einzeln veraendern; aendert sich der Soll-Spiegel, muss der Ausloeser greifen.
+  test('C2: jedes von favoritenSoll gelesene Feld (ausser favorit) löst favoritAusloeser aus', () => {
+    const T = 'repeating_talentbaeume_-Nt1_';
+    const werte = { athletik_fw: '2', staerke: '1', zauberei_fw: '1', geist: '1' };
+    const zeile = (p, felder) => { for (const [k, v] of Object.entries(felder)) werte[`${p}${k}`] = v; };
+    zeile('repeating_waffen_-Nw1_', {
+      favorit: '1', name: 'Schwert', ap: '1', pa: '2', gs: '3', rw: '4', gk: '5', kx: '6', modifikatoren: 'M', fertigkeit: 'athletik',
+    });
+    zeile('repeating_verbrauch_-Nv1_', { favorit: '1', name: 'Trank', anzahl: '2', beschreibung: 'B' });
+    zeile('repeating_magisch_-Nm1_', {
+      favorit: '1', typ: 'talisman', name: 'T', kosten: '1', kosten_ressource: 'ma', ap: '1', gs: '2', rw: '3',
+      schadensart: 'Feuer', fertigkeit: 'athletik', beschreibung: 'B',
+    });
+    zeile('repeating_magisch_-Nm2_', {
+      favorit: '1', typ: 'artefakt', name: 'A', kosten: '1', kosten_ressource: 'fo', ap: '1', verwendungen: '1',
+      verwendungen_max: '3', verwendungen_text: 'pro Tag', beschreibung: 'B',
+    });
+    zeile('repeating_magisch_-Nm3_', {
+      favorit: '1', typ: 'glyphe', name: 'G', buff_art: 'wuerfel', buff_wert: '1', buff_text: 'T', fertigkeiten: 'athletik',
+      ladekosten: '2', ladezeitpunkt: 'Rast', beschreibung: 'B',
+    });
+    zeile('repeating_gaben_-Ng1_', { favorit: '1', typ: 'text', name: 'Gabe', beschreibung: 'B' });
+    zeile('repeating_grundzauber_-Nz1_', {
+      favorit: '1', name: 'Z', kosten: '1', kosten_ressource: 'ma', fertigkeit: 'zauberei', beschreibung: 'B',
+    });
+    zeile(`${T}g1_t1_`, {
+      favorit: '1', typ: 'zauber', erlernt: '1', name: 'Zt', kosten: '1', kosten_ressource: 'ma', ap: '1', gs: '2', rw: '3',
+      schadensart: 'S', fertigkeit: 'athletik', beschreibung: 'B',
+    });
+    zeile(`${T}g1_t2_`, { favorit: '1', typ: 'boni', erlernt: '1', name: 'Bt', kosten: '1', kosten_ressource: 'st', ap: '1', beschreibung: 'B' });
+    zeile(`${T}g3_t1_`, { favorit: '1', typ: 'passiv', erlernt: '1', name: 'Pt', beschreibung: 'B' });
+    for (const k of ['kulturmerkmal', 'volksmerkmal']) zeile(`${k}_`, { favorit: '1', name: k, beschreibung: 'B' });
+
+    const alternativ = (name, alt) => {
+      const feld = name.match(/(?:g[1-5]_t[1-4]_)?([a-z_]+)$/)[1];
+      if (feld === 'typ') return alt === 'talisman' ? 'artefakt' : alt === 'zauber' ? 'text' : alt === 'boni' ? 'text' : alt === 'passiv' ? 'leer' : 'text';
+      if (feld === 'buff_art') return 'schaden';
+      if (feld === 'fertigkeit') return alt === 'athletik' ? 'zauberei' : 'athletik';
+      if (feld === 'fertigkeiten') return 'alle';
+      if (feld === 'kosten_ressource') return alt === 'ma' ? 'fo' : 'ma';
+      if (feld === 'erlernt') return '0';
+      if (/^-?\d+$/.test(alt)) return String(Number(alt) + 3);
+      return `${alt}X`;
+    };
+    const basis = JSON.stringify(favoritenSoll(werte));
+    let geaendert = 0;
+    const verfehlt = [];
+    for (const name of Object.keys(werte)) {
+      if (/(^|_)favorit$/.test(name)) continue;
+      const kopie = { ...werte, [name]: alternativ(name, werte[name]) };
+      if (JSON.stringify(favoritenSoll(kopie)) === basis) continue;
+      geaendert++;
+      if (!favoritAusloeser(name)) verfehlt.push(name);
+    }
+    expect(geaendert).toBeGreaterThan(40);
+    expect(verfehlt).toEqual([]);
+    // W haengt von FW und Attributen ab
+    expect(favoritAusloeser('athletik_fw')).toBe(true);
+    expect(favoritAusloeser('staerke')).toBe(true);
+  });
+
+  test('C3: quelleAufloesen wendet die Typ-Regel von favoritenSoll an (Slot-Typ nicht erlaubt -> verschwunden)', () => {
+    const T = 'repeating_talentbaeume_-Nt1_';
+    // Grad 3 erlaubt nur leer/passiv: Zauber ist dort nicht erlaubt (und von favoritenSoll nicht gespiegelt)
+    const werte = { [`${T}g3_t1_typ`]: 'zauber', [`${T}g3_t1_favorit`]: '1', [`${T}g3_t1_erlernt`]: '1', [`${T}g3_t1_name`]: 'X' };
+    expect(favoritenSoll(werte).repeating_favtalente).toEqual([]);
+    expect(quelleAufloesen('repeating_talentbaeume:-Nt1:g3_t1', werte)).toBeNull();
+    // erlaubter Typ bleibt aufloesbar
+    expect(quelleAufloesen('repeating_talentbaeume:-Nt1:g3_t1', { ...werte, [`${T}g3_t1_typ`]: 'passiv' })).toBe('repeating_talentbaeume:-Nt1:g3_t1');
+    expect(quelleAufloesen('repeating_talentbaeume:-Nt1:g1_t1', { [`${T}g1_t1_typ`]: 'zauber' })).toBe('repeating_talentbaeume:-Nt1:g1_t1');
+  });
+});

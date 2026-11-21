@@ -44,3 +44,131 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 - [ ] Artefakt favorisieren: "Benutzen" im Kampf-Tab senkt die Verwendungen an der Quelle; Anzeige "Verwendungen: x/y" zieht nach.
 - [ ] Reihenfolge der Spiegel = Reihenfolge der Quellen (nach Umsortieren an der Quelle und erneutem Öffnen des Bogens).
 - [ ] Standardzauber: "+" legt eine Zeile an; Zahnrad zeigt Fertigkeit und Beschreibung; W folgt der Fertigkeit; Würfeln ohne Kosten, Schaden bei GS.
+
+## Allgemein (vor allem anderen)
+
+- [ ] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.
+- [ ] Neuen Charakter anlegen, Bogen schließen und wieder öffnen: alle Werte bleiben erhalten, zuletzt gewählter Tab bleibt aktiv.
+- [ ] Bestehenden Charakter (mit EP, Favoriten, Talentbäumen) öffnen: Heldenchronik-Stufe stimmt zu den EP, Favoriten-Spiegel im Kampf-Tab stimmt, Unter-Tab im Talente-Tab ist gültig.
+- [ ] Schrift Inter ist geladen (kein Serifen-Ersatz). Risiko: Der Bogen lädt Inter über `@import` von fonts.googleapis.com; ist Roll20 offline oder blockiert das, erscheint die Ersatzschrift (sans-serif). Layout bricht dabei nicht um.
+
+## Kopfbereich
+
+- [ ] Alle fünf Ressourcen (ST, FO, LP, MA, MY) als "aktuell / Maximum" eintragbar; "Lebenspunkte (LP)" steht einzeilig in seiner Box, der Kopf überlappt die Bio-Spalte nicht (Fenster 1280 px breit).
+- [ ] Verletzungen, VW (Standard 1), Rastwert (Standard 3), Initiative (berechnet, schreibgeschützt) sind sichtbar.
+- [ ] Initiative = GW Reflexe + GW Wahrnehmung; ändert sich mit FW und Attribut.
+- [ ] Rüstungstabelle im Kopf zeigt SR, Krit und Notiz aus dem Ausrüstungs-Tab (nicht editierbar); Änderung im Ausrüstungs-Tab zieht sofort nach.
+- [ ] Rast-Knopf: ST/FO/LP/MA/MY steigen um den Rastwert, gedeckelt auf das Maximum; Chat zeigt die Meldung.
+- [ ] Name, Spezies, Beruf, Kultur, Kapitel, EP (aktuell/gesamt) eintragbar; 5 AP- und 12 CP-Kästchen lassen sich abhaken und bleiben gespeichert.
+- [ ] Logo wird angezeigt (eingebettetes Bild).
+- [ ] Haupt-Tab-Leiste: sechs gleich breite Reiter, Beschriftungen zentriert, aktiver Reiter gold; nur der Inhalt des aktiven Tabs sichtbar. Reiter lassen sich per Tastatur (Tab/Enter) bedienen.
+
+## Fertigkeiten-Tab
+
+- [ ] Vier Blöcke (Stärke, Geschick, Geist, Seele) mit je 9 Zeilen; Blockkopf "Geschick" und alle Namen (auch "Seefahrt & Fischen", "Wildniserfahrung") stehen bei 1280 px einzeilig.
+- [ ] GW = FW + Attributwert des Blocks; Änderung des Attributs (Blockkopf) oder des FW aktualisiert sofort den GW (schreibgeschützt).
+- [ ] Schalter Sterbewert (Totenkopf), Ausbildung (Hammer), Prägung (Buch): Klick schaltet an/aus (Icon wird hell), per Tastatur bedienbar.
+- [ ] Weißer Würfel: würfelt GW ohne Modifikatoren, Chat zeigt das Template. Goldener Würfel: öffnet das Wurf-Panel (siehe dort).
+- [ ] Zahnrad im Blockkopf blendet die Anmerkungsfelder der Zeilen ein/aus; Anmerkungen bleiben gespeichert.
+- [ ] Athletik/Zähigkeit ändern: Traglast (Ausrüstung) zieht nach. Reflexe/Wahrnehmung ändern: Initiative zieht nach.
+
+## Ausrüstung-Tab
+
+- [ ] Waffen: "+" (Roll20 Add) legt eine Zeile an; alle Felder (Name, AP, PA, GS, RW, GK, KX, Modifikatoren) speicherbar; W zeigt den GW der gewählten Fertigkeit.
+- [ ] Waffen-Zahnrad: blendet Fertigkeit und Erprobt ein; die Klickfläche liegt auch bei höheren Zeilen über dem Symbol. Fertigkeit wählen: W ändert sich; GW der Fertigkeit ändern: W aller Waffen zieht nach (auch bei Row-IDs mit Groß-/Kleinbuchstaben).
+- [ ] Rüstung (Kopf, Torso, Arme, Beine): Name, SR, GK, Kategorie, Beschreibung (Pfeil klappt auf), Krit und Notiz; SR/Krit/Notiz erscheinen im Kopf.
+- [ ] Magische Gegenstände: Typ wählen (Talisman, Glyphe, Artefakt, Relikt) blendet die passenden Spalten ein/aus. Talisman bleibt bei 1280 px in einer Kopfzeile (Name, Kosten, AP, GS, RW, Schadensart, Fertigkeit, W, Würfel).
+- [ ] Talisman: weißer Würfel würfelt W, Kosten werden abgezogen (Kosten-Haken an); mit Haken aus: keine Abbuchung, keine Kostenzeile im Chat.
+- [ ] Glyphe/Relikt: Buff-Anzeige zeigt "+1 Würfel" usw.; das Zahnrad im Buff-Feld öffnet Art/Wert/Text; das Fertigkeiten-Zahnrad öffnet den Picker.
+- [ ] Artefakt: Verwendungen (Text, aktuell/max); "Benutzen" senkt um 1 (nie unter 0), Beschreibung im Chat; bei 0 Warnung "Keine Verwendungen übrig".
+- [ ] Verbrauchsgegenstände: Name, Anzahl, Beschreibung (Pfeil), Stern. Das Feld "Anderes" speichert.
+- [ ] Geld (Ruki, Dalsin, Tolvar) eintragbar; Traglast ist berechnet (GW Athletik + GW Zähigkeit + 4) und schreibgeschützt.
+
+## Gaben-Tab
+
+- [ ] Volksmerkmal und Kulturmerkmal (Name, Beschreibung, Stern; Kulturmerkmal zusätzlich Buff und Fertigkeit/en) speicherbar.
+- [ ] Gaben-Liste: "+" legt eine Zeile an; Typ Passiv zeigt Buff und Fertigkeit/en, Typ Text zeigt "In den Chat" (Name + Beschreibung im Chat, kein Würfel).
+- [ ] Sprachen-Feld und weitere Textfelder speichern.
+- [ ] Buff-Anzeige und Buff-Zahnrad wie bei magischen Gegenständen.
+
+## Bio-Tab
+
+- [ ] Heldenchronik: Stufe passend zu den gesamten EP hervorgehoben (Grenzen 0, 69, 70, 139, 140, 210, 280, 350 prüfen); EP-Feld leeren: "Gerücht". Bestehender Charakter: Stufe stimmt nach dem Öffnen des Bogens.
+- [ ] Persönlichkeitsmerkmale (zwei Felder), Geschlecht, Größe, Alter, Aussehen, Backstory, Notizen speichern.
+- [ ] Bild-URL: Feld speichert; Hinweis lautet "Bild-URL (wird nur gespeichert)"; kein Bild im Bogen (bewusst, siehe Abweichungen).
+
+## Talente-Tab (Ergänzung)
+
+Siehe Abschnitt "Talente-Tab (Task 9)" oben. Zusätzlich:
+
+- [ ] Buff-Anzeige und Zahnrad bei Boni/Passiv-Talenten; Fertigkeiten-Picker für Boni/Passiv.
+
+## Fertigkeiten-Picker (Overlay)
+
+- [ ] Zahnrad "Fertigkeiten auswählen" (Gabe, Glyphe, Relikt, Boni/Passiv-Talent, Kulturmerkmal) öffnet das Overlay mit 36 Fertigkeiten, gegliedert nach Attribut, plus "alle".
+- [ ] Bereits gewählte Fertigkeiten sind vorangehakt. "Übernehmen" schreibt die Liste in die Zeile (Anzeige "Seefahrt & Fischen, Wuchtwaffen" bzw. "alle Fertigkeiten"); "Abbrechen" ändert nichts.
+- [ ] Zeile löschen, während der Picker offen ist, dann "Übernehmen": keine Geisterzeile.
+- [ ] Overlay deckt den Bogen ab, Schrift ist Inter.
+
+## Wurf-Panel (goldener Würfel)
+
+- [ ] Goldener Würfel an Fertigkeit, Waffe, Zauber-/Text-Talent, Talisman, Grundzauber, Standardzauber: Panel öffnet mit Titel "<Eintrag> – <Fertigkeit>" und Basiswürfel (W).
+- [ ] Nur passende Modifikatoren sind gelistet (erlernte Boni/Passiv-Talente in freigeschalteten Bäumen, Passiv-Gaben, Kulturmerkmal, Glyphen, Relikte, deren Fertigkeit zur Probe passt); nichts ist vorausgewählt; ohne passende Mods erscheint "Keine passenden Modifikatoren."
+- [ ] Mod anhaken: "Würfel gesamt" aktualisiert sich live; "Zusätzliche Würfel" (auch negativ, Minimum 0) wirkt ebenso.
+- [ ] Bonus-Erfolge, Schadensbonus, SG: im Chat sichtbar (SG nur wenn ungleich 1); Bonus-Erfolge zählen nur bei gelungener Probe.
+- [ ] Boni-Talent mit Kosten: nur angehakt werden Kosten abgezogen. RP-Kosten: Ressourcenauswahl erscheint nur, wenn RP tatsächlich abgezogen würden; Auswahl "Nicht abziehen" lässt Ressourcen unverändert (Template: "n RP (nicht abgezogen)").
+- [ ] "Abbrechen": kein Wurf, keine Kosten, Panel zu, beim nächsten Öffnen sind die Mods wieder leer.
+- [ ] Panel auf einer Spiegelzeile im Kampf-Tab: öffnet das Panel der Quelle. Quelle löschen, während das Panel offen ist: Hinweis statt Wurf.
+- [ ] Nicht würfelbare Einträge (nicht erlerntes Talent): Hinweis "Nicht würfelbar" im Chat, Panel bleibt zu.
+- [ ] Schrift im Panel ist Inter (keine Serifen in den kleinen Beschriftungen).
+
+## Favoriten (Ergänzung zum Kampf-Tab)
+
+Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
+
+- [ ] Umbenennen einer favorisierten Quelle: der Spiegel zieht nach (Sync über den "all"-Handler); Konsole bleibt ohne Fehler.
+- [ ] Viele Favoriten (mehr als 10) und schnelles Umschalten: keine doppelten Spiegelzeilen, keine Fehlermeldung.
+
+## Roll-Template (Chat)
+
+- [ ] Je Ergebnis erscheint der passende Kasten: Erfolg, Fehlschlag, Ausgezeichneter Erfolg, Kritischer Fehlschlag (Doppelfall: beide). Optik gleicht den Figma-Frames `Roll-Template-*`.
+- [ ] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip).
+- [ ] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
+- [ ] Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
+- [ ] Hinweis-Templates ("Eintrag nicht mehr vorhanden", "Nicht würfelbar", "Keine Verwendungen übrig") erscheinen ohne Würfel.
+
+## Barrierefreiheit
+
+- [ ] Tabulator durch den Bogen: alle Felder, Schalter, Sterne, Zahnräder und Würfelknöpfe sind fokussierbar; der goldene Fokusrahmen ist sichtbar.
+- [ ] Mit Screenreader (z. B. NVDA): Eingabefelder und Knöpfe werden mit Beschriftung vorgelesen ("Athletik würfeln", "Prägung Athletik", "Fertigkeiten auswählen").
+- [ ] Kontrast: Text auf dunklem Grund gut lesbar.
+
+## Roll20-Laufzeitrisiken (bitte gezielt prüfen)
+
+Diese Punkte lassen sich nur im echten Roll20 klären; bei Abweichung bitte melden.
+
+- [ ] **Typ-Umschaltung über versteckte Inputs**: Der Spiegel `input[type=hidden].typ-wert` (Talente, Magische Gegenstände, Gaben) muss den Wert des Typ-Selects übernehmen, auch beim ersten Anlegen einer Zeile und nach dem Neuladen. Prüfen: Typ wechseln, Bogen neu laden, richtige Spalten sichtbar.
+- [ ] **Unter-Tab-Leiste mit `display: contents`**: Roll20 rendert Repeating-Zeilen in `.repcontainer > .repitem`; die Reiter der Talentbäume müssen in einer Reihe stehen, ohne Lücken und ohne die Roll20-Knöpfe "Add/Modify" in der Leiste.
+- [ ] **CSS-Maskensymbole mit `data:`-URIs**: Alle Icons (Würfel, Totenkopf, Hammer, Buch, Zahnrad, Sterne, Pfeil, Plus) erscheinen. Blockiert Roll20 `data:`-URIs in CSS, fehlen sie (die Beschriftung bleibt über `title`/`aria-label`).
+- [ ] **Fremdschrift per `@import`**: siehe Abschnitt "Allgemein".
+- [ ] **Row-IDs mit gemischter Groß-/Kleinschreibung**: Roll20 vergibt IDs wie `-MbQ1xAbC`; Cascade/W-Neuberechnung nach GW-Änderung, Favoriten-Spiegel und Panel müssen damit arbeiten (Waffe, Magisch, Talentbaum je einmal anlegen und FW ändern).
+- [ ] **W-Neuberechnung nach GW-Änderung**: bei vielen Zeilen (mehr als 20 Waffen/Talente) bleibt der Bogen bedienbar.
+- [ ] **"all"-Handler und Spiegel**: Umbenennen einer favorisierten Quelle (Waffe, Talent, Gabe) aktualisiert den Spiegel; Konsole ohne Fehler.
+- [ ] **Neue Spiegelzeilen und Panel-Zeilen**: Beim Öffnen mit vielen Favoriten kein spürbarer Ruckler.
+- [ ] **Buff-Anzeige bei bestehenden Zeilen**: Die Kurzanzeige ("+1 Würfel") wird bei einer Änderung von Art/Wert/Text berechnet; bei vor dem Update angelegten Zeilen erscheint sie erst nach der ersten Änderung.
+- [ ] **Entity-Escaping im Chat**: siehe Roll-Template.
+
+## Bewusste Abweichungen vom Figma
+
+Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); nicht als Fehler melden.
+
+- **Zustände (Kampf-Tab)**: Im Figma nicht vorhanden; als Textfeld über die volle Breite oben im Kampf-Tab ergänzt.
+- **Traglast (Ausrüstung)**: Im Figma ein Zahlfeld mit Pfeilen; im Bogen berechnet (GW Athletik + GW Zähigkeit + 4) und schreibgeschützt, ohne Pfeile.
+- **Erprobt (Waffen)**: Im Figma nicht vorhanden; Checkbox im Waffen-Zahnrad (steuert, ob 4 Erfolge als "Ausgezeichneter Erfolg" zählen).
+- **Kulturmerkmal-Chatknopf**: "In den Chat" bei Kulturmerkmal/Volksmerkmal/Text-Gaben ist zusätzlich zum Figma.
+- **Wurf-Panel**: Das goldene Panel (Overlay) ist im Figma nicht gezeichnet; Gestaltung angelehnt an den Bogen-Stil.
+- **Buff-Anzeige**: Zusätzlich zur Kurzanzeige wie im Figma ("+1 Würfel") gibt es ein Zahnrad, das die Bearbeitungsfelder (Art, Wert, Text) einblendet.
+- **Charakterbild**: Roll20 erlaubt keine Bildquelle aus einem Attribut; die Bild-URL wird nur gespeichert, ohne Anzeige.
+- **Würfelreihe im Chat**: Einzelwürfel nur als Tooltip auf der Erfolgszahl statt aufklappbar.
+- **Fertigkeiten-Namensspalte**: Namen sind etwas kleiner (13 px), damit alle 36 bei 1280 px einzeilig bleiben.
+- **Icons**: als CSS-Masken eingebettet (SVG aus Figma), nicht als Bildelemente.

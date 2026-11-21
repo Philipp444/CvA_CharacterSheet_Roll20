@@ -64,10 +64,10 @@ const vorschauBerechnen = (attributes) => (attributes.panel_fertigkeit
   ? regeln.panelVorschau(attributes.panel_basis, panelModZeilen(attributes), attributes.panel_extra_wuerfel)
   : 0);
 
-// RP-Auswahl noetig, wenn der Eintrag selbst oder ein Kandidat RP-Kosten hat
+// RP-Auswahl noetig, wenn der Eintrag selbst oder ein Kandidat RP-Kosten hat, die abgezogen werden (kosten_abziehen)
 const rpNoetig = (wurf, kandidaten) =>
   (wurf.kosten.ressource === 'rp' && wurf.kosten.abziehen !== false && regeln.zahl(wurf.kosten.wert) > 0)
-  || kandidaten.some((m) => m.kosten_ressource === 'rp' && m.kosten > 0);
+  || kandidaten.some((m) => m.kosten_ressource === 'rp' && m.kosten > 0 && m.kosten_abziehen);
 
 const panelOeffnen = ({ trigger, attributes, sections }) => {
   const { quelle, verwaist } = klickQuelle(trigger, attributes);

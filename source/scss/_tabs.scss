@@ -28,6 +28,7 @@
     color: var(--cva-surface);
     font-family: inherit;
     font-size: 16px;
+    text-align: center; // V1: Beschriftungen zentriert wie im Figma-Entwurf
     cursor: pointer;
 
     &.k-active-button {

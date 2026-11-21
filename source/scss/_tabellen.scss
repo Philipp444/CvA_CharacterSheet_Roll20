@@ -130,11 +130,12 @@
     border: 1px solid var(--cva-surface);
 
     // Zahnrad (Checkbox + SVG direkt hintereinander) oben rechts in der Kopfzeile
+    // Zahnrad ueber der Wuerfel-Spalte (Platz 40px, Icon 16px zentriert -> right 4 + 12)
     > .fb-anm,
     > .ikon {
       position: absolute;
       top: 6px;
-      right: 6px;
+      right: 16px;
       width: 16px;
       height: 16px;
       margin: 0;
@@ -169,14 +170,15 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 4px;
-    padding: 3px 6px;
+    gap: 0 2px;
+    padding: 3px 4px;
   }
 
+  // V3: Bei 1280px hat ein Block ca. 287px. Kopf und Zeilen teilen dieselben festen Spalten
+  // (Schalter 52 + FW 24 + GW 24 + Wuerfel 40 + Luecken 8 + Rand 8) -> Namensspalte ca. 129px, nie umbrechend.
   .fb-kopf {
     min-height: 28px;
     border-bottom: 1px solid var(--cva-surface);
-    padding-right: 28px;
     font-size: 16px;
   }
 
@@ -196,7 +198,11 @@
     gap: 4px;
     flex: 1 1 0;
     min-width: 0;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+  }
+
+  .fz .fz-name {
+    font-size: 13px;
   }
 
   .fb-titel {
@@ -218,8 +224,8 @@
   }
 
   .fz-zahl {
-    flex: 0 0 28px;
-    width: 28px;
+    flex: 0 0 24px;
+    width: 24px;
   }
 
   .fz-wuerfel-platz,

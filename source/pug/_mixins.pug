@@ -53,21 +53,29 @@ mixin favoritStern(prefix)
 //- Fieldset-Trigger der Favoriten-Quellen (je Fieldset ein neues Objekt): Loeschen einer Zeile entfernt ihren Spiegel im Kampf-Tab.
 - var favoritQuelle = () => ({triggeredFuncs:['favoritenAbgleichen']});
 
-//- Buff-Felder: <prefix>buff_art, buff_wert, buff_text, fertigkeiten (hidden), fertigkeiten_anzeige (readonly)
+//- Buff-Felder: <prefix>buff_art, buff_wert, buff_text, buff_anzeige (berechnet), buff_bearbeiten (Zahnrad), fertigkeiten (hidden), fertigkeiten_anzeige (readonly)
 //- + Zahnrad (Aktion picker_oeffnen -> Picker). `klassen` kommt auf beide Zellen (z. B. 't-glyphe t-relikt').
 mixin buffFelder(prefix, klassen)
   - prefix = prefix || '';
   - klassen = klassen || '';
+  //- V5: Lesbare Kurzanzeige (buff_anzeige, berechnet: "+1 Würfel", "+1 Schaden"); die Bearbeitungsfelder (Art, Wert, Text)
+  //- erscheinen nur bei geoeffnetem Zahnrad (buff_bearbeiten). Checkbox VOR den Geschwistern -> CSS-Selektor ~.
+  - var buffZiel = () => ({affects:[(k.repeatingPrefix + prefix + 'buff_anzeige').toLowerCase()]});
   .mg-z.buff-z(class=klassen)
+    +checkbox({name:prefix + 'buff_bearbeiten', value:1, class:'buff-edit'})(title='Buff bearbeiten' aria-label='Buff bearbeiten')
+    span.ikon.ikon-gear.buff-zahn(aria-hidden='true')
     .mg-l Buff
-    .buff-wert
-      +select({name:prefix + 'buff_art'})(title='Buff-Art' aria-label='Buff-Art')
-        +option({value:'wuerfel', selected:''}) Würfel
-        +option({value:'erfolg'}) Erfolg
-        +option({value:'schaden'}) Schaden
-        +option({value:'sonstiges'}) Sonstiges
-      +number({name:prefix + 'buff_wert', value:0})(title='Buff-Wert' aria-label='Buff-Wert')
-    +text({name:prefix + 'buff_text'})(title='Buff-Text (bei Sonstiges)' aria-label='Buff-Text (bei Sonstiges)' placeholder='Text')
+    .buff-kurz
+      +text({name:prefix + 'buff_anzeige', trigger:{calculation:'berechneBuffAnzeige'}})(readonly title='Buff' aria-label='Buff')
+    .buff-bearbeiten
+      .buff-wert
+        +select({name:prefix + 'buff_art', trigger:buffZiel()})(title='Buff-Art' aria-label='Buff-Art')
+          +option({value:'wuerfel', selected:''}) Würfel
+          +option({value:'erfolg'}) Erfolg
+          +option({value:'schaden'}) Schaden
+          +option({value:'sonstiges'}) Sonstiges
+        +number({name:prefix + 'buff_wert', value:0, trigger:buffZiel()})(title='Buff-Wert' aria-label='Buff-Wert')
+      +text({name:prefix + 'buff_text', trigger:buffZiel()})(title='Buff-Text (bei Sonstiges)' aria-label='Buff-Text (bei Sonstiges)' placeholder='Text')
   .mg-z.fert-z(class=klassen)
     .mg-l Fertigkeit/en
     .fert-wahl
@@ -108,8 +116,3 @@ mixin wFeld(prefix)
   - prefix = prefix || '';
   +number({name:prefix + 'w', value:0, trigger:{calculation:'berechneW'}})(readonly title='W (Gesamtwert der Fertigkeit)' aria-label='W (Gesamtwert der Fertigkeit)')
 
-//- Aufklapp-Pfeil: Checkbox + Pfeil-Icon (CSS dreht je nach Zustand).
-mixin klappPfeil(name, titel)
-  span.klapp-pfeil
-    +checkbox({name:name, value:1})(title=titel aria-label=titel)
-    span.ikon.ikon-arrow(aria-hidden='true')

@@ -229,8 +229,6 @@ const regeln = (() => {
     return D.FERTIGKEITEN.filter((f) => istAn(map[`picker_${f.key}`])).map((f) => f.key).join(',');
   };
 
-  const RUESTUNG_ZONEN = ['kopf', 'torso', 'arme', 'beine'];
-
   // Template-sicherer Feldtext: kein }} / ]], kein haengendes } oder ] vor dem Feldende.
   const feldText = (text) => {
     const t = templateText(text);
@@ -416,12 +414,12 @@ const regeln = (() => {
     return [kern, fert ? `(${fert})` : ''].filter(Boolean).join(' ');
   };
 
-  // Gewuenschte Spiegelzeilen aus einem flachen Attribut-Objekt (rein): je Spiegel-Section eine Liste
-  // {quelle, ...Anzeige-Felder} in Quell-Reihenfolge. W wird aus FW + Attribut berechnet (wie berechneW),
-  // damit der Spiegel nie einen veralteten berechneten Wert kopiert.
   // Row-IDs einer Section in Anzeige-Reihenfolge aus einem flachen Werte-Objekt (g = leser(werte)).
   const zeilenAus = (werte, g) => (section) => zeilenReihenfolge(zeilenIds(Object.keys(werte || {}), section), g(`_reporder_${section}`));
 
+  // Gewuenschte Spiegelzeilen aus einem flachen Attribut-Objekt (rein): je Spiegel-Section eine Liste
+  // {quelle, ...Anzeige-Felder} in Quell-Reihenfolge. W wird aus FW + Attribut berechnet (wie berechneW),
+  // damit der Spiegel nie einen veralteten berechneten Wert kopiert.
   const favoritenSoll = (werte = {}) => {
     const g = leser(werte);
     const zeilen = zeilenAus(werte, g);
@@ -532,7 +530,7 @@ const regeln = (() => {
   };
 
   // Loest die Quelle einer Spiegelzeile gegen die geladenen Attribute auf: vorhandener Eintrag -> Quelle in
-  // geladener Schreibweise der Row-ID; geloeschte Zeile, geleerter Talent-Slot (Typ leer) oder Unsinn -> null.
+  // geladener Schreibweise der Row-ID; geloeschte Zeile, geleerter Talent-Slot (Typ leer oder im Slot nicht erlaubt, wie favoritenSoll) oder Unsinn -> null.
   const quelleAufloesen = (quelle, werte = {}) => {
     const q = quelleParsen(quelle);
     if (!q) return null;
@@ -542,7 +540,7 @@ const regeln = (() => {
     if (q.art === 'repeating') return `${q.section}:${id}`;
     const slot = talentSlots().find((s) => s.slot === q.slot);
     const typ = txt(leser(werte)(`${q.section}_${id}_${q.slot}_typ`)) || 'leer';
-    if (q.section !== 'repeating_talentbaeume' || !slot || typ === 'leer') return null;
+    if (q.section !== 'repeating_talentbaeume' || !slot || typ === 'leer' || !slot.typen.includes(typ)) return null;
     return `${q.section}:${id}:${q.slot}`;
   };
 
@@ -679,7 +677,7 @@ const regeln = (() => {
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
-    fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe, RUESTUNG_ZONEN,
+    fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };
 })();

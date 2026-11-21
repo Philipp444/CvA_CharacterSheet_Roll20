@@ -585,7 +585,7 @@ describe('Bio-Tab (Task 10)', () => {
     const d = doc();
     expect(bio(d).querySelector('input[name="attr_bild_url"]')).not.toBeNull();
     expect(bio(d).querySelector('.bio-bild-platzhalter')).not.toBeNull();
-    expect(bio(d).textContent).toContain('Bild-URL (Anzeige im Roll20-Avatar)');
+    expect(bio(d).textContent).toContain('Bild-URL (wird nur gespeichert)');
     expect(bio(d).querySelector('img')).toBeNull();
   });
 });
@@ -799,5 +799,60 @@ describe('Wurf-Panel (Task 13)', () => {
     expect(css).toMatch(/\.panel-rp-noetig\[value=["']?1["']?\]\s*~\s*\.panel-rp/);
     expect(css).toMatch(/\.repcontrol\[data-groupname=["']?repeating_panelmods["']?\]/);
     expect(css).not.toContain(':has(');
+  });
+});
+
+describe('Barrierefreiheit', () => {
+  test('jedes Eingabefeld und jeder Knopf ist beschriftet', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const ohne = [...document.querySelectorAll('input, select, textarea, button')]
+      .filter((e) => e.type !== 'hidden' && !e.hasAttribute('hidden'))
+      // sichtbarer Knopftext ist ein zugaenglicher Name
+      .filter((e) => !(e.tagName === 'BUTTON' && e.textContent.trim()))
+      .filter((e) => !e.getAttribute('aria-label') && !e.getAttribute('title') && !e.closest('label'))
+      .map((e) => `${e.tagName.toLowerCase()}:${e.getAttribute('name')}`);
+    expect(ohne).toEqual([]);
+  });
+});
+
+describe('Barrierefreiheit: Titel', () => {
+  test('kein Feld behält den K-Scaffold-Standardtitel @{...}', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const standard = [...document.querySelectorAll('input, select, textarea, button')]
+      .filter((e) => e.type !== 'hidden' && !e.hasAttribute('hidden') && !e.getAttribute('aria-label'))
+      .filter((e) => (e.getAttribute('title') || '').includes('@{'))
+      .map((e) => e.getAttribute('name'));
+    expect(standard).toEqual([]);
+  });
+});
+
+describe('Stärke/Geschick/Geist/Seele-Verdrahtung (T3)', () => {
+  test('jedes Attribut wirkt auf die GWs aller seiner Fertigkeiten', () => {
+    const html = lies('cva.html');
+    const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
+    for (const a of daten.ATTRIBUTE) {
+      const gws = daten.FERTIGKEITEN.filter((f) => f.attribut === a.key).map((f) => `${f.key}_gw`);
+      expect(gws.length, a.key).toBeGreaterThan(0);
+      expect(casc(a.key).affects.slice().sort(), a.key).toEqual(gws.slice().sort());
+    }
+    expect(daten.FERTIGKEITEN.filter((f) => f.attribut === 'staerke')).toHaveLength(9);
+  });
+});
+
+describe('Buff-Anzeige (V5)', () => {
+  test('jeder Buff hat eine schreibgeschützte Kurzanzeige und ein Zahnrad für die Bearbeitungsfelder', () => {
+    const { document } = new JSDOM(lies('cva.html')).window;
+    const anzeigen = [...document.querySelectorAll('[name$="buff_anzeige"]')];
+    expect(anzeigen.length).toBeGreaterThanOrEqual(4);
+    for (const a of anzeigen) {
+      expect(a.hasAttribute('readonly'), a.name).toBe(true);
+      const zelle = a.closest('.buff-z');
+      expect(zelle, a.name).not.toBeNull();
+      const edit = zelle.querySelector('.buff-edit');
+      expect(edit.getAttribute('type')).toBe('checkbox');
+      // Bearbeitungsfelder liegen im Container hinter der Checkbox
+      expect(zelle.querySelector('.buff-bearbeiten [name$="buff_art"]')).not.toBeNull();
+      expect(zelle.querySelector('.buff-bearbeiten [name$="buff_wert"]')).not.toBeNull();
+    }
   });
 });
