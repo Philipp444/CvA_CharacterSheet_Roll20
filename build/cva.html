@@ -1061,7 +1061,7 @@
                 <input name="attr_gk" type="text" title="Gewichtsklasse (GK)" readonly="readonly" aria-label="Gewichtsklasse (GK)"/>
               </div>
               <div class="wz-z">
-                <input name="attr_kx" type="text" title="Kritischer Wert (KX)" readonly="readonly" aria-label="Kritischer Wert (KX)"/>
+                <input name="attr_kx" type="text" title="Komplexität (KX)" readonly="readonly" aria-label="Komplexität (KX)"/>
               </div>
               <div class="wz-z wz-mod">
                 <input name="attr_modifikatoren" type="text" title="Modifikatoren" readonly="readonly" aria-label="Modifikatoren"/>
@@ -1404,7 +1404,7 @@
                   <input name="attr_gk" type="text" title="Gewichtsklasse (GK)" aria-label="Gewichtsklasse (GK)"/>
                 </div>
                 <div class="wz-z">
-                  <input name="attr_kx" type="text" title="Kritischer Wert (KX)" aria-label="Kritischer Wert (KX)"/>
+                  <input name="attr_kx" type="text" title="Komplexität (KX)" aria-label="Komplexität (KX)"/>
                 </div>
                 <div class="wz-z wz-mod">
                   <input name="attr_modifikatoren" type="text" title="Modifikatoren" aria-label="Modifikatoren"/>
@@ -5968,14 +5968,14 @@
     <div class="cva-roll__fertigkeit">{{fertigkeit}}</div>{{/fertigkeit}}{{#info}}
     <div class="cva-roll__info">{{info}}</div>{{/info}}{{#warnung}}
     <div class="cva-roll__warnung">{{warnung}}</div>{{/warnung}}{{#erfolge}}
-    <div class="cva-roll__box cva-roll__erfolge">{{erfolge}}&nbsp;{{#rollBetween() erfolge 1 1}}Erfolg{{/rollBetween() erfolge 1 1}}{{#^rollBetween() erfolge 1 1}}Erfolge{{/^rollBetween() erfolge 1 1}}
+    <div class="cva-roll__box cva-roll__erfolge">{{computed::erfolge}}&nbsp;{{#rollBetween() computed::erfolge 1 1}}Erfolg{{/rollBetween() computed::erfolge 1 1}}{{#^rollBetween() computed::erfolge 1 1}}Erfolge{{/^rollBetween() computed::erfolge 1 1}}
     </div>{{/erfolge}}{{#sg}}
-    <div class="cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#rollGreater() ausgezeichnet 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__ausgezeichnet">Ausgezeichneter Erfolg</div>{{/rollGreater() ausgezeichnet 0}}{{#rollGreater() erfolg 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__erfolg">Erfolg</div>{{/rollGreater() erfolg 0}}{{#rollGreater() fehlschlag 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__fehlschlag">Fehlschlag</div>{{/rollGreater() fehlschlag 0}}{{#rollGreater() kritfehlschlag 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__kritfehlschlag">Kritischer Fehlschlag</div>{{/rollGreater() kritfehlschlag 0}}{{#schaden}}
-    <div class="cva-roll__zeile">Schaden: {{schaden}}</div>{{/schaden}}{{#mods}}
+    <div class="cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#rollGreater() computed::ausgezeichnet 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__ausgezeichnet">Ausgezeichneter Erfolg</div>{{/rollGreater() computed::ausgezeichnet 0}}{{#rollGreater() computed::erfolg 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__erfolg">Erfolg</div>{{/rollGreater() computed::erfolg 0}}{{#rollGreater() computed::fehlschlag 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__fehlschlag">Fehlschlag</div>{{/rollGreater() computed::fehlschlag 0}}{{#rollGreater() computed::kritfehlschlag 0}}
+    <div class="cva-roll__box cva-roll__ergebnis cva-roll__kritfehlschlag">Kritischer Fehlschlag</div>{{/rollGreater() computed::kritfehlschlag 0}}{{#schaden}}{{#rollGreater() computed::schaden 0}}
+    <div class="cva-roll__zeile">Schaden: {{computed::schaden}}</div>{{/rollGreater() computed::schaden 0}}{{/schaden}}{{#mods}}
     <div class="cva-roll__zeile">Modifikatoren: {{mods}}</div>{{/mods}}{{#kosten}}
     <div class="cva-roll__zeile">Kosten: {{kosten}}</div>{{/kosten}}{{#beschreibung}}
     <div class="cva-roll__beschreibung">{{beschreibung}}</div>{{/beschreibung}}
@@ -7721,14 +7721,20 @@ const regeln = (() => {
     schaden: summeArt(mods, 'schaden'),
   });
 
+  // bonusErfolge: Zahl oder Liste einzelner Erfolg-Modifikatoren (Buffs, freies Feld). Ruling R12: negative Werte
+  // gelten immer, positive nur, wenn die gewuerfelten Erfolge den SG schon erreichen (Spec 5.1.7); Gesamt min 0,
+  // Gelingen auf dem reduzierten Gesamt. Ausgezeichnet nur aus gewuerfelten Erfolgen, unabhaengig vom SG (R13).
   const auswerten = ({ wuerfel = [], fuenfZaehlt: fuenf = false, sg = 1, bonusErfolge = 0, erprobt = true } = {}) => {
     const sgWert = Math.max(1, zahl(sg));
     const gewuerfelteErfolge = wuerfel.filter((w) => w === 6 || (fuenf && w === 5)).length;
     const einsen = wuerfel.filter((w) => w === 1).length;
     const kritFehlschlag = wuerfel.length > 0 && einsen * 2 >= wuerfel.length;
     const ausgezeichnet = !!erprobt && gewuerfelteErfolge >= 4;
-    const bonus = gewuerfelteErfolge >= sgWert ? Math.max(0, zahl(bonusErfolge)) : 0;
-    const gesamtErfolge = gewuerfelteErfolge + bonus;
+    const boni = (Array.isArray(bonusErfolge) ? bonusErfolge : [bonusErfolge]).map(zahl);
+    const plus = boni.filter((b) => b > 0).reduce((s, b) => s + b, 0);
+    const minus = boni.filter((b) => b < 0).reduce((s, b) => s + b, 0);
+    const bonus = (gewuerfelteErfolge >= sgWert ? plus : 0) + minus;
+    const gesamtErfolge = Math.max(0, gewuerfelteErfolge + bonus);
     const gelungen = gesamtErfolge >= sgWert;
     return {
       gewuerfelteErfolge,
@@ -8257,7 +8263,6 @@ const regeln = (() => {
 
   const BUFF_ARTEN = ['wuerfel', 'erfolg', 'schaden', 'sonstiges'];
 
-  // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
   // Kurzanzeige eines Buffs aus den Rohfeldern (Calculation und Opener): "+1 Würfel"; Wert 0 (ausser Sonstiges) -> leer.
   const buffKurz = (art, wert, text) => {
     const a = txt(art) || 'wuerfel';
@@ -8278,6 +8283,7 @@ const regeln = (() => {
     return soll;
   };
 
+  // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
   const buffAnzeige = (art, wert, text) => {
     const w = zahl(wert);
     if (art === 'erfolg') return `${vorzeichen(w)} ${Math.abs(w) === 1 ? 'Erfolg' : 'Erfolge'}`;
@@ -8397,23 +8403,19 @@ const rastMeldung = (name, betrag) => {
   startRoll(text, (roll) => finishRoll(roll.rollId));
 };
 
-const rastHalten = () => {
+// Synchron ueber den K-Scaffold-`attributes`-Proxy (Ruling R8): stille Schreibvorgaenge, kein eigenes getAttrs.
+const rastHalten = ({ attributes }) => {
+  const betrag = regeln.zahl(attributes.rast_wert);
   const kuerzel = Object.keys(daten.RESSOURCEN);
-  const felder = [];
-  for (const kz of kuerzel) felder.push(daten.RESSOURCEN[kz], `${daten.RESSOURCEN[kz]}_max`);
-  getAttrs([...felder, 'rast_wert', 'character_name'], (v) => {
-    const betrag = regeln.zahl(v.rast_wert);
-    const werte = {};
-    for (const kz of kuerzel) {
-      const attr = daten.RESSOURCEN[kz];
-      werte[kz] = { aktuell: v[attr], max: v[`${attr}_max`] };
-    }
-    const neu = regeln.rast(werte, betrag);
-    const setzen = {};
-    for (const kz of kuerzel) setzen[daten.RESSOURCEN[kz]] = neu[kz];
-    setAttrs(setzen);
-    rastMeldung(v.character_name || 'Charakter', betrag);
-  });
+  const werte = {};
+  for (const kz of kuerzel) {
+    const attr = daten.RESSOURCEN[kz];
+    werte[kz] = { aktuell: attributes[attr], max: attributes[`${attr}_max`] };
+  }
+  const neu = regeln.rast(werte, betrag);
+  for (const kz of kuerzel) attributes[daten.RESSOURCEN[kz]] = neu[kz];
+  attributes.set();
+  rastMeldung(attributes.character_name || 'Charakter', betrag);
 };
 
 k.registerFuncs({ rastHalten });
@@ -8610,16 +8612,22 @@ const repeatingWurfDaten = (q, daten_, attributes) => {
   return daten_;
 };
 
+// Nur Slots aus regeln.talentSlots() (Grad 5 hat nur t1/t2), nicht jeder Name der Form g<1-5>_t<1-4>.
+const talentSlotGueltig = (q) => q.section === 'repeating_talentbaeume' && regeln.talentSlots().some((s) => s.slot === q.slot);
+
 // Talent-Slot im Baum (repeating_talentbaeume:<id>:g<grad>_t<nr>) -> WurfDaten (Spec 6.6, 7).
-// Wuerfelbar sind nur erlernte Talente vom Typ Zauber oder Text; alles andere liefert
-// nichtWuerfelbar: true (Abwehr, falls die Aktion trotz ausgeblendetem Knopf ausgeloest wird).
+// Wuerfelbar sind nur erlernte Talente vom Typ Zauber oder Text in einem Slot, dessen Grad den Typ erlaubt
+// (regeln.slotTypErlaubt); alles andere liefert nichtWuerfelbar: true (Abwehr, falls die Aktion trotz
+// ausgeblendetem Knopf ausgeloest wird).
 const talentWurfDaten = (q, daten_, attributes) => {
-  if (q.section !== 'repeating_talentbaeume' || !/^g[1-5]_t[1-4]$/.test(q.slot)) return { ...daten_, nichtWuerfelbar: true };
+  if (!talentSlotGueltig(q)) return { ...daten_, nichtWuerfelbar: true };
   const p = `${q.section}_${q.rowId}_${q.slot}_`;
   const g = (feld) => attributes[p + feld];
   const typ = String(g('typ') || 'leer');
   const basis = { ...daten_, name: g('name') || 'Talent', typText: daten.TALENT_TYPEN[typ] || '' };
-  if (!regeln.istAn(g('erlernt')) || (typ !== 'zauber' && typ !== 'text')) return { ...basis, nichtWuerfelbar: true };
+  if (!regeln.istAn(g('erlernt')) || (typ !== 'zauber' && typ !== 'text') || !regeln.slotTypErlaubt(q.slot, typ)) {
+    return { ...basis, nichtWuerfelbar: true };
+  }
   const wurf = { ...basis, ...fertigkeitTeil(g('fertigkeit'), attributes), kosten: kostenTeil(g) };
   // Zauber: Schaden ueber GS; Text: Probe + Beschreibung im Chat (Spec 7, 8.3)
   return typ === 'zauber' ? { ...wurf, gs: gsWert(g('gs')) } : { ...wurf, beschreibung: g('beschreibung') || '' };
@@ -8652,9 +8660,11 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
   try {
     const wuerfel = (((results || {}).erfolge || {}).dice) || [];
+    // Erfolg-Mods einzeln uebergeben: negative gelten immer, positive nur bei gewuerfeltem Gelingen (Ruling R12)
+    const erfolgMods = (opt.mods || []).filter((m) => m && m.art === 'erfolg').map((m) => m.wert);
     const e = regeln.auswerten({
       wuerfel, fuenfZaehlt: !!daten_.fuenfZaehlt, sg: opt.sg,
-      bonusErfolge: mods.erfolg + regeln.zahl(opt.extraErfolge), erprobt: daten_.erprobt !== false,
+      bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
     if ('schaden' in ergebnis) {
@@ -8699,8 +8709,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
   if (uebrig <= 0) {
     felder.push(`{{info=${regeln.feldText(`Verwendungen: 0/${max}`)}}}`, '{{warnung=Keine Verwendungen übrig}}');
   } else {
-    const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')) };
-    const { text: kostenText, warnung } = kostenAnwenden([kosten], '', attributes);
+    const { text: kostenText, warnung } = kostenAnwenden([kostenTeil(g)], '', attributes);
     attributes[`${p}verwendungen`] = uebrig - 1;
     // Verwendungen stehen im Spiegel (Info) -> stille Aenderung selbst abgleichen
     favoritenAbgleichen({ attributes });
@@ -8726,10 +8735,10 @@ const textDatenLaden = (quelle, attributes) => {
     const p = `${q.section}_${q.rowId}_`;
     return { name: attributes[`${p}name`] || 'Gabe', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Gabe' };
   }
-  if (q.art === 'talent' && q.section === 'repeating_talentbaeume') {
+  if (q.art === 'talent' && talentSlotGueltig(q)) {
     const p = `${q.section}_${q.rowId}_${q.slot}_`;
-    // Wie wurfDatenLaden: nur erlernte Text-Talente (nicht erlernt -> kein Chat)
-    if (String(attributes[`${p}typ`]) !== 'text' || !regeln.istAn(attributes[`${p}erlernt`])) return null;
+    // Wie wurfDatenLaden: nur erlernte Text-Talente in Slots, die Text erlauben (nicht erlernt -> kein Chat)
+    if (String(attributes[`${p}typ`]) !== 'text' || !regeln.slotTypErlaubt(q.slot, 'text') || !regeln.istAn(attributes[`${p}erlernt`])) return null;
     return { name: attributes[`${p}name`] || 'Talent', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Text' };
   }
   return null;

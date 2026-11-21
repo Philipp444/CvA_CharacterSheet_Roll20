@@ -45,14 +45,20 @@ const regeln = (() => {
     schaden: summeArt(mods, 'schaden'),
   });
 
+  // bonusErfolge: Zahl oder Liste einzelner Erfolg-Modifikatoren (Buffs, freies Feld). Ruling R12: negative Werte
+  // gelten immer, positive nur, wenn die gewuerfelten Erfolge den SG schon erreichen (Spec 5.1.7); Gesamt min 0,
+  // Gelingen auf dem reduzierten Gesamt. Ausgezeichnet nur aus gewuerfelten Erfolgen, unabhaengig vom SG (R13).
   const auswerten = ({ wuerfel = [], fuenfZaehlt: fuenf = false, sg = 1, bonusErfolge = 0, erprobt = true } = {}) => {
     const sgWert = Math.max(1, zahl(sg));
     const gewuerfelteErfolge = wuerfel.filter((w) => w === 6 || (fuenf && w === 5)).length;
     const einsen = wuerfel.filter((w) => w === 1).length;
     const kritFehlschlag = wuerfel.length > 0 && einsen * 2 >= wuerfel.length;
     const ausgezeichnet = !!erprobt && gewuerfelteErfolge >= 4;
-    const bonus = gewuerfelteErfolge >= sgWert ? Math.max(0, zahl(bonusErfolge)) : 0;
-    const gesamtErfolge = gewuerfelteErfolge + bonus;
+    const boni = (Array.isArray(bonusErfolge) ? bonusErfolge : [bonusErfolge]).map(zahl);
+    const plus = boni.filter((b) => b > 0).reduce((s, b) => s + b, 0);
+    const minus = boni.filter((b) => b < 0).reduce((s, b) => s + b, 0);
+    const bonus = (gewuerfelteErfolge >= sgWert ? plus : 0) + minus;
+    const gesamtErfolge = Math.max(0, gewuerfelteErfolge + bonus);
     const gelungen = gesamtErfolge >= sgWert;
     return {
       gewuerfelteErfolge,
@@ -581,7 +587,6 @@ const regeln = (() => {
 
   const BUFF_ARTEN = ['wuerfel', 'erfolg', 'schaden', 'sonstiges'];
 
-  // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
   // Kurzanzeige eines Buffs aus den Rohfeldern (Calculation und Opener): "+1 Würfel"; Wert 0 (ausser Sonstiges) -> leer.
   const buffKurz = (art, wert, text) => {
     const a = txt(art) || 'wuerfel';
@@ -602,6 +607,7 @@ const regeln = (() => {
     return soll;
   };
 
+  // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
   const buffAnzeige = (art, wert, text) => {
     const w = zahl(wert);
     if (art === 'erfolg') return `${vorzeichen(w)} ${Math.abs(w) === 1 ? 'Erfolg' : 'Erfolge'}`;

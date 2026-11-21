@@ -106,6 +106,33 @@ describe('auswerten', () => {
     const e = auswerten({ wuerfel: [6, 2], fuenfZaehlt: false, bonusErfolge: 2 });
     expect(e.gesamtErfolge).toBe(3);
   });
+  // Ruling R12: negative Erfolg-Mods gelten immer (Gesamt min 0, Gelingen auf dem reduzierten Gesamt),
+  // positive nur, wenn die gewürfelten Erfolge den SG schon erreichen. Ausgezeichnet nur aus gewürfelten (R13).
+  test('R12: negativer Bonus reduziert, Probe bleibt gelungen', () => {
+    const e = auswerten({ wuerfel: [6, 6, 2], sg: 1, bonusErfolge: -1 });
+    expect(e).toMatchObject({ gesamtErfolge: 1, gelungen: true, stufe: 'erfolg' });
+  });
+  test('R12: negativer Bonus lässt die Probe misslingen (Gesamt min 0)', () => {
+    const e = auswerten({ wuerfel: [6, 2], sg: 1, bonusErfolge: -1 });
+    expect(e).toMatchObject({ gesamtErfolge: 0, gelungen: false, stufe: 'fehlschlag' });
+    expect(auswerten({ wuerfel: [6, 2], bonusErfolge: -3 }).gesamtErfolge).toBe(0);
+    expect(auswerten({ wuerfel: [2, 3], bonusErfolge: -1 }).gesamtErfolge).toBe(0);
+  });
+  test('R12/R13: Ausgezeichnet bleibt trotz negativem Bonus', () => {
+    const e = auswerten({ wuerfel: [6, 6, 6, 6], bonusErfolge: -2 });
+    expect(e).toMatchObject({ ausgezeichnet: true, gesamtErfolge: 2, gelungen: true });
+  });
+  test('R12: gemischte Mods (Liste) werden je Vorzeichen behandelt', () => {
+    // gewürfelt 2 >= SG 1: +1 und -1 heben sich auf
+    expect(auswerten({ wuerfel: [6, 6, 2], bonusErfolge: [1, -1] }).gesamtErfolge).toBe(2);
+    // gewürfelt 2 >= SG 2: +2 und -1 -> 3
+    expect(auswerten({ wuerfel: [6, 6, 2], sg: 2, bonusErfolge: [2, -1] })).toMatchObject({ gesamtErfolge: 3, gelungen: true });
+    // gewürfelt 1 < SG 2: +2 zählt nicht, -1 schon -> 0, misslungen (nicht erst summieren: +1 würde auch nicht zählen)
+    expect(auswerten({ wuerfel: [6, 2, 2], sg: 2, bonusErfolge: [2, -1] })).toMatchObject({ gesamtErfolge: 0, gelungen: false });
+    // Strings/leer wie zahl()
+    expect(auswerten({ wuerfel: [6, 6], bonusErfolge: ['1', '', '-1', 'x'] }).gesamtErfolge).toBe(2);
+    expect(auswerten({ wuerfel: [6, 6], bonusErfolge: [] }).gesamtErfolge).toBe(2);
+  });
   test('SG', () => {
     const e = auswerten({ wuerfel: [6, 2], fuenfZaehlt: false, sg: 2 });
     expect(e.gelungen).toBe(false);

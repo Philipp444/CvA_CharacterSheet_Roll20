@@ -12,7 +12,7 @@ const skript = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1]
 const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
   const werte = { ...attrs };
   const handler = {};
-  const log = { startRoll: [], finishRoll: [], setAttrs: [], fehler: [], reihenfolge: [], entfernt: [] };
+  const log = { startRoll: [], finishRoll: [], setAttrs: [], setAttrsOptionen: [], fehler: [], reihenfolge: [], entfernt: [] };
   const roll20 = {
     _: require('underscore'),
     console: { log() {}, warn() {}, info() {}, error: (...a) => log.fehler.push(a.join(' ')) },
@@ -25,6 +25,7 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
     },
     setAttrs: (obj, opt, cb) => {
       log.setAttrs.push(obj);
+      log.setAttrsOptionen.push(typeof opt === 'object' && opt ? opt : {});
       log.reihenfolge.push('setAttrs');
       Object.assign(werte, obj);
       const c = typeof opt === 'function' ? opt : cb;
@@ -1034,5 +1035,100 @@ describe('Fix-Runde 1 (Task 14)', () => {
     expect(b.log.fehler).toEqual([]);
     const geschrieben = b.log.setAttrs.flatMap((o) => Object.keys(o)).filter((n) => n.endsWith('buff_anzeige'));
     expect(geschrieben).toEqual([]);
+  });
+});
+
+describe('Finale Fix-Runde', () => {
+  const B1 = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const PM = 'repeating_panelmods';
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+  const modIds = (b) => zeilen(b, PM);
+
+  // Ruling R12: negative Erfolg-Mods gelten immer, auch im Panel (angehakter Buff und freies Feld)
+  test('Panel: angehakter -1-Erfolg-Buff reduziert die Erfolge (gelungen bzw. misslungen)', async () => {
+    const baum = {
+      athletik_fw: '2', staerke: '1', [`${B1}freigeschaltet`]: '1',
+      [`${B1}g3_t1_typ`]: 'passiv', [`${B1}g3_t1_erlernt`]: '1', [`${B1}g3_t1_name`]: 'Zögern',
+      [`${B1}g3_t1_buff_art`]: 'erfolg', [`${B1}g3_t1_buff_wert`]: '-1', [`${B1}g3_t1_fertigkeiten`]: 'athletik',
+    };
+    const b = await start(baum, [6, 6, 2]);
+    await klick(b, 'fertigkeit-athletik-panel');
+    const [id] = modIds(b);
+    expect(b.werte[`${PM}_${id}_anzeige`]).toBe('-1 Erfolg');
+    await aendern(b, `${PM}_${id}_aktiv`, '1');
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{mods=Zögern -1 Erfolg}}');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 1, erfolg: 1, fehlschlag: 0 });
+
+    const c = await start(baum, [6, 2, 2]);
+    await klick(c, 'fertigkeit-athletik-panel');
+    await aendern(c, `${PM}_${modIds(c)[0]}_aktiv`, '1');
+    await klick(c, 'panel-wuerfeln');
+    expect(c.log.fehler).toEqual([]);
+    expect(c.log.finishRoll[0].computed).toMatchObject({ erfolge: 0, erfolg: 0, fehlschlag: 1 });
+  });
+
+  test('Panel: freies Feld Bonus-Erfolge -1 gilt auch bei misslungener Probe; +2 und -1 nicht erst summiert', async () => {
+    const b = await start({ athletik_fw: '2', staerke: '1' }, [6, 6, 2]);
+    await klick(b, 'fertigkeit-athletik-panel');
+    b.werte.panel_extra_erfolge = '-1';
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 1, erfolg: 1 });
+    // gewürfelt 1 < SG 2: angehakter +2-Buff zählt nicht, Feld -1 schon -> 0
+    const baum = {
+      athletik_fw: '2', staerke: '1', [`${B1}freigeschaltet`]: '1',
+      [`${B1}g3_t1_typ`]: 'passiv', [`${B1}g3_t1_erlernt`]: '1', [`${B1}g3_t1_name`]: 'Wucht',
+      [`${B1}g3_t1_buff_art`]: 'erfolg', [`${B1}g3_t1_buff_wert`]: '2', [`${B1}g3_t1_fertigkeiten`]: 'athletik',
+    };
+    const c = await start(baum, [6, 2, 2]);
+    await klick(c, 'fertigkeit-athletik-panel');
+    await aendern(c, `${PM}_${modIds(c)[0]}_aktiv`, '1');
+    c.werte.panel_sg = '2';
+    c.werte.panel_extra_erfolge = '-1';
+    await klick(c, 'panel-wuerfeln');
+    expect(c.log.fehler).toEqual([]);
+    expect(c.log.finishRoll[0].computed).toMatchObject({ erfolge: 0, fehlschlag: 1 });
+  });
+
+  // MINOR 8: Rast über den K-Scaffold-Proxy (stille Schreibvorgänge, kein zusätzliches getAttrs)
+  test('Rast: füllt gedeckelt auf, schreibt still über den Proxy, Meldung im Chat', async () => {
+    const b = await start({
+      character_name: 'Ada', rast_wert: '3', stamina: '38', stamina_max: '40', fokus: '1', fokus_max: '10',
+      lebenspunkte: '12', lebenspunkte_max: '10', mana: '', mana_max: '5', mystik: '2', mystik_max: '',
+    });
+    b.log.setAttrs.length = 0;
+    b.log.setAttrsOptionen.length = 0;
+    await klick(b, 'rast');
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte.stamina)).toBe(40);
+    expect(Number(b.werte.fokus)).toBe(4);
+    expect(Number(b.werte.lebenspunkte)).toBe(12);
+    expect(Number(b.werte.mana)).toBe(3);
+    expect(Number(b.werte.mystik)).toBe(2);
+    expect(b.log.setAttrs.length).toBeGreaterThan(0);
+    for (const o of b.log.setAttrsOptionen) expect(o.silent).toBe(true);
+    expect(b.log.startRoll).toEqual(['&{template:cva} {{name=Ada rastet}} {{info=+3 auf ST, FO, LP, MA, MY}}']);
+    expect(b.log.finishRoll).toHaveLength(1);
+  });
+
+  // MINOR 12: Talent-Slots nur aus regeln.talentSlots() (Grad 5 hat nur t1, t2)
+  test('nicht existierender Talent-Slot g5_t3 ist nicht würfelbar und liefert keinen Chat-Text', async () => {
+    const b = await start({});
+    const attrs = {
+      [`${B1}g5_t3_typ`]: 'zauber', [`${B1}g5_t3_erlernt`]: '1', [`${B1}g5_t3_name`]: 'Geist', [`${B1}g5_t3_fertigkeit`]: 'athletik',
+      [`${B1}g5_t4_typ`]: 'text', [`${B1}g5_t4_erlernt`]: '1',
+      [`${B1}g5_t2_typ`]: 'zauber', [`${B1}g5_t2_erlernt`]: '1', [`${B1}g5_t2_fertigkeit`]: 'athletik',
+    };
+    b.ctx.__attrs = attrs;
+    const laden = (slot) => vm.runInContext(`wurfDatenLaden('repeating_talentbaeume:-MbQ1xAbC:${slot}', __attrs)`, b.ctx);
+    expect(laden('g5_t3').nichtWuerfelbar).toBe(true);
+    expect(laden('g5_t4').nichtWuerfelbar).toBe(true);
+    expect(laden('g5_t2').nichtWuerfelbar).toBeUndefined();
+    expect(vm.runInContext("textDatenLaden('repeating_talentbaeume:-MbQ1xAbC:g5_t4', __attrs)", b.ctx)).toBeNull();
   });
 });

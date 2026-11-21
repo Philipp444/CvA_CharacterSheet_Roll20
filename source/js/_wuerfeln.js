@@ -97,16 +97,22 @@ const repeatingWurfDaten = (q, daten_, attributes) => {
   return daten_;
 };
 
+// Nur Slots aus regeln.talentSlots() (Grad 5 hat nur t1/t2), nicht jeder Name der Form g<1-5>_t<1-4>.
+const talentSlotGueltig = (q) => q.section === 'repeating_talentbaeume' && regeln.talentSlots().some((s) => s.slot === q.slot);
+
 // Talent-Slot im Baum (repeating_talentbaeume:<id>:g<grad>_t<nr>) -> WurfDaten (Spec 6.6, 7).
-// Wuerfelbar sind nur erlernte Talente vom Typ Zauber oder Text; alles andere liefert
-// nichtWuerfelbar: true (Abwehr, falls die Aktion trotz ausgeblendetem Knopf ausgeloest wird).
+// Wuerfelbar sind nur erlernte Talente vom Typ Zauber oder Text in einem Slot, dessen Grad den Typ erlaubt
+// (regeln.slotTypErlaubt); alles andere liefert nichtWuerfelbar: true (Abwehr, falls die Aktion trotz
+// ausgeblendetem Knopf ausgeloest wird).
 const talentWurfDaten = (q, daten_, attributes) => {
-  if (q.section !== 'repeating_talentbaeume' || !/^g[1-5]_t[1-4]$/.test(q.slot)) return { ...daten_, nichtWuerfelbar: true };
+  if (!talentSlotGueltig(q)) return { ...daten_, nichtWuerfelbar: true };
   const p = `${q.section}_${q.rowId}_${q.slot}_`;
   const g = (feld) => attributes[p + feld];
   const typ = String(g('typ') || 'leer');
   const basis = { ...daten_, name: g('name') || 'Talent', typText: daten.TALENT_TYPEN[typ] || '' };
-  if (!regeln.istAn(g('erlernt')) || (typ !== 'zauber' && typ !== 'text')) return { ...basis, nichtWuerfelbar: true };
+  if (!regeln.istAn(g('erlernt')) || (typ !== 'zauber' && typ !== 'text') || !regeln.slotTypErlaubt(q.slot, typ)) {
+    return { ...basis, nichtWuerfelbar: true };
+  }
   const wurf = { ...basis, ...fertigkeitTeil(g('fertigkeit'), attributes), kosten: kostenTeil(g) };
   // Zauber: Schaden ueber GS; Text: Probe + Beschreibung im Chat (Spec 7, 8.3)
   return typ === 'zauber' ? { ...wurf, gs: gsWert(g('gs')) } : { ...wurf, beschreibung: g('beschreibung') || '' };
@@ -139,9 +145,11 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
   try {
     const wuerfel = (((results || {}).erfolge || {}).dice) || [];
+    // Erfolg-Mods einzeln uebergeben: negative gelten immer, positive nur bei gewuerfeltem Gelingen (Ruling R12)
+    const erfolgMods = (opt.mods || []).filter((m) => m && m.art === 'erfolg').map((m) => m.wert);
     const e = regeln.auswerten({
       wuerfel, fuenfZaehlt: !!daten_.fuenfZaehlt, sg: opt.sg,
-      bonusErfolge: mods.erfolg + regeln.zahl(opt.extraErfolge), erprobt: daten_.erprobt !== false,
+      bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
     if ('schaden' in ergebnis) {
@@ -186,8 +194,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
   if (uebrig <= 0) {
     felder.push(`{{info=${regeln.feldText(`Verwendungen: 0/${max}`)}}}`, '{{warnung=Keine Verwendungen übrig}}');
   } else {
-    const kosten = { wert: g('kosten'), ressource: g('kosten_ressource') || 'st', abziehen: regeln.kostenAbziehenAn(g('kosten_abziehen')) };
-    const { text: kostenText, warnung } = kostenAnwenden([kosten], '', attributes);
+    const { text: kostenText, warnung } = kostenAnwenden([kostenTeil(g)], '', attributes);
     attributes[`${p}verwendungen`] = uebrig - 1;
     // Verwendungen stehen im Spiegel (Info) -> stille Aenderung selbst abgleichen
     favoritenAbgleichen({ attributes });
@@ -213,10 +220,10 @@ const textDatenLaden = (quelle, attributes) => {
     const p = `${q.section}_${q.rowId}_`;
     return { name: attributes[`${p}name`] || 'Gabe', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Gabe' };
   }
-  if (q.art === 'talent' && q.section === 'repeating_talentbaeume') {
+  if (q.art === 'talent' && talentSlotGueltig(q)) {
     const p = `${q.section}_${q.rowId}_${q.slot}_`;
-    // Wie wurfDatenLaden: nur erlernte Text-Talente (nicht erlernt -> kein Chat)
-    if (String(attributes[`${p}typ`]) !== 'text' || !regeln.istAn(attributes[`${p}erlernt`])) return null;
+    // Wie wurfDatenLaden: nur erlernte Text-Talente in Slots, die Text erlauben (nicht erlernt -> kein Chat)
+    if (String(attributes[`${p}typ`]) !== 'text' || !regeln.slotTypErlaubt(q.slot, 'text') || !regeln.istAn(attributes[`${p}erlernt`])) return null;
     return { name: attributes[`${p}name`] || 'Talent', beschreibung: attributes[`${p}beschreibung`] || '', typText: 'Text' };
   }
   return null;

@@ -1,5 +1,7 @@
 //- Roll-Template cva (Chat). Felder: name, fertigkeit, erfolge (Inline-Roll, computed = Gesamterfolge),
-//- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), sg, schaden, mods, kosten, warnung, beschreibung, info.
+//- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), sg, schaden (computed), mods, kosten, warnung, beschreibung, info.
+//- Werte aus finishRoll(rollId, computed) liest Roll20 nur ueber computed::<feld> (Anzeige und Helfer);
+//- ohne Praefix stuenden dort die Rohwuerfe ([[Nd6]] = Augensumme, [[0]]).
 +rolltemplate('cva')
   .cva-roll
     +templateConditionalDisplay('name')
@@ -12,23 +14,25 @@
       .cva-roll__warnung {{warnung}}
     +templateConditionalDisplay('erfolge')
       .cva-roll__box.cva-roll__erfolge
-        | {{erfolge}}&nbsp;
-        +rollBetween({values:'erfolge 1 1'})
+        | {{computed::erfolge}}&nbsp;
+        +rollBetween({values:'computed::erfolge 1 1'})
           | Erfolg
-        +rollBetween({values:'erfolge 1 1', invert:true})
+        +rollBetween({values:'computed::erfolge 1 1', invert:true})
           | Erfolge
     +templateConditionalDisplay('sg')
       .cva-roll__zeile Schwierigkeitsgrad: {{sg}}
-    +rollGreater({values:'ausgezeichnet 0'})
+    +rollGreater({values:'computed::ausgezeichnet 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__ausgezeichnet Ausgezeichneter Erfolg
-    +rollGreater({values:'erfolg 0'})
+    +rollGreater({values:'computed::erfolg 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__erfolg Erfolg
-    +rollGreater({values:'fehlschlag 0'})
+    +rollGreater({values:'computed::fehlschlag 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__fehlschlag Fehlschlag
-    +rollGreater({values:'kritfehlschlag 0'})
+    +rollGreater({values:'computed::kritfehlschlag 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__kritfehlschlag Kritischer Fehlschlag
+    //- Schaden nur bei GS (Feld vorhanden) und gelungener Probe (Spec 5.1.9): bei Misslingen ist der computed-Wert 0
     +templateConditionalDisplay('schaden')
-      .cva-roll__zeile Schaden: {{schaden}}
+      +rollGreater({values:'computed::schaden 0'})
+        .cva-roll__zeile Schaden: {{computed::schaden}}
     +templateConditionalDisplay('mods')
       .cva-roll__zeile Modifikatoren: {{mods}}
     +templateConditionalDisplay('kosten')

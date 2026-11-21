@@ -7,23 +7,19 @@ const rastMeldung = (name, betrag) => {
   startRoll(text, (roll) => finishRoll(roll.rollId));
 };
 
-const rastHalten = () => {
+// Synchron ueber den K-Scaffold-`attributes`-Proxy (Ruling R8): stille Schreibvorgaenge, kein eigenes getAttrs.
+const rastHalten = ({ attributes }) => {
+  const betrag = regeln.zahl(attributes.rast_wert);
   const kuerzel = Object.keys(daten.RESSOURCEN);
-  const felder = [];
-  for (const kz of kuerzel) felder.push(daten.RESSOURCEN[kz], `${daten.RESSOURCEN[kz]}_max`);
-  getAttrs([...felder, 'rast_wert', 'character_name'], (v) => {
-    const betrag = regeln.zahl(v.rast_wert);
-    const werte = {};
-    for (const kz of kuerzel) {
-      const attr = daten.RESSOURCEN[kz];
-      werte[kz] = { aktuell: v[attr], max: v[`${attr}_max`] };
-    }
-    const neu = regeln.rast(werte, betrag);
-    const setzen = {};
-    for (const kz of kuerzel) setzen[daten.RESSOURCEN[kz]] = neu[kz];
-    setAttrs(setzen);
-    rastMeldung(v.character_name || 'Charakter', betrag);
-  });
+  const werte = {};
+  for (const kz of kuerzel) {
+    const attr = daten.RESSOURCEN[kz];
+    werte[kz] = { aktuell: attributes[attr], max: attributes[`${attr}_max`] };
+  }
+  const neu = regeln.rast(werte, betrag);
+  for (const kz of kuerzel) attributes[daten.RESSOURCEN[kz]] = neu[kz];
+  attributes.set();
+  rastMeldung(attributes.character_name || 'Charakter', betrag);
 };
 
 k.registerFuncs({ rastHalten });

@@ -205,16 +205,63 @@ describe('Roll-Template', () => {
     const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva');
     expect(rt).not.toBeNull();
     const html = lies('cva.html');
-    for (const f of ['name', 'fertigkeit', 'erfolge',
-      'sg', 'schaden', 'mods', 'kosten', 'warnung', 'beschreibung', 'info']) {
+    for (const f of ['name', 'fertigkeit', 'sg', 'mods', 'kosten', 'warnung', 'beschreibung', 'info']) {
       expect(html, f).toContain(`{{${f}}}`);
     }
     for (const f of ['fehlschlag', 'erfolg', 'ausgezeichnet', 'kritfehlschlag']) {
-      expect(html, f).toContain(`{{#rollGreater() ${f} 0}}`);
+      expect(html, f).toContain(`{{#rollGreater() computed::${f} 0}}`);
     }
     for (const l of ['Erfolg', 'Fehlschlag', 'Ausgezeichneter Erfolg', 'Kritischer Fehlschlag']) {
       expect(rt.textContent, l).toContain(l);
     }
+  });
+  // Roll20 CRP: Werte aus finishRoll(rollId, computed) erscheinen nur ueber computed::<feld>
+  // (Anzeige {{computed::x}}, Helfer rollGreater() computed::x 0). Ohne Praefix liest Roll20 den Rohwurf.
+  test('alle an finishRoll übergebenen Werte werden im Template über computed:: gelesen', () => {
+    const html = lies('cva.html');
+    const rt = html.match(/<rolltemplate class="sheet-rolltemplate-cva">([\s\S]*?)<\/rolltemplate>/)[1];
+    const worker = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+    const kern = worker.slice(worker.indexOf('const wurfAusfuehren'));
+    const start = kern.match(/const ergebnis = \{([^}]*)\}/);
+    expect(start, 'ergebnis-Objekt in wurfAusfuehren').not.toBeNull();
+    const keys = new Set([...start[1].matchAll(/(\w+)\s*:/g)].map((m) => m[1]));
+    for (const m of kern.slice(0, kern.indexOf('finishRoll(rollId')).matchAll(/ergebnis\.(\w+)\s*=/g)) keys.add(m[1]);
+    expect([...keys].sort()).toEqual(['ausgezeichnet', 'erfolg', 'erfolge', 'fehlschlag', 'kritfehlschlag', 'schaden']);
+    for (const k of keys) {
+      expect(rt, `computed::${k}`).toContain(`computed::${k}`);
+      // keine Rohwert-Anzeige und kein Helfer auf dem Rohwert
+      expect(rt, `{{${k}}}`).not.toContain(`{{${k}}}`);
+      expect(rt, `Helfer auf ${k}`).not.toMatch(new RegExp(`\\{\\{[#^/]*\\^?\\w+\\(\\) ${k}\\b`));
+    }
+    expect(rt).toContain('{{computed::erfolge}}');
+    expect(rt).toContain('{{computed::schaden}}');
+    expect(rt).toContain('{{#rollBetween() computed::erfolge 1 1}}');
+    expect(rt).toContain('{{#^rollBetween() computed::erfolge 1 1}}');
+    // Jeder geöffnete Helfer wird mit identischem Ausdruck geschlossen
+    for (const [, inv, ausdruck] of rt.matchAll(/\{\{#(\^?)(\w+\(\) [^}]+)\}\}/g)) {
+      expect(rt, ausdruck).toContain(`{{/${inv}${ausdruck}}}`);
+    }
+  });
+  test('Schaden erscheint nur bei Schaden > 0 (misslungene Probe: keine Zeile "Schaden: 0")', () => {
+    const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML;
+    const block = rt.match(/\{\{#rollGreater\(\) computed::schaden 0\}\}([\s\S]*?)\{\{\/rollGreater\(\) computed::schaden 0\}\}/);
+    expect(block).not.toBeNull();
+    expect(block[1]).toContain('Schaden: {{computed::schaden}}');
+    expect(rt.split('Schaden:').length - 1).toBe(1);
+  });
+  test('KX heißt "Komplexität (KX)" (Ausrüstung und Kampf-Spiegel)', () => {
+    const kx = [...doc().querySelectorAll('[name="attr_kx"]')];
+    expect(kx.length).toBe(2);
+    for (const e of kx) {
+      expect(e.getAttribute('title')).toBe('Komplexität (KX)');
+      expect(e.getAttribute('aria-label')).toBe('Komplexität (KX)');
+    }
+    expect(lies('cva.html')).not.toContain('Kritischer Wert');
+  });
+  test('sheet.json verweist auf kein fehlendes Vorschaubild', () => {
+    const sheet = JSON.parse(lies('sheet.json'));
+    expect(sheet.legacy).toBe(false);
+    if ('preview' in sheet) expect(existsSync(new URL(sheet.preview, BUILD)), sheet.preview).toBe(true);
   });
   test('CSS für das Template, Wurf-Funktionen im Bogen', () => {
     expect(lies('cva.css')).toContain('.sheet-rolltemplate-cva');
