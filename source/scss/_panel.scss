@@ -1,16 +1,19 @@
 // Overlay-Grundstil (dunkle Karte mit goldenem Rand, zentriert ueber dem Bogen).
-// Wird vom Fertigkeiten-Picker (Task 7) und spaeter vom Wurf-Panel (Task 13) genutzt.
+// Genutzt vom Fertigkeiten-Picker (Task 7) und vom goldenen Wurf-Panel (Task 13).
 @mixin panel {
   // Overlay-Huelle: standardmaessig aus; Sichtbarkeit steuert ein Geschwister-Input (siehe Picker).
-  .cva-picker {
+  .cva-picker,
+  .cva-panel {
     display: none;
   }
 
-  .picker-offen[value='1'] ~ .cva-picker {
+  .picker-offen[value='1'] ~ .cva-picker,
+  .panel-offen[value='1'] ~ .cva-panel {
     display: flex;
   }
 
   .cva-picker,
+  .cva-panel,
   .cva-overlay {
     position: fixed;
     inset: 0;
@@ -113,5 +116,153 @@
 
   .picker-alle {
     font-size: 16px;
+  }
+
+  // ---- Goldenes Wurf-Panel (Task 13) ----
+  .panel-karte {
+    width: min(92vw, 560px);
+    box-shadow: 0 0 0 1px var(--cva-secondary), 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .panel-titel span {
+    color: var(--cva-secondary);
+  }
+
+  .panel-abschnitt {
+    margin: 16px 0 6px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--cva-surface);
+    color: var(--cva-secondary);
+    font-size: 16px;
+    font-weight: 400;
+    text-transform: none;
+  }
+
+  .panel-werte,
+  .panel-freie {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 8px 16px;
+  }
+
+  .panel-feld {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    color: var(--cva-text-light);
+    font-size: 12px;
+    font-weight: 400;
+
+    input[type='number'],
+    select {
+      box-sizing: border-box;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      padding: 2px 6px;
+      border: 1px solid var(--cva-surface);
+      border-radius: 0;
+      background: transparent;
+      color: var(--cva-surface);
+      font-family: inherit;
+      font-size: 16px;
+
+      &:focus-visible {
+        outline: 2px solid var(--cva-secondary);
+        outline-offset: 1px;
+      }
+    }
+
+    input[readonly] {
+      border-color: transparent;
+      padding-left: 0;
+    }
+
+    select option {
+      background: var(--cva-primary);
+      color: var(--cva-surface);
+    }
+  }
+
+  // Vorschau: resultierende Wuerfelanzahl gross in Gold
+  .panel-vorschau input[type='number'] {
+    color: var(--cva-secondary);
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  // Mod-Liste: keine Hinzufuegen/Aendern-Knoepfe (Zeilen entstehen nur beim Oeffnen)
+  .repcontrol[data-groupname='repeating_panelmods'] {
+    display: none !important;
+  }
+
+  .panel-keine-mods {
+    display: none;
+    margin: 4px 0;
+    color: var(--cva-text-light);
+    font-size: 14px;
+  }
+
+  .panel-mods-anzahl[value='0'] ~ .panel-keine-mods {
+    display: block;
+  }
+
+  .panel-mods .repitem {
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid rgba(253, 250, 241, 0.2);
+  }
+
+  .panel-mod {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 4px 0;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--cva-secondary);
+    }
+
+    input[type='checkbox']:focus-visible {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: 2px;
+    }
+  }
+
+  .panel-mod-name {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .panel-mod-anzeige {
+    flex: 0 0 auto;
+    color: var(--cva-secondary);
+    font-weight: 700;
+  }
+
+  .panel-mod-kosten {
+    flex: 0 0 auto;
+    color: var(--cva-text-light);
+    font-size: 12px;
+  }
+
+  // RP-Auswahl nur, wenn Eintrag oder Modifikator RP-Kosten hat
+  .panel-rp {
+    display: none;
+    margin-top: 8px;
+    max-width: 240px;
+  }
+
+  .panel-rp-noetig[value='1'] ~ .panel-rp {
+    display: flex;
   }
 }

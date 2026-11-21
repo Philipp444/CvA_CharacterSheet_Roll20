@@ -722,3 +722,82 @@ describe('Kampf-Tab (Task 12)', () => {
     expect(css).not.toContain(':has(');
   });
 });
+
+describe('Wurf-Panel (Task 13)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const json = (schluessel) => {
+    const m = lies('cva.html').match(new RegExp(`"${schluessel.replaceAll('$', '\\$')}":(\\{[^}]*\\})`));
+    return m ? JSON.parse(m[1]) : null;
+  };
+
+  test('Panel-Attribute vorhanden, panel_sg Standard 1, Extras Standard 0', () => {
+    const d = doc();
+    const panel = d.querySelector('.cva .cva-panel');
+    expect(panel).not.toBeNull();
+    for (const n of ['panel_offen', 'panel_quelle', 'panel_fertigkeit', 'panel_rp_noetig', 'panel_mods_anzahl']) {
+      expect(d.querySelector(`input[type="hidden"][name="attr_${n}"]`), n).not.toBeNull();
+    }
+    for (const n of ['panel_titel', 'panel_basis', 'panel_extra_wuerfel', 'panel_extra_erfolge', 'panel_extra_schaden', 'panel_sg',
+      'panel_rp_ressource', 'panel_vorschau']) {
+      expect(panel.querySelector(`[name="attr_${n}"]`), n).not.toBeNull();
+    }
+    expect(d.querySelector('input[name="attr_panel_sg"]').getAttribute('value')).toBe('1');
+    for (const n of ['panel_extra_wuerfel', 'panel_extra_erfolge', 'panel_extra_schaden', 'panel_offen']) {
+      expect(d.querySelector(`input[name="attr_${n}"]`).getAttribute('value'), n).toBe('0');
+    }
+    expect(d.querySelector('input[name="attr_panel_vorschau"]').hasAttribute('readonly')).toBe(true);
+    expect(d.querySelector('input[name="attr_panel_basis"]').hasAttribute('readonly')).toBe(true);
+    // Overlay-Geschwister: panel_offen steht vor dem Panel
+    expect(d.querySelector('input[name="attr_panel_offen"] ~ .cva-panel')).not.toBeNull();
+  });
+
+  test('repeating_panelmods mit allen Feldern; aktiv-Checkbox nicht vorausgewählt', () => {
+    const fs = doc().querySelector('.cva-panel fieldset.repeating_panelmods');
+    expect(fs).not.toBeNull();
+    for (const f of ['quelle', 'name', 'anzeige', 'art', 'wert', 'aktiv', 'kosten', 'kosten_ressource', 'kosten_abziehen', 'kosten_text']) {
+      expect(fs.querySelector(`[name="attr_${f}"]`), f).not.toBeNull();
+    }
+    const aktiv = fs.querySelector('input[type="checkbox"][name="attr_aktiv"]');
+    expect(aktiv.hasAttribute('checked')).toBe(false);
+    const html = lies('cva.html');
+    const m = html.match(/\{"section":"repeating_panelmods","fields":(\[[^\]]*\])\}/);
+    expect(m).not.toBeNull();
+    for (const f of ['quelle', 'name', 'anzeige', 'art', 'wert', 'aktiv', 'kosten', 'kosten_ressource', 'kosten_abziehen', 'kosten_text']) {
+      expect(JSON.parse(m[1]), f).toContain(f);
+    }
+  });
+
+  test('Vorschau-Trigger: aktiv und zusätzliche Würfel', () => {
+    expect(json('attr_repeating_panelmods_$x_aktiv')?.triggeredFuncs).toEqual(['panelVorschauAktualisieren']);
+    expect(json('attr_panel_extra_wuerfel')?.triggeredFuncs).toEqual(['panelVorschauAktualisieren']);
+  });
+
+  test('Knöpfe Würfeln/Abbrechen und deutsche Beschriftungen; RP-Auswahl mit Ressourcen', () => {
+    const d = doc();
+    const panel = d.querySelector('.cva-panel');
+    expect(panel.querySelector('button[name="act_panel-wuerfeln"]').textContent.trim()).toBe('Würfeln');
+    expect(panel.querySelector('button[name="act_panel-abbrechen"]').textContent.trim()).toBe('Abbrechen');
+    expect(json('act_panel-wuerfeln')?.triggeredFuncs).toEqual(['panelWuerfeln']);
+    expect(json('act_panel-abbrechen')?.triggeredFuncs).toEqual(['panelAbbrechen']);
+    for (const t of ['Zusätzliche Würfel', 'Bonus-Erfolge', 'Schadensbonus', 'Schwierigkeit (SG)', 'Ressource für RP-Kosten']) {
+      expect(panel.textContent, t).toContain(t);
+    }
+    const opts = [...panel.querySelectorAll('select[name="attr_panel_rp_ressource"] option')].map((o) => o.getAttribute('value'));
+    expect(opts).toEqual(['', 'st', 'fo', 'ma', 'my']);
+  });
+
+  test('alle Eingaben und Knöpfe im Panel haben Titel oder aria-label', () => {
+    const ohne = [...doc().querySelectorAll('.cva-panel :is(input, button, select, textarea)')]
+      .filter((e) => e.type !== 'hidden' && !e.getAttribute('aria-label') && !e.getAttribute('title'))
+      .map((e) => e.getAttribute('name'));
+    expect(ohne).toEqual([]);
+  });
+
+  test('CSS: Overlay nur bei panel_offen=1, RP-Auswahl nur bei Bedarf, kein Hinzufügen, kein :has', () => {
+    const css = lies('cva.css');
+    expect(css).toMatch(/\.panel-offen\[value=["']?1["']?\]\s*~\s*\.cva-panel/);
+    expect(css).toMatch(/\.panel-rp-noetig\[value=["']?1["']?\]\s*~\s*\.panel-rp/);
+    expect(css).toMatch(/\.repcontrol\[data-groupname=["']?repeating_panelmods["']?\]/);
+    expect(css).not.toContain(':has(');
+  });
+});

@@ -128,8 +128,9 @@ const kostenAnwenden = (kostenListe, rpRessource, attributes) => {
 const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const opt = { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [], ...optionen };
   const mods = regeln.modSumme(opt.mods);
+  // Zusaetzliche Wuerfel zaehlen wie ein Wuerfel-Mod (Minimum 0 auf die Summe, wie die Panel-Vorschau)
   const anzahl = daten_.fertigkeitKey
-    ? Math.max(0, regeln.wuerfelAnzahl(daten_.basisWuerfel, opt.mods) + regeln.zahl(opt.extraWuerfel))
+    ? regeln.wuerfelAnzahl(daten_.basisWuerfel, [...(opt.mods || []), { art: 'wuerfel', wert: regeln.zahl(opt.extraWuerfel) }])
     : 0;
   const { text: kostenText, warnung } = kostenAnwenden([daten_.kosten, ...opt.zusatzKosten], opt.rpRessource, attributes);
   const template = regeln.wurfTemplate(daten_, { ...opt, kostenText, warnung }, anzahl);
@@ -166,12 +167,7 @@ const wuerfelnDirekt = ({ trigger, attributes }) => {
   return wurfAusfuehren(wurf, { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [] }, attributes);
 };
 
-// Task 13 ersetzt den Rumpf (Wurf-Panel).
-const panelOeffnen = ({ trigger, attributes }) => {
-  const { quelle, verwaist } = klickQuelle(trigger, attributes);
-  if (verwaist) return verwaistMelden(verwaist, attributes);
-  console.log('panelOeffnen', trigger && trigger.name, quelle);
-};
+// Goldener Wuerfel (Wurf-Panel): js/_panel.js (panelOeffnen, panelWuerfeln, panelAbbrechen).
 
 // Artefakt benutzen (Spec 7): -1 Verwendung (nicht unter 0), Beschreibung in den Chat, Kosten nach 5.4.
 // Aus dem Kampf-Tab (Spiegelzeile) wird die Quellzeile ueber `quelle` aufgeloest.
@@ -234,4 +230,4 @@ const textSenden = ({ trigger, attributes }) => {
   startRoll(regeln.textTemplate(t.name, t.beschreibung, t.typText), (roll) => finishRoll(roll.rollId));
 };
 
-k.registerFuncs({ wuerfelnDirekt, panelOeffnen, artefaktBenutzen, textSenden });
+k.registerFuncs({ wuerfelnDirekt, artefaktBenutzen, textSenden });

@@ -1,5 +1,5 @@
 //- Einstieg des Charakterbogens "Chroniken von Arvenis".
-//- Reihenfolge: k-scaffold, Schrift, Kopf, Tabs, (spaeter: Panel, Picker, Rolltemplate), kscript ZULETZT.
+//- Reihenfolge: k-scaffold, Schrift, Kopf, Tabs, Picker, Panel, Rolltemplate, kscript ZULETZT.
 include k-scaffold
 include pug/_mixins.pug
 
@@ -26,7 +26,8 @@ div.cva
   //- Globaler Fertigkeiten-Picker (Overlay)
   include pug/_picker.pug
 
-  //- Spaetere Einhaengepunkte: Wurf-Panel (_panel)
+  //- Goldenes Wurf-Panel (Overlay)
+  include pug/_panel.pug
 
 include pug/_rolltemplate.pug
 
@@ -41,3 +42,4 @@ include pug/_rolltemplate.pug
   include js/_picker.js
   include js/_talente.js
   include js/_favoriten.js
+  include js/_panel.js

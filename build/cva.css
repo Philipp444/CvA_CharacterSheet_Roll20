@@ -3218,13 +3218,16 @@
 .ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked ~ .sz-optionen {
   display: flex;
 }
-.ui-dialog .tab-content .charsheet .cva-picker {
+.ui-dialog .tab-content .charsheet .cva-picker,
+.ui-dialog .tab-content .charsheet .cva-panel {
   display: none;
 }
-.ui-dialog .tab-content .charsheet .picker-offen[value="1"] ~ .cva-picker {
+.ui-dialog .tab-content .charsheet .picker-offen[value="1"] ~ .cva-picker,
+.ui-dialog .tab-content .charsheet .panel-offen[value="1"] ~ .cva-panel {
   display: flex;
 }
 .ui-dialog .tab-content .charsheet .cva-picker,
+.ui-dialog .tab-content .charsheet .cva-panel,
 .ui-dialog .tab-content .charsheet .cva-overlay {
   position: fixed;
   inset: 0;
@@ -3315,4 +3318,127 @@
 }
 .ui-dialog .tab-content .charsheet .picker-alle {
   font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .panel-karte {
+  width: min(92vw, 560px);
+  box-shadow: 0 0 0 1px var(--cva-secondary), 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+.ui-dialog .tab-content .charsheet .panel-titel span {
+  color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .panel-abschnitt {
+  margin: 16px 0 6px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--cva-surface);
+  color: var(--cva-secondary);
+  font-size: 16px;
+  font-weight: 400;
+  text-transform: none;
+}
+.ui-dialog .tab-content .charsheet .panel-werte,
+.ui-dialog .tab-content .charsheet .panel-freie {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px 16px;
+}
+.ui-dialog .tab-content .charsheet .panel-feld {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  color: var(--cva-text-light);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ui-dialog .tab-content .charsheet .panel-feld input[type=number],
+.ui-dialog .tab-content .charsheet .panel-feld select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 2px 6px;
+  border: 1px solid var(--cva-surface);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .panel-feld input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .panel-feld select:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: 1px;
+}
+.ui-dialog .tab-content .charsheet .panel-feld input[readonly] {
+  border-color: transparent;
+  padding-left: 0;
+}
+.ui-dialog .tab-content .charsheet .panel-feld select option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .panel-vorschau input[type=number] {
+  color: var(--cva-secondary);
+  font-size: 24px;
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .repcontrol[data-groupname=repeating_panelmods] {
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .panel-keine-mods {
+  display: none;
+  margin: 4px 0;
+  color: var(--cva-text-light);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .panel-mods-anzahl[value="0"] ~ .panel-keine-mods {
+  display: block;
+}
+.ui-dialog .tab-content .charsheet .panel-mods .repitem {
+  margin: 0;
+  padding: 0;
+  border-bottom: 1px solid rgba(253, 250, 241, 0.2);
+}
+.ui-dialog .tab-content .charsheet .panel-mod {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .panel-mod input[type=checkbox] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--cva-secondary);
+}
+.ui-dialog .tab-content .charsheet .panel-mod input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
+}
+.ui-dialog .tab-content .charsheet .panel-mod-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .panel-mod-anzeige {
+  flex: 0 0 auto;
+  color: var(--cva-secondary);
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .panel-mod-kosten {
+  flex: 0 0 auto;
+  color: var(--cva-text-light);
+  font-size: 12px;
+}
+.ui-dialog .tab-content .charsheet .panel-rp {
+  display: none;
+  margin-top: 8px;
+  max-width: 240px;
+}
+.ui-dialog .tab-content .charsheet .panel-rp-noetig[value="1"] ~ .panel-rp {
+  display: flex;
 }

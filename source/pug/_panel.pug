@@ -1,0 +1,65 @@
+//- Goldenes Wurf-Panel (Spec 8.2): Overlay ueber dem Bogen, geoeffnet vom goldenen Wuerfel jedes Eintrags.
+//- Befuellt von panelOeffnen (js/_panel.js): Titel, Basiswuerfel (W), passende Modifikatoren (repeating_panelmods,
+//- nichts vorausgewaehlt), freie Felder, SG, RP-Ressource. Vorschau = resultierende Wuerfelanzahl (panelVorschauAktualisieren).
+//- Sichtbarkeit nur ueber versteckte Inputs + CSS-Geschwister (panel_offen, panel_rp_noetig, panel_mods_anzahl).
+//- Trigger je Feld als neues Objekt (K-Scaffold ergaenzt das Objekt beim Registrieren)
+- var vorschau = () => ({triggeredFuncs:['panelVorschauAktualisieren']});
++hidden({name:'panel_offen', value:0, class:'panel-offen'})
++hidden({name:'panel_quelle'})
++hidden({name:'panel_fertigkeit'})
+.cva-panel(role='dialog' aria-label='Würfeln mit Modifikatoren')
+  .cva-overlay-karte.panel-karte
+    h3.cva-overlay-titel.panel-titel
+      +span({name:'panel_titel'})(title='Wurf')
+    .panel-werte
+      label.panel-feld
+        span Basiswürfel (W)
+        +number({name:'panel_basis', value:0})(readonly title='Basiswürfel (W)' aria-label='Basiswürfel (W)')
+      label.panel-feld.panel-vorschau
+        span Würfel gesamt
+        +number({name:'panel_vorschau', value:0})(readonly title='Resultierende Würfelanzahl' aria-label='Resultierende Würfelanzahl')
+
+    h4.panel-abschnitt Modifikatoren
+    +hidden({name:'panel_mods_anzahl', value:0, class:'panel-mods-anzahl'})
+    p.panel-keine-mods Keine passenden Modifikatoren.
+    .panel-mods
+      +fieldset({name:'panelmods'})
+        +hidden({name:'quelle'})
+        +hidden({name:'art'})
+        +hidden({name:'wert', value:0})
+        +hidden({name:'kosten', value:0})
+        +hidden({name:'kosten_ressource'})
+        +hidden({name:'kosten_abziehen', value:0})
+        label.panel-mod
+          +checkbox({name:'aktiv', value:1, trigger:vorschau()})(title='Modifikator anwenden')
+          +span({name:'name', class:'panel-mod-name'})(title='Modifikator')
+          +span({name:'anzeige', class:'panel-mod-anzeige'})(title='Wirkung')
+          +span({name:'kosten_text', class:'panel-mod-kosten'})(title='Kosten bei Auswahl')
+
+    h4.panel-abschnitt Freie Werte
+    .panel-freie
+      label.panel-feld
+        span Zusätzliche Würfel
+        +number({name:'panel_extra_wuerfel', value:0, trigger:vorschau()})(title='Zusätzliche Würfel' aria-label='Zusätzliche Würfel')
+      label.panel-feld
+        span Bonus-Erfolge
+        +number({name:'panel_extra_erfolge', value:0})(title='Bonus-Erfolge' aria-label='Bonus-Erfolge')
+      label.panel-feld
+        span Schadensbonus
+        +number({name:'panel_extra_schaden', value:0})(title='Schadensbonus' aria-label='Schadensbonus')
+      label.panel-feld
+        span Schwierigkeit (SG)
+        +number({name:'panel_sg', value:1})(min='1' title='Schwierigkeit (SG)' aria-label='Schwierigkeit (SG)')
+    +hidden({name:'panel_rp_noetig', value:0, class:'panel-rp-noetig'})
+    label.panel-feld.panel-rp
+      span Ressource für RP-Kosten
+      +select({name:'panel_rp_ressource'})(title='Ressource für RP-Kosten' aria-label='Ressource für RP-Kosten')
+        +option({value:'', selected:''}) Nicht abziehen
+        +option({value:'st'}) Stamina (ST)
+        +option({value:'fo'}) Fokus (FO)
+        +option({value:'ma'}) Mana (MA)
+        +option({value:'my'}) Mystik (MY)
+
+    .cva-overlay-knoepfe
+      +action({name:'panel_wuerfeln', title:'Würfeln', class:'cva-knopf', trigger:{triggeredFuncs:['panelWuerfeln']}})(aria-label='Würfeln') Würfeln
+      +action({name:'panel_abbrechen', title:'Abbrechen', class:'cva-knopf cva-knopf-zweit', trigger:{triggeredFuncs:['panelAbbrechen']}})(aria-label='Abbrechen') Abbrechen

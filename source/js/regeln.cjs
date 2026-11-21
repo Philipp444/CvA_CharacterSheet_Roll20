@@ -329,8 +329,9 @@ const regeln = (() => {
     if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
     const sg = Math.max(1, zahl(optionen.sg));
     if (sg !== 1) t.push(`{{sg=${sg}}}`);
+    // Panel-Mods bringen ihre Anzeige mit ("+2 Würfel", Sonstiges: nur Text); sonst Vorzeichen-Wert.
     const mods = (optionen.mods || []).filter(Boolean)
-      .map((m) => `${m.name ? `${m.name} ` : ''}${vorzeichen(m.wert)}`);
+      .map((m) => [m.name, m.anzeige !== undefined && m.anzeige !== null ? String(m.anzeige) : vorzeichen(m.wert)].filter(Boolean).join(' '));
     if (mods.length) t.push(`{{mods=${feldText(mods.join(', '))}}}`);
     // Kostentext kommt vorberechnet aus kostenPlan (optionen.kostenText).
     if (optionen.kostenText) t.push(`{{kosten=${feldText(optionen.kostenText)}}}`);
@@ -418,10 +419,12 @@ const regeln = (() => {
   // Gewuenschte Spiegelzeilen aus einem flachen Attribut-Objekt (rein): je Spiegel-Section eine Liste
   // {quelle, ...Anzeige-Felder} in Quell-Reihenfolge. W wird aus FW + Attribut berechnet (wie berechneW),
   // damit der Spiegel nie einen veralteten berechneten Wert kopiert.
+  // Row-IDs einer Section in Anzeige-Reihenfolge aus einem flachen Werte-Objekt (g = leser(werte)).
+  const zeilenAus = (werte, g) => (section) => zeilenReihenfolge(zeilenIds(Object.keys(werte || {}), section), g(`_reporder_${section}`));
+
   const favoritenSoll = (werte = {}) => {
     const g = leser(werte);
-    const namen = Object.keys(werte || {});
-    const zeilen = (section) => zeilenReihenfolge(zeilenIds(namen, section), g(`_reporder_${section}`));
+    const zeilen = zeilenAus(werte, g);
     const wVon = (key) => fertigkeitW(txt(key), Object.fromEntries(
       D.FERTIGKEITEN.filter((f) => f.key === key).flatMap((f) => [[`${f.key}_fw`, g(`${f.key}_fw`)], [f.attribut, g(f.attribut)]]),
     ));
@@ -568,12 +571,110 @@ const regeln = (() => {
     return D.FERTIGKEITEN.some((x) => n === `${x.key}_fw`) || D.ATTRIBUTE.some((a) => n === a.key);
   };
 
+  // ---- Goldenes Wurf-Panel (Task 13, Spec 8.2) ----
+
+  const BUFF_ARTEN = ['wuerfel', 'erfolg', 'schaden', 'sonstiges'];
+
+  // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
+  const buffAnzeige = (art, wert, text) => {
+    const w = zahl(wert);
+    if (art === 'erfolg') return `${vorzeichen(w)} ${Math.abs(w) === 1 ? 'Erfolg' : 'Erfolge'}`;
+    if (art === 'schaden') return `${vorzeichen(w)} Schaden`;
+    if (art === 'sonstiges') return txt(text);
+    return `${vorzeichen(w)} Würfel`;
+  };
+
+  // Modifikator-Kandidaten fuer eine Probe auf fertigkeitKey aus einem flachen Attribut-Objekt (rein, wie favoritenSoll):
+  // Talente Boni/Passiv (erlernt, Typ im Slot zulaessig) in freigeschalteten Baeumen, Gaben Typ Passiv (leer = Passiv),
+  // Kulturmerkmal, magische Gegenstaende Glyphe/Relikt -- jeweils nur, wenn buffGilt(fertigkeiten, key).
+  // Reihenfolge: Talente (Baum-, Slot-Reihenfolge), Gaben, Kulturmerkmal, Magisch. Nichts ist vorausgewaehlt (aktiv false).
+  // Kosten tragen nur Boni-Talente (kostenFelder); kosten_abziehen leer = an (kostenAbziehenAn).
+  // -> [{quelle, name, anzeige, art, wert, kosten, kosten_ressource, kosten_abziehen, kosten_text, aktiv:false}]
+  const modKandidaten = (werte = {}, fertigkeitKey = '') => {
+    const key = txt(fertigkeitKey);
+    if (!D.FERTIGKEITEN.some((f) => f.key === key)) return [];
+    const g = leser(werte);
+    const zeilen = zeilenAus(werte, g);
+    const liste = [];
+    const mod = (quelle, p, name, kosten) => {
+      if (!buffGilt(g(`${p}fertigkeiten`), key)) return;
+      const artRoh = txt(g(`${p}buff_art`)) || 'wuerfel';
+      const art = BUFF_ARTEN.includes(artRoh) ? artRoh : 'wuerfel';
+      const wert = art === 'sonstiges' ? 0 : zahl(g(`${p}buff_wert`));
+      const k = kosten && zahl(kosten.wert) > 0
+        ? { kosten: zahl(kosten.wert), kosten_ressource: kosten.ressource, kosten_abziehen: kostenAbziehenAn(kosten.abziehen) }
+        : { kosten: 0, kosten_ressource: '', kosten_abziehen: false };
+      liste.push({
+        quelle, name, anzeige: buffAnzeige(art, wert, g(`${p}buff_text`)), art, wert,
+        ...k, kosten_text: k.kosten ? kostenText(k.kosten, k.kosten_ressource) : '', aktiv: false,
+      });
+    };
+    for (const id of zeilen('repeating_talentbaeume')) {
+      if (!istAn(g(`repeating_talentbaeume_${id}_freigeschaltet`))) continue;
+      for (const s of talentSlots()) {
+        const p = `repeating_talentbaeume_${id}_${s.prefix}`;
+        const typ = txt(g(`${p}typ`)) || 'leer';
+        if ((typ !== 'boni' && typ !== 'passiv') || !s.typen.includes(typ) || !istAn(g(`${p}erlernt`))) continue;
+        const kosten = typ === 'boni'
+          ? { wert: g(`${p}kosten`), ressource: txt(g(`${p}kosten_ressource`)) || 'st', abziehen: g(`${p}kosten_abziehen`) }
+          : null;
+        mod(`repeating_talentbaeume:${id}:${s.slot}`, p, txt(g(`${p}name`)) || 'Talent', kosten);
+      }
+    }
+    for (const id of zeilen('repeating_gaben')) {
+      const p = `repeating_gaben_${id}_`;
+      if ((txt(g(`${p}typ`)) || 'passiv') !== 'passiv') continue;
+      mod(`repeating_gaben:${id}`, p, txt(g(`${p}name`)) || 'Gabe', null);
+    }
+    mod('kulturmerkmal', 'kulturmerkmal_', txt(g('kulturmerkmal_name')) || 'Kulturmerkmal', null);
+    for (const id of zeilen('repeating_magisch')) {
+      const p = `repeating_magisch_${id}_`;
+      const typ = txt(g(`${p}typ`)) || 'talisman';
+      if (typ !== 'glyphe' && typ !== 'relikt') continue;
+      mod(`repeating_magisch:${id}`, p, txt(g(`${p}name`)) || MAGISCH_TYPEN[typ], null);
+    }
+    return liste;
+  };
+
+  // Resultierende Wuerfelanzahl im Panel: Basis + angehakte Wuerfel-Mods (zeilen mit aktiv) + zusaetzliche Wuerfel, min 0.
+  const panelVorschau = (basis, zeilen, extraWuerfel) => wuerfelAnzahl(basis, [
+    ...(zeilen || []).filter((z) => z && istAn(z.aktiv)),
+    { art: 'wuerfel', wert: zahl(extraWuerfel) },
+  ]);
+
+  // Panel-Titel "<Name> – <Fertigkeit>" (Fertigkeitsprobe: nur der Name)
+  const panelTitel = (d = {}) => {
+    const name = txt(d.name);
+    const fert = txt(d.fertigkeitName);
+    if (!fert) return `${name || 'Wurf'} – Keine Fertigkeit`;
+    return !name || name === fert ? fert : `${name} – ${fert}`;
+  };
+
+  // Wurf-Optionen aus den Panel-Zeilen und freien Feldern (fuer wurfAusfuehren). Alle angehakten Mods gehen in `mods`
+  // (Wuerfel zaehlt wuerfelAnzahl, Erfolg/Schaden summiert wurfAusfuehren per modSumme; extraErfolge/-Schaden sind
+  // nur die freien Felder, sonst wuerde doppelt gezaehlt). Kosten nur angehakter Mods mit kosten_abziehen.
+  const panelOptionen = (zeilen, felder = {}) => {
+    const aktive = (zeilen || []).filter((z) => z && istAn(z.aktiv));
+    const rp = txt(felder.rpRessource);
+    return {
+      mods: aktive.map((z) => ({ name: txt(z.name), art: txt(z.art), wert: z.art === 'sonstiges' ? 0 : zahl(z.wert), anzeige: txt(z.anzeige) })),
+      extraWuerfel: zahl(felder.extraWuerfel),
+      extraErfolge: zahl(felder.extraErfolge),
+      extraSchaden: zahl(felder.extraSchaden),
+      sg: Math.max(1, zahl(felder.sg)),
+      rpRessource: ['st', 'fo', 'ma', 'my'].includes(rp) ? rp : '',
+      zusatzKosten: aktive.filter((z) => istAn(z.kosten_abziehen) && zahl(z.kosten) > 0)
+        .map((z) => ({ wert: zahl(z.kosten), ressource: txt(z.kosten_ressource), abziehen: true })),
+    };
+  };
+
   // Chat-Hinweis ohne Wurf (z. B. verwaiste Spiegelzeile): Name + Warnung
   const warnTemplate = (name, warnung) => `&{template:cva} {{name=${feldText(name)}}} {{warnung=${feldText(warnung)}}}`;
 
   return {
     SPIEGEL_FELDER, FAVORIT_SECTIONS, spiegelDiff, zeilenReihenfolge, favoritenSoll, quelleAufloesen, favoritAttribut,
     favoritAusloeser, warnTemplate, kostenText,
+    modKandidaten, buffAnzeige, panelVorschau, panelTitel, panelOptionen,
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,

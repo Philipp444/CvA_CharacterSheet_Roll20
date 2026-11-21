@@ -722,3 +722,192 @@ describe('Kampf-Tab und Favoriten (Task 12)', () => {
     expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 2, schaden: 2 });
   });
 });
+
+describe('Wurf-Panel (Task 13)', () => {
+  const PM = 'repeating_panelmods';
+  const B1 = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+  const mods = (b) => zeilen(b, PM).map((id) => ({
+    id, quelle: b.werte[`${PM}_${id}_quelle`], name: b.werte[`${PM}_${id}_name`], anzeige: b.werte[`${PM}_${id}_anzeige`],
+    art: b.werte[`${PM}_${id}_art`], wert: b.werte[`${PM}_${id}_wert`], aktiv: b.werte[`${PM}_${id}_aktiv`],
+    kosten: b.werte[`${PM}_${id}_kosten`], kosten_text: b.werte[`${PM}_${id}_kosten_text`],
+  }));
+  // Athletik GW 3; Baum freigeschaltet: erlerntes Passiv +2 Würfel (Athletik), nicht erlerntes, eines für Charme
+  const athletikBaum = {
+    athletik_fw: '2', staerke: '1', [`${B1}name`]: 'Kraft', [`${B1}freigeschaltet`]: '1',
+    [`${B1}g3_t1_typ`]: 'passiv', [`${B1}g3_t1_erlernt`]: '1', [`${B1}g3_t1_name`]: 'Kraftakt',
+    [`${B1}g3_t1_buff_art`]: 'wuerfel', [`${B1}g3_t1_buff_wert`]: '2', [`${B1}g3_t1_fertigkeiten`]: 'athletik',
+    [`${B1}g3_t2_typ`]: 'passiv', [`${B1}g3_t2_erlernt`]: '0', [`${B1}g3_t2_name`]: 'Ungelernt',
+    [`${B1}g3_t2_buff_art`]: 'wuerfel', [`${B1}g3_t2_buff_wert`]: '1', [`${B1}g3_t2_fertigkeiten`]: 'athletik',
+    [`${B1}g3_t3_typ`]: 'passiv', [`${B1}g3_t3_erlernt`]: '1', [`${B1}g3_t3_name`]: 'Charmant',
+    [`${B1}g3_t3_buff_art`]: 'wuerfel', [`${B1}g3_t3_buff_wert`]: '1', [`${B1}g3_t3_fertigkeiten`]: 'charme',
+  };
+
+  test('(1) Athletik: Panel mit genau einem Mod (aktiv 0), Vorschau GW; anhaken +2; Würfeln mit [[5d6]], Panel zu, Mods leer', async () => {
+    const b = await start(athletikBaum);
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual([]);
+    expect(Number(b.werte.panel_offen)).toBe(1);
+    expect(b.werte.panel_quelle).toBe('fertigkeit:athletik');
+    expect(b.werte.panel_titel).toBe('Athletik');
+    expect(Number(b.werte.panel_basis)).toBe(3);
+    expect(Number(b.werte.panel_sg)).toBe(1);
+    expect(Number(b.werte.panel_vorschau)).toBe(3);
+    const [m, ...rest] = mods(b);
+    expect(rest).toEqual([]);
+    expect(m).toMatchObject({ quelle: 'repeating_talentbaeume:-MbQ1xAbC:g3_t1', name: 'Kraftakt', anzeige: '+2 Würfel', art: 'wuerfel' });
+    expect(Number(m.wert)).toBe(2);
+    expect(Number(m.aktiv)).toBe(0);
+    // Erneut öffnen: alte Zeilen werden ersetzt, nicht verdoppelt
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(mods(b)).toHaveLength(1);
+    const [m2] = mods(b);
+    await aendern(b, `${PM}_${m2.id}_aktiv`, '1');
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte.panel_vorschau)).toBe(5);
+    await aendern(b, 'panel_extra_wuerfel', '1');
+    expect(Number(b.werte.panel_vorschau)).toBe(6);
+    await aendern(b, 'panel_extra_wuerfel', '0');
+    expect(Number(b.werte.panel_vorschau)).toBe(5);
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(1);
+    expect(b.log.startRoll[0]).toContain('[[5d6]]');
+    expect(b.log.startRoll[0]).toContain('{{mods=Kraftakt +2 Würfel}}');
+    expect(b.log.finishRoll).toHaveLength(1);
+    expect(Number(b.werte.panel_offen)).toBe(0);
+    expect(zeilen(b, PM)).toEqual([]);
+  });
+
+  const boniBaum = {
+    athletik_fw: '2', staerke: '1', stamina: '5', [`${B1}freigeschaltet`]: '1',
+    [`${B1}g1_t1_typ`]: 'boni', [`${B1}g1_t1_erlernt`]: '1', [`${B1}g1_t1_name`]: 'Anlauf', [`${B1}g1_t1_kosten`]: '2',
+    [`${B1}g1_t1_kosten_ressource`]: 'st', [`${B1}g1_t1_kosten_abziehen`]: '1',
+    [`${B1}g1_t1_buff_art`]: 'erfolg', [`${B1}g1_t1_buff_wert`]: '1', [`${B1}g1_t1_fertigkeiten`]: 'athletik',
+  };
+
+  test('(2) Boni-Talent mit 2 ST: angehakt -> ST -2 vor startRoll; nicht angehakt -> keine Kosten', async () => {
+    const b = await start(boniBaum, [6, 6, 2]);
+    await klick(b, 'fertigkeit-athletik-panel');
+    const [m] = mods(b);
+    expect(m).toMatchObject({ name: 'Anlauf', anzeige: '+1 Erfolg', kosten_text: '2 ST' });
+    await aendern(b, `${PM}_${m.id}_aktiv`, '1');
+    expect(Number(b.werte.panel_vorschau)).toBe(3);
+    b.log.reihenfolge.length = 0;
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.stamina).toBe(3);
+    const vorRoll = b.log.reihenfolge.indexOf('startRoll');
+    const stSatz = b.log.setAttrs.findIndex((s) => 'stamina' in s);
+    expect(stSatz).toBeGreaterThanOrEqual(0);
+    expect(b.log.reihenfolge.slice(0, vorRoll).filter((x) => x === 'setAttrs').length).toBeGreaterThan(0);
+    expect(b.log.startRoll[0]).toContain('{{kosten=2 ST}}');
+    // 2 gewürfelte Erfolge (SG 1 erreicht) + 1 Bonus-Erfolg
+    expect(b.log.finishRoll[0].computed.erfolge).toBe(3);
+
+    const c = await start(boniBaum, [6, 6, 2]);
+    await klick(c, 'fertigkeit-athletik-panel');
+    await klick(c, 'panel-wuerfeln');
+    expect(c.log.fehler).toEqual([]);
+    expect(c.werte.stamina).toBe('5');
+    expect(c.log.startRoll[0]).not.toContain('kosten');
+    expect(c.log.finishRoll[0].computed.erfolge).toBe(2);
+  });
+
+  test('(3) SG 2 im Template; Bonus-Erfolg bei misslungener Probe zählt nicht', async () => {
+    const b = await start({ athletik_fw: '2', staerke: '1' }, [6, 3, 2]);
+    await klick(b, 'fertigkeit-athletik-panel');
+    b.werte.panel_sg = '2';
+    b.werte.panel_extra_erfolge = '1';
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{sg=2}}');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 1, fehlschlag: 1, erfolg: 0 });
+    // Gegenprobe: gelungen (SG 1) -> Bonus-Erfolg zählt
+    const c = await start({ athletik_fw: '2', staerke: '1' }, [6, 3, 2]);
+    await klick(c, 'fertigkeit-athletik-panel');
+    c.werte.panel_extra_erfolge = '1';
+    await klick(c, 'panel-wuerfeln');
+    expect(c.log.startRoll[0]).not.toContain('{{sg=');
+    expect(c.log.finishRoll[0].computed.erfolge).toBe(2);
+  });
+
+  test('(4) Abbrechen: kein Wurf, keine Kosten, Panel zu, Mods leer', async () => {
+    const b = await start(boniBaum);
+    await klick(b, 'fertigkeit-athletik-panel');
+    const [m] = mods(b);
+    await aendern(b, `${PM}_${m.id}_aktiv`, '1');
+    await klick(b, 'panel-abbrechen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual([]);
+    expect(b.werte.stamina).toBe('5');
+    expect(Number(b.werte.panel_offen)).toBe(0);
+    expect(zeilen(b, PM)).toEqual([]);
+  });
+
+  test('(5) goldener Würfel im Waffen-Spiegel (Kampf-Tab) öffnet das Panel der Quellwaffe', async () => {
+    const W = 'repeating_waffen_-MwAbC1_';
+    const FW = 'repeating_favwaffen';
+    const b = await start({
+      athletik_fw: '2', staerke: '1', [`${W}name`]: 'Schwert', [`${W}favorit`]: '1', [`${W}fertigkeit`]: 'athletik', [`${W}gs`]: '2',
+      kulturmerkmal_name: 'Stark', kulturmerkmal_buff_art: 'schaden', kulturmerkmal_buff_wert: '1', kulturmerkmal_fertigkeiten: 'alle',
+    }, [6, 2, 2]);
+    await oeffnen(b);
+    const [z] = zeilen(b, FW);
+    await klick(b, `${FW}_${z}_fav-panel`);
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte.panel_offen)).toBe(1);
+    expect(b.werte.panel_quelle).toBe('repeating_waffen:-MwAbC1');
+    expect(b.werte.panel_titel).toBe('Schwert – Athletik');
+    const [m] = mods(b);
+    expect(m).toMatchObject({ quelle: 'kulturmerkmal', name: 'Stark', anzeige: '+1 Schaden' });
+    await aendern(b, `${PM}_${m.id}_aktiv`, '1');
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{name=Schwert}}');
+    expect(b.log.startRoll[0]).toContain('[[3d6]]');
+    // Schaden = GS 2 + 1 Erfolg + 1 Schadensbonus
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 1, schaden: 4 });
+  });
+
+  test('(6) RP-Talisman: Ressource im Panel FO wählen -> FO abgezogen', async () => {
+    const M = 'repeating_magisch_-Nr1_';
+    const b = await start({
+      athletik_fw: '2', staerke: '1', fokus: '5', mana: '5',
+      [`${M}typ`]: 'talisman', [`${M}name`]: 'Amulett', [`${M}fertigkeit`]: 'athletik', [`${M}kosten`]: '2', [`${M}kosten_ressource`]: 'rp',
+    });
+    await klick(b, `${M}talisman-panel`);
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte.panel_offen)).toBe(1);
+    expect(Number(b.werte.panel_rp_noetig)).toBe(1);
+    expect(b.werte.panel_rp_ressource).toBe('');
+    b.werte.panel_rp_ressource = 'fo';
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.fokus).toBe(3);
+    expect(b.werte.mana).toBe('5');
+    expect(b.log.startRoll[0]).toContain('{{kosten=2 RP (FO)}}');
+  });
+
+  test('ohne RP-Kosten bleibt die RP-Auswahl verborgen', async () => {
+    const b = await start({ athletik_fw: '2', staerke: '1' });
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(Number(b.werte.panel_rp_noetig)).toBe(0);
+  });
+
+  test('nicht würfelbar (nicht erlerntes Text-Talent): Hinweis im Chat, Panel bleibt zu', async () => {
+    const b = await start({
+      athletik_fw: '2', [`${B1}g1_t1_typ`]: 'text', [`${B1}g1_t1_erlernt`]: '0', [`${B1}g1_t1_name`]: 'Drängen', [`${B1}g1_t1_fertigkeit`]: 'athletik',
+    });
+    await klick(b, `${B1}g1-t1-panel`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual(['&{template:cva} {{name=Drängen}} {{warnung=Nicht würfelbar}}']);
+    expect(Number(b.werte.panel_offen || 0)).toBe(0);
+    expect(zeilen(b, PM)).toEqual([]);
+  });
+});

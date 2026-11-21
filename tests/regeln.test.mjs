@@ -754,3 +754,156 @@ describe('Favoriten-Spiegel (Task 12)', () => {
     expect(regeln.quelleAusKnopf('repeating_favwaffen_-Ab1_fav-entfernen')).toBeNull();
   });
 });
+
+describe('Wurf-Panel (Task 13)', () => {
+  const { modKandidaten, panelVorschau, panelTitel, wurfTemplate } = regeln;
+  const B = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const B2 = 'repeating_talentbaeume_-Zz9Qq_';
+  const M = 'repeating_magisch_-MgLy1_';
+  const G = 'repeating_gaben_-MgAb1_';
+  const talent = (p, slot, felder) => Object.fromEntries(Object.entries(felder).map(([k, v]) => [`${p}${slot}_${k}`, v]));
+  const passivAthletik = { typ: 'passiv', erlernt: '1', name: 'Kraftakt', buff_art: 'wuerfel', buff_wert: '2', fertigkeiten: 'athletik' };
+
+  describe('modKandidaten(werte, fertigkeitKey)', () => {
+    test('erlerntes Passiv-Talent im freigeschalteten Baum -> enthalten, aktiv false, Anzeige +2 Würfel', () => {
+      const werte = { [`${B}freigeschaltet`]: '1', ...talent(B, 'g3_t1', passivAthletik) };
+      expect(modKandidaten(werte, 'athletik')).toEqual([{
+        quelle: 'repeating_talentbaeume:-MbQ1xAbC:g3_t1', name: 'Kraftakt', anzeige: '+2 Würfel', art: 'wuerfel', wert: 2,
+        kosten: 0, kosten_ressource: '', kosten_abziehen: false, kosten_text: '', aktiv: false,
+      }]);
+    });
+    test('nicht erlerntes Passiv-Talent -> nicht enthalten', () => {
+      const werte = { [`${B}freigeschaltet`]: '1', ...talent(B, 'g3_t1', { ...passivAthletik, erlernt: '0' }) };
+      expect(modKandidaten(werte, 'athletik')).toEqual([]);
+    });
+    test('erlerntes Talent in nicht freigeschaltetem Baum -> nicht enthalten', () => {
+      const werte = { [`${B}freigeschaltet`]: '0', ...talent(B, 'g3_t1', passivAthletik), ...talent(B2, 'g3_t1', passivAthletik) };
+      expect(modKandidaten(werte, 'athletik')).toEqual([]);
+    });
+    test('Talent für eine andere Fertigkeit -> nicht enthalten', () => {
+      const werte = { [`${B}freigeschaltet`]: '1', ...talent(B, 'g3_t1', { ...passivAthletik, fertigkeiten: 'reiten_fahren,zaehigkeit' }) };
+      expect(modKandidaten(werte, 'athletik')).toEqual([]);
+      expect(modKandidaten(werte, 'zaehigkeit')).toHaveLength(1);
+    });
+    test('Boni-Talent mit Kosten erscheint mit Kosten (kosten_abziehen Standard an)', () => {
+      const werte = {
+        [`${B}freigeschaltet`]: '1',
+        ...talent(B, 'g1_t2', { typ: 'boni', erlernt: '1', name: 'Wucht', buff_art: 'schaden', buff_wert: '1', fertigkeiten: 'athletik', kosten: '2', kosten_ressource: 'st' }),
+      };
+      expect(modKandidaten(werte, 'athletik')).toEqual([expect.objectContaining({
+        quelle: 'repeating_talentbaeume:-MbQ1xAbC:g1_t2', name: 'Wucht', anzeige: '+1 Schaden', art: 'schaden', wert: 1,
+        kosten: 2, kosten_ressource: 'st', kosten_abziehen: true, kosten_text: '2 ST', aktiv: false,
+      })]);
+    });
+    test('Boni-Talent: kosten_abziehen aus -> false; RP-Kosten', () => {
+      const werte = {
+        [`${B}freigeschaltet`]: '1',
+        ...talent(B, 'g1_t1', { typ: 'boni', erlernt: '1', buff_wert: '1', fertigkeiten: 'alle', kosten: '1', kosten_ressource: 'rp', kosten_abziehen: '0' }),
+      };
+      expect(modKandidaten(werte, 'musik')[0]).toMatchObject({ name: 'Talent', kosten: 1, kosten_ressource: 'rp', kosten_abziehen: false, kosten_text: '1 RP' });
+    });
+    test('Zauber-/Text-Talente und unzulässige Slot-Typen (Boni in Grad 3, Passiv in Grad 1) -> nie', () => {
+      const werte = {
+        [`${B}freigeschaltet`]: '1',
+        ...talent(B, 'g1_t1', { ...passivAthletik, typ: 'zauber', fertigkeit: 'athletik' }),
+        ...talent(B, 'g1_t2', { ...passivAthletik, typ: 'text', fertigkeit: 'athletik' }),
+        ...talent(B, 'g3_t2', { ...passivAthletik, typ: 'boni' }),
+        ...talent(B, 'g1_t3', { ...passivAthletik, typ: 'passiv' }),
+      };
+      expect(modKandidaten(werte, 'athletik')).toEqual([]);
+    });
+    test('Gabe passiv mit alle -> enthalten; Gabe ohne Typ zählt als passiv; Gabe Text -> nie', () => {
+      const werte = {
+        [`${G}typ`]: 'passiv', [`${G}name`]: 'Glück', [`${G}buff_art`]: 'erfolg', [`${G}buff_wert`]: '1', [`${G}fertigkeiten`]: 'alle',
+        'repeating_gaben_-MgAb2_name': 'Zäh', 'repeating_gaben_-MgAb2_buff_wert': '-1', 'repeating_gaben_-MgAb2_fertigkeiten': 'charme',
+        'repeating_gaben_-MgAb3_typ': 'text', 'repeating_gaben_-MgAb3_fertigkeiten': 'alle',
+      };
+      expect(modKandidaten(werte, 'charme').map((m) => [m.quelle, m.name, m.anzeige, m.art, m.wert, m.aktiv])).toEqual([
+        ['repeating_gaben:-MgAb1', 'Glück', '+1 Erfolg', 'erfolg', 1, false],
+        ['repeating_gaben:-MgAb2', 'Zäh', '-1 Würfel', 'wuerfel', -1, false],
+      ]);
+    });
+    test('Kulturmerkmal, Glyphe mit alle, Relikt; Talisman/Artefakt -> nie', () => {
+      const werte = {
+        kulturmerkmal_name: 'Seefahrervolk', kulturmerkmal_buff_art: 'wuerfel', kulturmerkmal_buff_wert: '1', kulturmerkmal_fertigkeiten: 'seefahrt_fischen',
+        [`${M}typ`]: 'glyphe', [`${M}name`]: 'Rune', [`${M}buff_art`]: 'erfolg', [`${M}buff_wert`]: '2', [`${M}fertigkeiten`]: 'alle',
+        'repeating_magisch_-MrEl_typ': 'relikt', 'repeating_magisch_-MrEl_buff_art': 'sonstiges', 'repeating_magisch_-MrEl_buff_text': 'Vorteil bei Nacht',
+        'repeating_magisch_-MrEl_fertigkeiten': 'seefahrt_fischen',
+        'repeating_magisch_-MtAl_typ': 'talisman', 'repeating_magisch_-MtAl_fertigkeiten': 'alle', 'repeating_magisch_-MtAl_fertigkeit': 'seefahrt_fischen',
+        'repeating_magisch_-MaRt_typ': 'artefakt', 'repeating_magisch_-MaRt_fertigkeiten': 'alle',
+      };
+      expect(modKandidaten(werte, 'seefahrt_fischen').map((m) => [m.quelle, m.name, m.anzeige, m.art, m.wert])).toEqual([
+        ['kulturmerkmal', 'Seefahrervolk', '+1 Würfel', 'wuerfel', 1],
+        ['repeating_magisch:-MgLy1', 'Rune', '+2 Erfolge', 'erfolg', 2],
+        ['repeating_magisch:-MrEl', 'Relikt', 'Vorteil bei Nacht', 'sonstiges', 0],
+      ]);
+      expect(modKandidaten(werte, 'athletik').map((m) => m.name)).toEqual(['Rune']);
+    });
+    test('alle Kandidaten aktiv === false; leere oder unbekannte Fertigkeit -> []', () => {
+      const werte = {
+        [`${B}freigeschaltet`]: '1', ...talent(B, 'g3_t1', { ...passivAthletik, fertigkeiten: 'alle' }),
+        [`${G}fertigkeiten`]: 'alle', kulturmerkmal_fertigkeiten: 'alle', [`${M}typ`]: 'relikt', [`${M}fertigkeiten`]: 'alle',
+      };
+      const k = modKandidaten(werte, 'musik');
+      expect(k).toHaveLength(4);
+      expect(k.every((m) => m.aktiv === false)).toBe(true);
+      expect(modKandidaten(werte, '')).toEqual([]);
+      expect(modKandidaten(werte, 'gibtsnicht')).toEqual([]);
+      expect(modKandidaten({}, 'musik')).toEqual([]);
+    });
+  });
+
+  describe('panelVorschau(basis, zeilen, extraWuerfel)', () => {
+    const zeilen = [
+      { art: 'wuerfel', wert: 2, aktiv: 1 }, { art: 'wuerfel', wert: 5, aktiv: 0 },
+      { art: 'erfolg', wert: 3, aktiv: '1' }, { art: 'sonstiges', wert: 0, aktiv: 1 },
+    ];
+    test('nur angehakte Würfel-Mods und zusätzliche Würfel zählen', () => {
+      expect(panelVorschau(3, zeilen, 0)).toBe(5);
+      expect(panelVorschau(3, zeilen, '1')).toBe(6);
+      expect(panelVorschau('', [], '')).toBe(0);
+    });
+    test('Minimum 0 (auch mit negativen Extras)', () => {
+      expect(panelVorschau(2, [{ art: 'wuerfel', wert: -3, aktiv: 1 }], 1)).toBe(0);
+      expect(panelVorschau(2, [], -5)).toBe(0);
+    });
+  });
+
+  test('panelOptionen: nur angehakte Mods; Kosten nur mit kosten_abziehen; Extras/SG/RP normalisiert', () => {
+    const { panelOptionen } = regeln;
+    const zeilen = [
+      { name: 'Kraftakt', art: 'wuerfel', wert: '2', anzeige: '+2 Würfel', aktiv: 1, kosten: 0, kosten_abziehen: 0 },
+      { name: 'Anlauf', art: 'erfolg', wert: 1, anzeige: '+1 Erfolg', aktiv: '1', kosten: '2', kosten_ressource: 'st', kosten_abziehen: 1 },
+      { name: 'Frei', art: 'schaden', wert: 1, anzeige: '+1 Schaden', aktiv: 1, kosten: '3', kosten_ressource: 'ma', kosten_abziehen: 0 },
+      { name: 'Ruhm', art: 'sonstiges', wert: 5, anzeige: 'Vorteil', aktiv: 1 },
+      { name: 'Aus', art: 'wuerfel', wert: 4, anzeige: '+4 Würfel', aktiv: 0, kosten: 1, kosten_ressource: 'fo', kosten_abziehen: 1 },
+    ];
+    expect(panelOptionen(zeilen, { extraWuerfel: '1', extraErfolge: '', extraSchaden: '2', sg: '', rpRessource: 'xx' })).toEqual({
+      mods: [
+        { name: 'Kraftakt', art: 'wuerfel', wert: 2, anzeige: '+2 Würfel' },
+        { name: 'Anlauf', art: 'erfolg', wert: 1, anzeige: '+1 Erfolg' },
+        { name: 'Frei', art: 'schaden', wert: 1, anzeige: '+1 Schaden' },
+        { name: 'Ruhm', art: 'sonstiges', wert: 0, anzeige: 'Vorteil' },
+      ],
+      extraWuerfel: 1, extraErfolge: 0, extraSchaden: 2, sg: 1, rpRessource: '',
+      zusatzKosten: [{ wert: 2, ressource: 'st', abziehen: true }],
+    });
+    expect(panelOptionen([], { sg: '3', rpRessource: 'fo' })).toMatchObject({ mods: [], sg: 3, rpRessource: 'fo', zusatzKosten: [] });
+  });
+
+  test('panelTitel: "Name – Fertigkeit", Fertigkeit allein ohne Doppelung', () => {
+    expect(panelTitel({ name: 'Schwert', fertigkeitName: 'Geschickwaffen' })).toBe('Schwert – Geschickwaffen');
+    expect(panelTitel({ name: 'Athletik', fertigkeitName: 'Athletik' })).toBe('Athletik');
+    expect(panelTitel({ name: 'Stab', fertigkeitName: '' })).toBe('Stab – Keine Fertigkeit');
+  });
+
+  test('wurfTemplate: Mods mit Anzeige (Sonstiges ohne Zahl)', () => {
+    const s = wurfTemplate({ name: 'A', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik' },
+      { mods: [{ name: 'Kraftakt', art: 'wuerfel', wert: 2, anzeige: '+2 Würfel' }, { name: 'Relikt', art: 'sonstiges', wert: 0, anzeige: 'Vorteil' }] }, 3);
+    expect(s).toContain('{{mods=Kraftakt +2 Würfel, Relikt Vorteil}}');
+    // Sonstiges ohne Text: nur der Name, keine "0"; ohne Anzeige: Vorzeichen-Wert wie bisher
+    expect(wurfTemplate({ name: 'A', fertigkeitKey: 'athletik' }, { mods: [{ name: 'Relikt', art: 'sonstiges', wert: 0, anzeige: '' }] }, 1))
+      .toContain('{{mods=Relikt}}');
+    expect(wurfTemplate({ name: 'A', fertigkeitKey: 'athletik' }, { mods: [{ name: 'M', art: 'wuerfel', wert: -1 }] }, 1)).toContain('{{mods=M -1}}');
+  });
+});
