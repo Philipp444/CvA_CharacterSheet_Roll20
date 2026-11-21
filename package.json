@@ -4,6 +4,7 @@
   "description": "Roll20-Charakterbogen Chroniken von Arvenis (K-Scaffold)",
   "scripts": {
     "build": "k-build",
+    "postbuild": "node scripts/sheet-json-bereinigen.mjs",
     "watch": "k-build --watch",
     "test": "vitest run"
   },
@@ -15,6 +16,9 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
   "bugs": {
     "url": "https://github.com/Philipp444/CvA_CharacterSheet_Roll20/issues"
   },

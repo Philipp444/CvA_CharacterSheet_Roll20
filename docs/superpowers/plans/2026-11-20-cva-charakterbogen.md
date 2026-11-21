@@ -64,7 +64,7 @@ docs/roll20-testcheckliste.md
   - seele: `charme, gebet, intuition, musik, ritus, tierfuehrung, wahrnehmung, wildniserfahrung, willenskraft`
 - **Fertigkeits-Attribute:** `<key>_fw`, `<key>_gw`, `<key>_sterbewert`, `<key>_ausbildung`, `<key>_praegung`, `<key>_notiz`; Attributwerte `staerke`, `geschick`, `geist`, `seele`; Anmerkungen-Schalter `<attribut>_anmerkungen`.
 - **Ressourcen:** `stamina`/`stamina_max`, `fokus`/`fokus_max`, `lebenspunkte`/`lebenspunkte_max`, `mana`/`mana_max`, `mystik`/`mystik_max`. Kürzel→Attribut: `st→stamina, fo→fokus, lp→lebenspunkte, ma→mana, my→mystik`.
-- **Repeating Sections:** `repeating_waffen`, `repeating_verbrauch`, `repeating_magisch`, `repeating_gaben`, `repeating_grundzauber`, `repeating_standardzauber`, `repeating_talentbaeume`, `repeating_panelmods`, Spiegel: `repeating_fav_waffen`, `repeating_fav_talente`, `repeating_fav_verbrauch`, `repeating_fav_magisch`.
+- **Repeating Sections:** `repeating_waffen`, `repeating_verbrauch`, `repeating_magisch`, `repeating_gaben`, `repeating_grundzauber`, `repeating_standardzauber`, `repeating_talentbaeume`, `repeating_panelmods`, Spiegel: `repeating_fav_waffen`, `repeating_fav_talente`, `repeating_fav_verbrauch`, `repeating_fav_magisch`. *(Hinweis, Ruling R11: Section-Namen ohne zusätzlichen Unterstrich, umgesetzt als `repeating_favwaffen`, `repeating_favtalente`, `repeating_favverbrauch`, `repeating_favmagisch`.)*
 - **Quelle** (String, identifiziert einen würfelbaren/favorisierbaren Eintrag):
   - `fertigkeit:<key>`
   - `<section>:<rowId>` z. B. `repeating_waffen:-Nabc123`
@@ -286,7 +286,7 @@ docs/roll20-testcheckliste.md
 **Interfaces:**
 - Produces:
   - `zustaende` (Textarea, oben im Tab), `repeating_standardzauber` (`name, ap, gs, rw, schadensart, fertigkeit, w, beschreibung` + Würfel).
-  - Spiegel-Sections `repeating_fav_waffen|fav_talente|fav_verbrauch|fav_magisch`, je Zeile `quelle` + die Anzeige-Felder der Quelle (readonly) + `typ_text`.
+  - Spiegel-Sections `repeating_fav_waffen|fav_talente|fav_verbrauch|fav_magisch` (umgesetzt als `repeating_favwaffen` usw., Ruling R11), je Zeile `quelle` + die Anzeige-Felder der Quelle (readonly) + `typ_text`.
   - `favoritenAbgleichen(): Promise<void>` – baut alle Spiegel aus allen Quellen mit `favorit=1` neu auf (Reihenfolge = Reihenfolge der Quellen), entfernt verwaiste Zeilen. Wird ausgelöst bei Änderung jedes Favoriten-Sterns, jedes gespiegelten Feldes, beim Löschen von Zeilen und beim Öffnen des Bogens.
   - Reine Hilfe in `regeln.cjs`: `spiegelDiff(soll: Array<{quelle}>, ist: Array<{rowId, quelle}>): {entfernen: rowId[], hinzufuegen: quelle[], aktualisieren: Array<{rowId, quelle}>}`.
   - Gaben/Talente-Spiegel umfasst: Talente aller Bäume (favorisiert), Gaben, Kulturmerkmal, Volksmerkmal, Grundzauber.

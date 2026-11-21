@@ -83,7 +83,7 @@ Begriffe laut Glossar:
 4. **Ausgezeichneter Erfolg**: gewürfelte Erfolge ≥ 4. Bonus-Erfolge zählen nicht mit (Glossar: „Das gilt nur bei gewürfelten Erfolgen“). Bei Waffenangriffen nur, wenn die Waffe als **Erprobt** markiert ist **[Entscheidung Nutzer]**; sonst wird kein Ausgezeichneter Erfolg angezeigt (die Erfolge zählen normal).
 5. **Kritischer Fehlschlag**: Anzahl gewürfelter Einsen ≥ Würfelanzahl / 2 (also bei 1 Würfel: eine 1; bei 3 Würfeln: zwei Einsen; bei 4 Würfeln: zwei Einsen).
 6. Treffen 4. und 5. gleichzeitig zu, werden **beide** Ergebnisse angezeigt **[Entscheidung Nutzer]**.
-7. **Bonus-Erfolge** („+1 Erfolg“) werden nur addiert, wenn die Probe ohne sie schon gelungen ist (gewürfelte Erfolge ≥ SG).
+7. **Bonus-Erfolge** („+1 Erfolg“) werden nur addiert, wenn die Probe ohne sie schon gelungen ist (gewürfelte Erfolge ≥ SG). Negative Erfolg-Modifikatoren („−1 Erfolg“, angehakte Buffs und das Feld Bonus-Erfolge) gelten dagegen immer und senken die Gesamterfolge (mindestens 0); ob die Probe gelingt, entscheidet das reduzierte Gesamt. Der Ausgezeichnete Erfolg (Regel 4) bleibt davon unberührt. **[Entscheidung, Ruling R12]**
 8. **Gelungen** wenn Gesamterfolge ≥ SG, sonst **misslungen**. Ergebnisstufen im Template:
    - *Kritischer Fehlschlag* (Regel 5)
    - *Fehlschlag* (misslungen, kein Krit)

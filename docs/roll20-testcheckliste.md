@@ -4,6 +4,7 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 
 ## Würfeln und Roll-Template (Task 6)
 
+- [ ] **Zuerst prüfen: Roll-Template zeigt Erfolge-Anzahl und Ergebnis-Kasten (computed::).** Athletik mit 3 Würfeln würfeln: Der Erfolge-Kasten zeigt die Anzahl der Erfolge (nicht die Augensumme, z. B. "1 Erfolg" bei 6-3-2), genau ein passender Ergebnis-Kasten erscheint (Erfolg/Fehlschlag/...), bei einer Waffe mit GS steht bei Gelingen "Schaden: GS + Erfolge" (nicht 0). Fehlt der Kasten oder steht die Augensumme da, liest das Template die Werte aus `finishRoll` nicht über `computed::`.
 - [ ] Athletik: FW 2 und Stärke 1 eintragen, weißen Würfelknopf klicken: Chat zeigt Template "cva" mit Name "Athletik" und 3 Würfeln (Hover auf der Erfolgszahl zeigt 3 Einzelwürfel).
 - [ ] Prägung (oder Ausbildung/Sterbewert) bei Athletik aktivieren: Würfel mit 5 zählen als Erfolg, 6 weiterhin.
 - [ ] Ergebnisstufen: mehrfach würfeln und prüfen, dass jeweils der passende Kasten erscheint: "Erfolg" (mind. 1 Erfolg), "Fehlschlag" (0 Erfolge), "Ausgezeichneter Erfolg" (mind. 4 Erfolge), "Kritischer Fehlschlag" (mind. halb so viele Einsen wie Würfel).
@@ -48,6 +49,7 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 ## Allgemein (vor allem anderen)
 
 - [ ] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.
+- [ ] In den Einstellungen des Custom-Bogens ist **"Legacy Sanitization" ausgeschaltet** (der Bogen nutzt `"legacy": false`, CSS ohne `sheet-`-Präfix). Gegenprobe: mit eingeschalteter Option fehlen Layout und Tabs.
 - [ ] Neuen Charakter anlegen, Bogen schließen und wieder öffnen: alle Werte bleiben erhalten, zuletzt gewählter Tab bleibt aktiv.
 - [ ] Bestehenden Charakter (mit EP, Favoriten, Talentbäumen) öffnen: Heldenchronik-Stufe stimmt zu den EP, Favoriten-Spiegel im Kampf-Tab stimmt, Unter-Tab im Talente-Tab ist gültig.
 - [ ] Schrift Inter ist geladen (kein Serifen-Ersatz). Risiko: Der Bogen lädt Inter über `@import` von fonts.googleapis.com; ist Roll20 offline oder blockiert das, erscheint die Ersatzschrift (sans-serif). Layout bricht dabei nicht um.
@@ -115,7 +117,7 @@ Siehe Abschnitt "Talente-Tab (Task 9)" oben. Zusätzlich:
 - [ ] Goldener Würfel an Fertigkeit, Waffe, Zauber-/Text-Talent, Talisman, Grundzauber, Standardzauber: Panel öffnet mit Titel "<Eintrag> – <Fertigkeit>" und Basiswürfel (W).
 - [ ] Nur passende Modifikatoren sind gelistet (erlernte Boni/Passiv-Talente in freigeschalteten Bäumen, Passiv-Gaben, Kulturmerkmal, Glyphen, Relikte, deren Fertigkeit zur Probe passt); nichts ist vorausgewählt; ohne passende Mods erscheint "Keine passenden Modifikatoren."
 - [ ] Mod anhaken: "Würfel gesamt" aktualisiert sich live; "Zusätzliche Würfel" (auch negativ, Minimum 0) wirkt ebenso.
-- [ ] Bonus-Erfolge, Schadensbonus, SG: im Chat sichtbar (SG nur wenn ungleich 1); Bonus-Erfolge zählen nur bei gelungener Probe.
+- [ ] Bonus-Erfolge, Schadensbonus, SG: im Chat sichtbar (SG nur wenn ungleich 1); positive Bonus-Erfolge zählen nur bei gelungener Probe, negative (z. B. ein angehakter "-1 Erfolg"-Buff oder -1 im Feld) ziehen immer ab und können die Probe misslingen lassen (Gesamt mindestens 0).
 - [ ] Boni-Talent mit Kosten: nur angehakt werden Kosten abgezogen. RP-Kosten: Ressourcenauswahl erscheint nur, wenn RP tatsächlich abgezogen würden; Auswahl "Nicht abziehen" lässt Ressourcen unverändert (Template: "n RP (nicht abgezogen)").
 - [ ] "Abbrechen": kein Wurf, keine Kosten, Panel zu, beim nächsten Öffnen sind die Mods wieder leer.
 - [ ] Panel auf einer Spiegelzeile im Kampf-Tab: öffnet das Panel der Quelle. Quelle löschen, während das Panel offen ist: Hinweis statt Wurf.
@@ -128,12 +130,13 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 - [ ] Umbenennen einer favorisierten Quelle: der Spiegel zieht nach (Sync über den "all"-Handler); Konsole bleibt ohne Fehler.
 - [ ] Viele Favoriten (mehr als 10) und schnelles Umschalten: keine doppelten Spiegelzeilen, keine Fehlermeldung.
+- [ ] Einen Eintrag favorisieren, der in der Quellliste **vor** einem bereits gespiegelten Eintrag steht (z. B. zweite Waffe favorisiert, dann die erste): Im Kampf-Tab erscheint keine doppelte oder falsch einsortierte Spiegelzeile. Falls doch: Bogen neu laden und prüfen, ob die Reihenfolge danach stimmt (bekanntes Anzeigeproblem von `setSectionOrder`), und melden.
 
 ## Roll-Template (Chat)
 
 - [ ] Je Ergebnis erscheint der passende Kasten: Erfolg, Fehlschlag, Ausgezeichneter Erfolg, Kritischer Fehlschlag (Doppelfall: beide). Optik gleicht den Figma-Frames `Roll-Template-*`.
 - [ ] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip).
-- [ ] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
+- [ ] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS und nur bei gelungener Probe; misslungen: keine Schadenszeile), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
 - [ ] Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
 - [ ] Hinweis-Templates ("Eintrag nicht mehr vorhanden", "Nicht würfelbar", "Keine Verwendungen übrig") erscheinen ohne Würfel.
 
