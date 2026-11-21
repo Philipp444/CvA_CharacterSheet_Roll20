@@ -154,8 +154,8 @@ Diese Punkte lassen sich nur im echten Roll20 klären; bei Abweichung bitte meld
 - [ ] **Row-IDs mit gemischter Groß-/Kleinschreibung**: Roll20 vergibt IDs wie `-MbQ1xAbC`; Cascade/W-Neuberechnung nach GW-Änderung, Favoriten-Spiegel und Panel müssen damit arbeiten (Waffe, Magisch, Talentbaum je einmal anlegen und FW ändern).
 - [ ] **W-Neuberechnung nach GW-Änderung**: bei vielen Zeilen (mehr als 20 Waffen/Talente) bleibt der Bogen bedienbar.
 - [ ] **"all"-Handler und Spiegel**: Umbenennen einer favorisierten Quelle (Waffe, Talent, Gabe) aktualisiert den Spiegel; Konsole ohne Fehler.
-- [ ] **Neue Spiegelzeilen und Panel-Zeilen**: Beim Öffnen mit vielen Favoriten kein spürbarer Ruckler.
-- [ ] **Buff-Anzeige bei bestehenden Zeilen**: Die Kurzanzeige ("+1 Würfel") wird bei einer Änderung von Art/Wert/Text berechnet; bei vor dem Update angelegten Zeilen erscheint sie erst nach der ersten Änderung.
+- [ ] **Neue Spiegelzeilen und Panel-Zeilen**: Beim Öffnen mit vielen Favoriten kein spürbarer Ruckler und keine Fehler in der Browser-Konsole beim Öffnen mit vielen Favoriten.
+- [ ] **Buff-Anzeige bei bestehenden Zeilen**: Nach dem Öffnen des Bogens zeigen auch ältere Zeilen (Gaben, Magisch, Talent-Slots, Kulturmerkmal) die Kurzanzeige ("+1 Würfel").
 - [ ] **Entity-Escaping im Chat**: siehe Roll-Template.
 
 ## Bewusste Abweichungen vom Figma

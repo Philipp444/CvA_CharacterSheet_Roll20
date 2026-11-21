@@ -984,3 +984,55 @@ describe('Buff-Kurzanzeige (V5)', () => {
     expect(b.werte.kulturmerkmal_buff_anzeige).toBe('+2 Würfel');
   });
 });
+
+describe('Fix-Runde 1 (Task 14)', () => {
+  const B1 = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const start = async (attrs) => {
+    const b = bogenLaden({ attrs });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+
+  test("C5: Boni-Talent mit 2 RP: kosten_abziehen '0' -> keine RP-Auswahl, '1' -> RP-Auswahl", async () => {
+    const baum = (abziehen) => ({
+      athletik_fw: '2', staerke: '1', [`${B1}name`]: 'Kraft', [`${B1}freigeschaltet`]: '1',
+      [`${B1}g1_t1_typ`]: 'boni', [`${B1}g1_t1_erlernt`]: '1', [`${B1}g1_t1_name`]: 'Rausch',
+      [`${B1}g1_t1_buff_art`]: 'wuerfel', [`${B1}g1_t1_buff_wert`]: '1', [`${B1}g1_t1_fertigkeiten`]: 'athletik',
+      [`${B1}g1_t1_kosten`]: '2', [`${B1}g1_t1_kosten_ressource`]: 'rp', [`${B1}g1_t1_kosten_abziehen`]: abziehen,
+    });
+    const aus = await start(baum('0'));
+    await klick(aus, 'fertigkeit-athletik-panel');
+    expect(aus.log.fehler).toEqual([]);
+    expect(Number(aus.werte.panel_offen)).toBe(1);
+    expect(Number(aus.werte.panel_mods_anzahl)).toBe(1);
+    expect(Number(aus.werte.panel_rp_noetig)).toBe(0);
+    const an = await start(baum('1'));
+    await klick(an, 'fertigkeit-athletik-panel');
+    expect(Number(an.werte.panel_rp_noetig)).toBe(1);
+  });
+
+  test('V5: Öffnen setzt buff_anzeige für vorhandene Zeilen (Magisch, Talent-Slot, Kulturmerkmal); zweites Öffnen schreibt nichts', async () => {
+    const M = 'repeating_magisch_-NmBu1_';
+    const G = 'repeating_gaben_-NgBu1_';
+    const b = await start({
+      [`${M}typ`]: 'relikt', [`${M}buff_art`]: 'schaden', [`${M}buff_wert`]: '1',
+      [`${B1}g3_t1_typ`]: 'passiv', [`${B1}g3_t1_buff_art`]: 'wuerfel', [`${B1}g3_t1_buff_wert`]: '2',
+      [`${G}buff_art`]: 'sonstiges', [`${G}buff_text`]: 'Doppelt',
+      kulturmerkmal_buff_art: 'erfolg', kulturmerkmal_buff_wert: '1',
+      [`${B1}g1_t1_typ`]: 'text',
+    });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${M}buff_anzeige`]).toBe('+1 Schaden');
+    expect(b.werte[`${B1}g3_t1_buff_anzeige`]).toBe('+2 Würfel');
+    expect(b.werte[`${G}buff_anzeige`]).toBe('Doppelt');
+    expect(b.werte.kulturmerkmal_buff_anzeige).toBe('+1 Erfolg');
+    // Slots ohne Buff-Daten bekommen kein Geisterattribut
+    expect(`${B1}g1_t1_buff_anzeige` in b.werte).toBe(false);
+    b.log.setAttrs.length = 0;
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    const geschrieben = b.log.setAttrs.flatMap((o) => Object.keys(o)).filter((n) => n.endsWith('buff_anzeige'));
+    expect(geschrieben).toEqual([]);
+  });
+});

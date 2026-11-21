@@ -259,6 +259,14 @@ const regeln = (() => {
       grad, nr: i + 1, slot: `g${grad}_t${i + 1}`, prefix: `g${grad}_t${i + 1}_`, typen: [...typen],
     })));
 
+  // Gemeinsame Typ-Regel der Talent-Slots: ein Slot (Objekt aus talentSlots() oder Slot-Key wie 'g1_t1') zaehlt nur mit
+  // einem im Grad erlaubten, nicht leeren Typ (Grad 3: nur passiv; sonst boni/text/zauber). Unbekannter Slot -> false.
+  const slotTypErlaubt = (slot, typ) => {
+    const s = typeof slot === 'string' ? talentSlots().find((x) => x.slot === slot) : slot;
+    const t = txt(typ);
+    return !!s && !!t && t !== 'leer' && s.typen.includes(t);
+  };
+
   // Row-IDs einer Section aus Attributnamen (repeating_<sec>_<id>_<feld>), Schreibweise wie geladen,
   // ohne Duplikate (Vergleich ohne Gross-/Kleinschreibung). Ersatz fuer K-Scaffolds `sections` (Ruling R9).
   const zeilenIds = (namen, section) => {
@@ -488,7 +496,7 @@ const regeln = (() => {
       for (const s of talentSlots()) {
         const p = `repeating_talentbaeume_${id}_${s.prefix}`;
         const typ = txt(g(`${p}typ`)) || 'leer';
-        if (!istAn(g(`${p}favorit`)) || typ === 'leer' || !s.typen.includes(typ)) continue;
+        if (!istAn(g(`${p}favorit`)) || !slotTypErlaubt(s, typ)) continue;
         const erlernt = istAn(g(`${p}erlernt`));
         const f = {
           name: txt(g(`${p}name`)) || 'Talent', beschreibung: txt(g(`${p}beschreibung`)), typ_text: D.TALENT_TYPEN[typ],
@@ -540,7 +548,7 @@ const regeln = (() => {
     if (q.art === 'repeating') return `${q.section}:${id}`;
     const slot = talentSlots().find((s) => s.slot === q.slot);
     const typ = txt(leser(werte)(`${q.section}_${id}_${q.slot}_typ`)) || 'leer';
-    if (q.section !== 'repeating_talentbaeume' || !slot || typ === 'leer' || !slot.typen.includes(typ)) return null;
+    if (q.section !== 'repeating_talentbaeume' || !slotTypErlaubt(slot, typ)) return null;
     return `${q.section}:${id}:${q.slot}`;
   };
 
@@ -574,6 +582,26 @@ const regeln = (() => {
   const BUFF_ARTEN = ['wuerfel', 'erfolg', 'schaden', 'sonstiges'];
 
   // Anzeige eines Buffs im Panel: "+2 Würfel", "+1 Erfolg", "+2 Erfolge", "+1 Schaden"; Sonstiges: nur der Text.
+  // Kurzanzeige eines Buffs aus den Rohfeldern (Calculation und Opener): "+1 Würfel"; Wert 0 (ausser Sonstiges) -> leer.
+  const buffKurz = (art, wert, text) => {
+    const a = txt(art) || 'wuerfel';
+    if (a !== 'sonstiges' && !zahl(wert)) return '';
+    return buffAnzeige(a, wert, text);
+  };
+
+  // Soll-Werte aller buff_anzeige-Felder aus einem flachen Werte-Objekt (Zeilen aus Attributnamen, R9):
+  // gaben, magisch, jeder Talent-Slot jedes Baums, kulturmerkmal -> {attributname: kurzanzeige}.
+  const buffAnzeigenSoll = (werte = {}) => {
+    const g = leser(werte);
+    const zeilen = zeilenAus(werte, g);
+    const soll = {};
+    const setze = (p) => { soll[`${p}buff_anzeige`] = buffKurz(g(`${p}buff_art`), g(`${p}buff_wert`), g(`${p}buff_text`)); };
+    for (const section of ['repeating_gaben', 'repeating_magisch']) for (const id of zeilen(section)) setze(`${section}_${id}_`);
+    for (const id of zeilen('repeating_talentbaeume')) for (const s of talentSlots()) setze(`repeating_talentbaeume_${id}_${s.prefix}`);
+    setze('kulturmerkmal_');
+    return soll;
+  };
+
   const buffAnzeige = (art, wert, text) => {
     const w = zahl(wert);
     if (art === 'erfolg') return `${vorzeichen(w)} ${Math.abs(w) === 1 ? 'Erfolg' : 'Erfolge'}`;
@@ -612,7 +640,7 @@ const regeln = (() => {
       for (const s of talentSlots()) {
         const p = `repeating_talentbaeume_${id}_${s.prefix}`;
         const typ = txt(g(`${p}typ`)) || 'leer';
-        if ((typ !== 'boni' && typ !== 'passiv') || !s.typen.includes(typ) || !istAn(g(`${p}erlernt`))) continue;
+        if ((typ !== 'boni' && typ !== 'passiv') || !slotTypErlaubt(s, typ) || !istAn(g(`${p}erlernt`))) continue;
         const kosten = typ === 'boni'
           ? { wert: g(`${p}kosten`), ressource: txt(g(`${p}kosten_ressource`)) || 'st', abziehen: g(`${p}kosten_abziehen`) }
           : null;
@@ -672,7 +700,7 @@ const regeln = (() => {
   return {
     SPIEGEL_FELDER, FAVORIT_SECTIONS, spiegelDiff, zeilenReihenfolge, favoritenSoll, quelleAufloesen, favoritAttribut,
     favoritAusloeser, warnTemplate, kostenText,
-    modKandidaten, buffAnzeige, panelVorschau, panelTitel, panelOptionen,
+    modKandidaten, buffAnzeige, buffKurz, buffAnzeigenSoll, slotTypErlaubt, panelVorschau, panelTitel, panelOptionen,
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,

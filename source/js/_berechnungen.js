@@ -59,9 +59,21 @@ const berechneLeitFw = ({ trigger, attributes }) => {
 // Zeilenprefix aus dem Attributnamen (<prefix>buff_anzeige); Ausloeser: buff_art, buff_wert, buff_text.
 const berechneBuffAnzeige = ({ trigger, attributes }) => {
   const prefix = trigger.name.replace(/^attr_/, '').replace(/buff_anzeige$/, '');
-  const art = attributes[`${prefix}buff_art`] || 'wuerfel';
-  if (art !== 'sonstiges' && !regeln.zahl(attributes[`${prefix}buff_wert`])) return '';
-  return regeln.buffAnzeige(art, attributes[`${prefix}buff_wert`], attributes[`${prefix}buff_text`]);
+  return regeln.buffKurz(attributes[`${prefix}buff_art`], attributes[`${prefix}buff_wert`], attributes[`${prefix}buff_text`]);
+};
+
+// Beim Oeffnen: buff_anzeige aller Eintraege setzen (Zeilen aus den geladenen Attributnamen, R9), damit vor dem Update
+// angelegte Zeilen die Kurzanzeige zeigen. Schreibt nur bei Abweichung (idempotent, keine Geisterattribute).
+const buffAnzeigenAktualisieren = ({ attributes }) => {
+  const werte = {};
+  for (const n of [...Object.keys(attributes.attributes || {}), ...Object.keys(attributes.updates || {})]) werte[n] = attributes[n];
+  const soll = regeln.buffAnzeigenSoll(werte);
+  const klein = {};
+  for (const n of Object.keys(werte)) klein[n.toLowerCase()] = werte[n];
+  for (const [name, text] of Object.entries(soll)) {
+    const aktuell = klein[name.toLowerCase()];
+    if (String(aktuell === undefined || aktuell === null ? '' : aktuell) !== text) attributes[name] = text;
+  }
 };
 
 // Kopf-Rüstungsanzeige spiegelt die Ruestung im Ausruestungs-Tab (kopf_torso_sr <- ruestung_torso_sr).
@@ -78,5 +90,5 @@ const heldenchronikAktualisieren = ({ attributes }) => {
   attributes.heldenchronik = regeln.heldenchronikStufe(attributes.ep_gesamt);
 };
 
-k.registerFuncs({ heldenchronikAktualisieren }, { type: ['opener'] });
+k.registerFuncs({ heldenchronikAktualisieren, buffAnzeigenAktualisieren }, { type: ['opener'] });
 k.registerFuncs({ berechneBuffAnzeige, berechneHeldenchronik, berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });

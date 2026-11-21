@@ -984,3 +984,39 @@ describe('Nachbesserungen aus Reviews (Task 14)', () => {
     expect(quelleAufloesen('repeating_talentbaeume:-Nt1:g1_t1', { [`${T}g1_t1_typ`]: 'zauber' })).toBe('repeating_talentbaeume:-Nt1:g1_t1');
   });
 });
+
+describe('slotTypErlaubt (Fix-Runde 1)', () => {
+  const { slotTypErlaubt, talentSlots } = regeln;
+  const slots = talentSlots();
+  const slot = (key) => slots.find((s) => s.slot === key);
+  test('leer ist nie erlaubt, auch nicht mit leerem/fehlendem Typ', () => {
+    expect(slotTypErlaubt(slot('g1_t1'), 'leer')).toBe(false);
+    expect(slotTypErlaubt(slot('g3_t1'), 'leer')).toBe(false);
+    expect(slotTypErlaubt(slot('g1_t1'), '')).toBe(false);
+    expect(slotTypErlaubt(slot('g1_t1'), undefined)).toBe(false);
+  });
+  test('erlaubte Typen (Slot-Objekt und Slot-Key)', () => {
+    for (const t of ['boni', 'text', 'zauber']) expect(slotTypErlaubt(slot('g1_t1'), t)).toBe(true);
+    expect(slotTypErlaubt(slot('g5_t2'), 'zauber')).toBe(true);
+    expect(slotTypErlaubt(slot('g3_t4'), 'passiv')).toBe(true);
+    expect(slotTypErlaubt('g3_t1', 'passiv')).toBe(true);
+  });
+  test('nicht erlaubte Typen: passiv in Grad 1, zauber/boni/text in Grad 3, Unsinn', () => {
+    expect(slotTypErlaubt(slot('g1_t1'), 'passiv')).toBe(false);
+    expect(slotTypErlaubt(slot('g3_t1'), 'zauber')).toBe(false);
+    expect(slotTypErlaubt('g3_t1', 'boni')).toBe(false);
+    expect(slotTypErlaubt(slot('g1_t1'), 'quatsch')).toBe(false);
+  });
+  test('unbekannter Slot -> false', () => {
+    expect(slotTypErlaubt('g9_t9', 'zauber')).toBe(false);
+    expect(slotTypErlaubt(undefined, 'zauber')).toBe(false);
+  });
+  test('buffKurz / buffAnzeigenSoll', () => {
+    expect(regeln.buffKurz('', '2', '')).toBe('+2 Würfel');
+    expect(regeln.buffKurz('schaden', '0', '')).toBe('');
+    expect(regeln.buffKurz('sonstiges', '', 'Text')).toBe('Text');
+    const s = regeln.buffAnzeigenSoll({ 'repeating_gaben_-Ab_buff_wert': '1', kulturmerkmal_buff_art: 'erfolg', kulturmerkmal_buff_wert: '2' });
+    expect(s['repeating_gaben_-Ab_buff_anzeige']).toBe('+1 Würfel');
+    expect(s.kulturmerkmal_buff_anzeige).toBe('+2 Erfolge');
+  });
+});
