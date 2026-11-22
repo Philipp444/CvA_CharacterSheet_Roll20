@@ -24,7 +24,7 @@ wählen und den Inhalt von `build/cva.html` (HTML-Layout) sowie `build/cva.css`
 Roll20-Bereinigung gebaut (`build/sheet.json`: `"legacy": false`, CSS-Klassen ohne `sheet-`-Präfix); mit eingeschalteter
 Legacy-Option fehlen Layout und Sichtbarkeitsregeln.
 
-Wo die Option steht (laut [Roll20-Wiki](https://wiki.roll20.net/LCS), sofern vorhanden; die Oberfläche kann sich ändern):
+Wo die Option steht (laut Suchauszügen zum [Roll20-Wiki](https://wiki.roll20.net/LCS), nicht direkt abgerufen; sofern vorhanden; die Oberfläche kann sich ändern):
 Spielseite (Game Details) → **Settings** → **Game Settings** (Spieleinstellungen) → bei "Character Sheet Template"
 **Custom** wählen → das Kästchen **Legacy Sanitization** steht oberhalb der Felder für HTML-Layout und CSS-Styling.
 Es darf nicht angehakt sein. Bestehende Spiele hat Roll20 beim Einführen der neuen Bereinigung automatisch auf "an" gestellt;

@@ -12,11 +12,18 @@
     display: flex;
   }
 
-  // Feedback 21: Solange ein Overlay offen ist, wird der uebrige Bogen aus der Tab-Reihenfolge genommen
-  // (visibility:hidden; .cva-haupt steht NACH den Schaltern, siehe cva.pug), das Overlay bleibt sichtbar.
+  // Feedback 21 (Ruling R17): Solange ein Overlay offen ist, sind die bedienbaren Elemente des Bogens unsichtbar und damit
+  // aus der Tab-Reihenfolge genommen (.cva-haupt steht NACH den Schaltern, siehe cva.pug). Texte, Tabellen und Rahmen
+  // bleiben sichtbar (abgedunkelt hinter dem Overlay); das Overlay selbst ist nicht betroffen.
   .picker-offen[value='1'] ~ .cva-haupt,
   .panel-offen[value='1'] ~ .cva-haupt {
-    visibility: hidden;
+    input,
+    select,
+    textarea,
+    button,
+    a {
+      visibility: hidden;
+    }
   }
 
   .cva-picker,

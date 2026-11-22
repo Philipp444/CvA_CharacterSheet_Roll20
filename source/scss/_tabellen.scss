@@ -170,8 +170,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 2px;
-    padding: 3px 4px;
+    gap: 0 1px;
+    padding: 3px 3px;
   }
 
   // V3: Bei 1280px hat ein Block ca. 287px. Kopf und Zeilen teilen dieselben festen Spalten
@@ -195,7 +195,7 @@
   .fz-name {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     flex: 1 1 0;
     min-width: 0;
     white-space: nowrap;
@@ -257,40 +257,54 @@
     display: block;
   }
 
-  // Feedback 19: Pfeil vor dem Namen klappt die Anmerkung dieser Zeile auf. Die unsichtbare Checkbox liegt ueber
-  // Pfeil und Namen (Klick auf den Namen schaltet ebenfalls), Fokusrahmen am Pfeil.
+  // Feedback 19: Pfeil vor dem Namen klappt die Anmerkung dieser Zeile auf. Die Zeile ist ein Grid; die unsichtbare
+  // Checkbox liegt in derselben Zelle wie .fz-name (Pfeil + Name) und deckt genau diese ab. Fokusrahmen am Pfeil.
   .fz {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px 24px 24px 40px;
+    column-gap: 1px;
+    align-items: center;
     position: relative;
+
+    > * {
+      grid-row: 1;
+    }
+
+    > .fz-name,
+    > .fz-notiz-box {
+      grid-column: 1;
+    }
+
+    > .fz-notiz {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
   }
 
   .fz > .fz-notiz-box {
-    position: absolute;
-    top: 0;
-    left: 0;
     z-index: 1;
-    width: calc(100% - 140px);
-    height: 24px;
+    width: 100%;
+    height: 100%;
     margin: 0;
     opacity: 0;
     cursor: pointer;
   }
 
-  .fz > .ikon-arrow {
-    width: 10px;
-    height: 10px;
-    margin-right: 2px;
+  .fz-name .ikon-arrow {
+    width: 8px;
+    height: 8px;
     color: var(--cva-surface);
     opacity: 0.6;
     transform: rotate(-90deg);
     pointer-events: none;
   }
 
-  .fz > .fz-notiz-box:checked + .ikon-arrow {
+  .fz > .fz-notiz-box:checked + .fz-name .ikon-arrow {
     opacity: 1;
     transform: none;
   }
 
-  .fz > .fz-notiz-box:focus-visible + .ikon-arrow {
+  .fz > .fz-notiz-box:focus-visible + .fz-name .ikon-arrow {
     outline: 2px solid var(--cva-secondary);
     outline-offset: 2px;
   }

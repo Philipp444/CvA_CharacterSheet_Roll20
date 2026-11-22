@@ -1448,7 +1448,10 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
       expect(cb.getAttribute('type')).toBe('checkbox');
       expect(cb.getAttribute('aria-label')).toBe(`Anmerkung ${f.name} aufklappen`);
       expect(cb.getAttribute('title') || '').toBe('');
-      expect(cb.nextElementSibling.className).toMatch(/ikon-arrow/);
+      expect(cb.nextElementSibling.className).toMatch(/fz-name/);
+      expect(cb.nextElementSibling.firstElementChild.className).toMatch(/ikon-arrow/);
+      // Klickflaeche = Zelle von Pfeil + Name: Checkbox liegt VOR .fz-name und NACH dem Schalter-Bereich nichts
+      expect(cb.nextElementSibling.nextElementSibling.className).toBe('fz-schalter');
       expect(cb.parentElement.classList.contains('fz')).toBe(true);
       // Checkbox steht vor der Notiz und vor dem Namen (CSS ~)
       const notiz = cb.parentElement.querySelector(':scope > .fz-notiz');
@@ -1471,24 +1474,40 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     expect(cs.display).not.toBe('none');
     expect(cs.visibility).not.toBe('hidden');
     expect(lies('cva.css')).toMatch(/\.fz-notiz-box:focus-visible/);
+    // Klickflaeche ohne Pixelrechnung: Checkbox und Name teilen sich dieselbe Grid-Zelle, Schalter liegen in anderen Spalten
+    const gs = (s) => window.getComputedStyle(document.querySelector(s));
+    const cb2 = gs('.fz > .fz-notiz-box');
+    expect(cb2.width).toBe('100%');
+    expect(cb2.height).toBe('100%');
+    expect(cb2.gridColumnStart || cb2.gridColumn).toBe(gs('.fz > .fz-name').gridColumnStart || gs('.fz > .fz-name').gridColumn);
+    expect(lies('cva.css')).not.toMatch(/fz-notiz-box[^}]*calc\(/);
+    expect(gs('.fz').display).toBe('grid');
   });
 
   test('Panel/Picker per Tastatur (21): offen -> übriger Bogen visibility:hidden, Overlay sichtbar', () => {
     const { window, document } = roll20Dom();
     const vis = (s) => window.getComputedStyle(document.querySelector(s)).visibility;
     for (const [feld, overlay] of [['panel_offen', '.cva-panel'], ['picker_offen', '.cva-picker']]) {
-      expect(vis('.cva-kopf')).not.toBe('hidden');
-      expect(vis('.tabs__nav-item')).not.toBe('hidden');
+      expect(vis('.cva-kopf input[name="attr_stamina"]')).not.toBe('hidden');
+      expect(vis('.tabs__button')).not.toBe('hidden');
       const hidden = document.querySelector(`input[type="hidden"][name="attr_${feld}"]`);
       hidden.setAttribute('value', '1');
-      expect(vis('.cva-kopf'), feld).toBe('hidden');
-      expect(vis('.tabs__nav-item'), feld).toBe('hidden');
-      expect(vis('.cva-fertigkeiten'), feld).toBe('hidden');
+      // nur bedienbare Elemente unsichtbar; Text, Tabellen, Rahmen bleiben sichtbar
+      expect(vis('.cva-kopf'), feld).not.toBe('hidden');
+      expect(vis('.kopf-titel'), feld).not.toBe('hidden');
+      expect(vis('.kopf-ruestung th'), feld).not.toBe('hidden');
+      expect(vis('.fb-titel'), feld).not.toBe('hidden');
+      expect(vis('.cva-kopf input[name="attr_stamina"]'), feld).toBe('hidden');
+      expect(vis('.tabs__button'), feld).toBe('hidden');
+      expect(vis('.cva-fertigkeiten input[name="attr_athletik_fw"]'), feld).toBe('hidden');
+      expect(vis('.cva-fertigkeiten button'), feld).toBe('hidden');
+      expect(vis('.cva-fertigkeiten input[type="checkbox"]'), feld).toBe('hidden');
       expect(window.getComputedStyle(document.querySelector(overlay)).display).toBe('flex');
       expect(vis(`${overlay} .cva-knopf`), feld).not.toBe('hidden');
       expect(vis(`${overlay} input[type="checkbox"], ${overlay} input[type="number"]`), feld).not.toBe('hidden');
       hidden.setAttribute('value', '0');
-      expect(vis('.cva-kopf')).not.toBe('hidden');
+      expect(vis('.cva-kopf input[name="attr_stamina"]')).not.toBe('hidden');
+      expect(vis('.tabs__button')).not.toBe('hidden');
     }
   });
 
@@ -1544,10 +1563,19 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     expect(parseFloat(rechts.flexGrow)).toBeGreaterThan(0);
     expect(window.getComputedStyle(document.querySelector('.cva-kopf')).flexWrap).toBe('wrap');
     expect(window.getComputedStyle(document.querySelector('.kopf-leiste')).flexWrap).toBe('wrap');
+    // Regression (Controller-Messung): Rast/Initiative und Ruestung duerfen nie wachsen, sonst bricht die Leiste um
+    const rast = window.getComputedStyle(document.querySelector('.kopf-rast-init'));
+    expect(rast.flexGrow).toBe('0');
+    expect(rast.flexShrink).toBe('0');
+    expect(rast.flexBasis).toBe('100px');
     const rue = window.getComputedStyle(document.querySelector('.kopf-ruestung'));
-    expect(rue.width).not.toBe('300px');
-    expect(rue.maxWidth).not.toBe('300px');
-    expect(window.getComputedStyle(document.querySelector('.kopf-rast-init')).width).not.toBe('100px');
+    expect(rue.flexGrow).toBe('0');
+    expect(parseFloat(rue.maxWidth)).toBeLessThanOrEqual(360);
+    expect(parseFloat(rue.maxWidth)).toBeGreaterThanOrEqual(300);
+    // Summe der Leiste: 3x94 + 2x6 (Ressourcen) + Ruestung-Basis + Rast 100 + 2x16 Luecke muss in die linke Basis passen
+    const links = window.getComputedStyle(document.querySelector('.kopf-links'));
+    const summe = 294 + parseFloat(rue.flexBasis) + 100 + 32;
+    expect(summe).toBeLessThanOrEqual(parseFloat(links.flexBasis));
   });
 
   test('Doku (15, 17): README und Checkliste nennen den Ort der Legacy Sanitization', () => {
