@@ -8,7 +8,7 @@
 
     //- Volksmerkmal (fest): Name, Favorit, Beschreibung; "In den Chat" schickt Name + Beschreibung
     .ar-gruppe
-      .kt-titel Volksmerkmal:
+      .kt-titel(role='heading' aria-level='3') Volksmerkmal:
       section.ar-block.gb-volk
         .gb-kopf
           +text({name:'volksmerkmal_name'})(title='Volksmerkmal (Name)' aria-label='Volksmerkmal (Name)' placeholder='Volksmerkmal')
@@ -18,7 +18,7 @@
 
     //- Gaben-Liste: Typ passiv (Buff, Fertigkeit/en) oder text (nur Beschreibung + In den Chat)
     .ar-gruppe
-      .kt-titel Gaben:
+      .kt-titel(role='heading' aria-level='3') Gaben:
       section.ar-block.gb-gaben
         +fieldset({name:'gaben', trigger:favoritQuelle()})
           input.typ-wert(type='hidden' name='attr_typ' value='passiv')
@@ -48,12 +48,12 @@
 
     //- Kulturmerkmal (fest): Name, Favorit, Buff, Fertigkeit/en, Beschreibung
     .ar-gruppe
-      .kt-titel Kulturmerkmal:
+      .kt-titel(role='heading' aria-level='3') Kulturmerkmal:
       section.ar-block.gb-kultur
         .mg.gabe
           .mg-reihe
             .mg-z.mg-name
-              .mg-l Kulturmerkmal
+              .mg-l Name
               .mg-namefeld
                 +text({name:'kulturmerkmal_name'})(title='Kulturmerkmal (Name)' aria-label='Kulturmerkmal (Name)')
                 +favoritStern('kulturmerkmal_')

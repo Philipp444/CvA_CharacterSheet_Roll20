@@ -60,7 +60,7 @@ mixin ktWerte(beschriftung)
   .kt-links
     //- Waffen (Spiegel von repeating_waffen)
     section.kt-block
-      .kt-titel Waffen:
+      .kt-titel(role='heading' aria-level='3') Waffen:
       .ar-block.kt-spiegel
         .wz.wz-kopf
           .wz-z.wz-name Name
@@ -101,7 +101,7 @@ mixin ktWerte(beschriftung)
 
     //- Favoriten Gaben/Talente (Talente aller Baeume, Gaben, Kultur-/Volksmerkmal, Grundzauber)
     section.kt-block
-      .kt-titel Favoriten Gaben/Talente:
+      .kt-titel(role='heading' aria-level='3') Favoriten Gaben/Talente:
       .ar-block.kt-spiegel
         +ktKopf
         +fieldset({name:'favtalente'})
@@ -117,7 +117,7 @@ mixin ktWerte(beschriftung)
   .kt-rechts
     //- Standardzauber (eigene Liste dieses Tabs, editierbar)
     section.kt-block
-      .kt-titel Standardzauber:
+      .kt-titel(role='heading' aria-level='3') Standardzauber:
       .ar-block.kt-standard
         .sz.sz-kopf
           .sz-z.sz-name Name
@@ -157,7 +157,7 @@ mixin ktWerte(beschriftung)
 
     //- Ausruestung (Spiegel der Verbrauchsgegenstaende)
     section.kt-block
-      .kt-titel Ausrüstung:
+      .kt-titel(role='heading' aria-level='3') Ausrüstung:
       .ar-block.kt-spiegel
         .vz.vz-kopf
           .vz-z.vz-name Name
@@ -182,7 +182,7 @@ mixin ktWerte(beschriftung)
 
     //- Magische Gegenstaende (Spiegel aller vier Typen)
     section.kt-block
-      .kt-titel Magische Gegenstände:
+      .kt-titel(role='heading' aria-level='3') Magische Gegenstände:
       .ar-block.kt-spiegel
         +ktKopf
         +fieldset({name:'favmagisch'})

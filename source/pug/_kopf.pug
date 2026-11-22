@@ -14,14 +14,14 @@
       +ressource('mystik', 'Mystik (MY)', 'Mystik', 5)
       .kopf-box.kopf-verletzungen
         .kopf-wert
-          +number({name:'verletzungen', value:0, min:'0'})(title='Verletzungen' aria-label='Verletzungen')
+          +number({name:'verletzungen', value:0, min:'0'})(title='' aria-label='Verletzungen')
         .kopf-label Verletzungen
     table.kopf-ruestung
       tbody
         tr
           td.kopf-vw
             span VW
-            +number({name:'vw', value:1})(title='Verteidigungswert (VW)' aria-label='Verteidigungswert (VW)')
+            +number({name:'vw', value:1})(title='' aria-label='Verteidigungswert (VW)')
           th Beine
           th Arme
           th Torso
@@ -51,11 +51,11 @@
     .kopf-rast-init
       .kopf-box.kopf-rast
         .kopf-wert
-          +number({name:'rast_wert', value:3, min:'0'})(title='Rastwert' aria-label='Rastwert')
+          +number({name:'rast_wert', value:3, min:'0'})(title='' aria-label='Rastwert')
         +action({name:'rast', title:'Rast: Ressourcen auffüllen', class:'kopf-rast-knopf', trigger:{triggeredFuncs:['rastHalten']}})(aria-label='Rast: Ressourcen auffüllen') Rast
       .kopf-box.kopf-initiative
         .kopf-wert
-          +number({name:'initiative', value:6, trigger:{calculation:'berechneInitiative'}})(readonly title='Initiative' aria-label='Initiative')
+          +number({name:'initiative', value:6, trigger:{calculation:'berechneInitiative'}})(readonly title='' aria-label='Initiative')
         .kopf-label Initiative
 
 .kopf-rechts

@@ -7,9 +7,9 @@ mixin ressource(name, label, aria, start)
   - start = start || 0;
   .kopf-box.kopf-ressource
     .kopf-wert
-      +number({name:name, value:start})(title=aria + ' aktuell' aria-label=aria + ' aktuell')
+      +number({name:name, value:start})(title='' aria-label=aria + ' aktuell')
       span.kopf-trenner /
-      +number({name:name + '_max', value:start})(title=aria + ' Maximum' aria-label=aria + ' Maximum')
+      +number({name:name + '_max', value:start})(title='' aria-label=aria + ' Maximum')
     .kopf-label= label
 
 //- AP/CP-Zeile (Feedback 6): <kuerzel>_max (Zahl, beschriftet) + versteckter Spiegel desselben Attributs als CSS-Hook,
@@ -20,7 +20,7 @@ mixin kopfPunkte(kuerzel, label, aria, einzeln, anzahl, start)
     span.kopf-punkte-label= label
     label.kopf-punkte-max
       span.kopf-punkte-max-text max.
-      +number({name:kuerzel + '_max', value:start})(min='0' max=String(anzahl) title=aria + ' Maximum' aria-label=aria + ' Maximum')
+      +number({name:kuerzel + '_max', value:start})(min='0' max=String(anzahl) title='' aria-label=aria + ' Maximum')
     +hidden({name:kuerzel + '_max', value:start, class:'kopf-punkte-wert'})
     span.kopf-kaestchen
       - for (let i = 1; i <= anzahl; i++)

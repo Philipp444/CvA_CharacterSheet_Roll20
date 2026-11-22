@@ -252,7 +252,46 @@
     }
   }
 
-  .fb > .fb-anm:checked ~ .fb-zeilen .fz-notiz {
+  .fb > .fb-anm:checked ~ .fb-zeilen .fz-notiz,
+  .fz > .fz-notiz-box:checked ~ .fz-notiz {
     display: block;
+  }
+
+  // Feedback 19: Pfeil vor dem Namen klappt die Anmerkung dieser Zeile auf. Die unsichtbare Checkbox liegt ueber
+  // Pfeil und Namen (Klick auf den Namen schaltet ebenfalls), Fokusrahmen am Pfeil.
+  .fz {
+    position: relative;
+  }
+
+  .fz > .fz-notiz-box {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc(100% - 140px);
+    height: 24px;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .fz > .ikon-arrow {
+    width: 10px;
+    height: 10px;
+    margin-right: 2px;
+    color: var(--cva-surface);
+    opacity: 0.6;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  .fz > .fz-notiz-box:checked + .ikon-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .fz > .fz-notiz-box:focus-visible + .ikon-arrow {
+    outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
   }
 }

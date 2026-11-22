@@ -17,6 +17,9 @@
       .fb-zeilen
         each f in daten.FERTIGKEITEN.filter(x => x.attribut === attr.key)
           .fz
+            //- Feedback 19: Pfeil-Checkbox VOR Namen und Notiz (CSS ~); Klickflaeche reicht ueber Pfeil und Namen
+            +checkbox({name:f.key + '_notiz_offen', value:1, class:'fz-notiz-box'})(title='' aria-label='Anmerkung ' + f.name + ' aufklappen')
+            span.ikon.ikon-arrow(aria-hidden='true')
             .fz-name= f.name
             .fz-schalter
               +ikonSchalter(f.key + '_sterbewert', 'skull', 'Sterbewert ' + f.name)

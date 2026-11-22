@@ -35,9 +35,8 @@ const roll20Dom = ({ editmode = false } = {}) => {
   return { window: dom.window, document: d };
 };
 
-// Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt
-// dasselbe Attribut in mehreren Inputs). Leer, solange der Build keine
-// Eintraege nur mit Begruendung ergaenzen.
+// Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt dasselbe Attribut in mehreren Inputs).
+// Eintraege stehen hier nur mit Begruendung:
 // ap_max/cp_max (Feedback 6): Zahlenfeld + versteckter Spiegel desselben Attributs als CSS-Hook fuer die Kaestchen.
 const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max'];
 
@@ -1214,6 +1213,10 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
   test('editierbare Felder haben Unterlinie, schreibgeschützte nicht', () => {
     const { window, document } = roll20Dom();
     const frei = document.querySelector('.kopf-name input');
+    // Kapitel ist schreibgeschuetzt: weder Feldgrund noch Unterlinie (Feedback-Runde 1, Task 5)
+    const kapitel = window.getComputedStyle(document.querySelector('[name="attr_kapitel"]'));
+    expect(kapitel.boxShadow).not.toMatch(/inset/);
+    expect(kapitel.borderBottomWidth).not.toMatch(/^[1-9]/);
     const nur = document.querySelector('.kopf-ruestung input[readonly]');
     expect(window.getComputedStyle(frei).boxShadow).toMatch(/inset/);
     expect(window.getComputedStyle(nur).boxShadow).not.toMatch(/inset/);
@@ -1224,7 +1227,7 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
   test('Tabellentitel (.kt-titel) in Ausrüstung und Gaben', () => {
     const { document } = roll20Dom();
     const titel = (tab) => [...document.querySelectorAll(`.${tab} .kt-titel`)].map((e) => e.textContent.trim());
-    expect(titel('cva-ausruestung')).toEqual(['Waffen:', 'Rüstung:', 'Magische Gegenstände:', 'Verbrauchsgegenstände:', 'Geld:']);
+    expect(titel('cva-ausruestung')).toEqual(['Waffen:', 'Rüstung:', 'Magische Gegenstände:', 'Verbrauchsgegenstände:', 'Anderes:', 'Geld:']);
     expect(titel('cva-gaben')).toEqual(['Volksmerkmal:', 'Gaben:', 'Kulturmerkmal:']);
     // jeder Titel steht direkt vor seinem Block
     for (const g of document.querySelectorAll('.ar-gruppe'))
@@ -1430,5 +1433,132 @@ describe('Regeln und Datenfelder (Feedback 2, 5, 6, 7, 8, 11, 12)', () => {
       const quelle = n.replace(/\$x/g, '-MbeispielId').replace(/w$/, 'fertigkeit');
       expect(regeln.W_QUELLE_RX.test(quelle), quelle).toBe(true);
     }
+  });
+});
+
+// ---- Feedback-Runde 1, Task 5: Barrierefreiheit, Layout ----
+describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+
+  test('Anmerkung je Fertigkeit (19): Pfeil-Checkbox vor dem Namen, klappt nur diese Zeile auf', () => {
+    const d = doc();
+    for (const f of daten.FERTIGKEITEN) {
+      const cb = d.querySelector(`[name="attr_${f.key}_notiz_offen"]`);
+      expect(cb, f.key).not.toBeNull();
+      expect(cb.getAttribute('type')).toBe('checkbox');
+      expect(cb.getAttribute('aria-label')).toBe(`Anmerkung ${f.name} aufklappen`);
+      expect(cb.getAttribute('title') || '').toBe('');
+      expect(cb.nextElementSibling.className).toMatch(/ikon-arrow/);
+      expect(cb.parentElement.classList.contains('fz')).toBe(true);
+      // Checkbox steht vor der Notiz und vor dem Namen (CSS ~)
+      const notiz = cb.parentElement.querySelector(':scope > .fz-notiz');
+      expect(cb.compareDocumentPosition(notiz) & 4).toBeTruthy();
+    }
+  });
+
+  test('Anmerkung je Fertigkeit (19): CSS zeigt nur die Zeile mit gesetztem Pfeil, Zahnrad zeigt alle', () => {
+    const { window, document } = roll20Dom();
+    const anzeige = (k) => window.getComputedStyle(document.querySelector(`[name="attr_${k}_notiz"]`).closest('.fz-notiz')).display;
+    expect(anzeige('athletik')).toBe('none');
+    document.querySelector('[name="attr_athletik_notiz_offen"]').checked = true;
+    expect(anzeige('athletik')).toBe('block');
+    expect(anzeige('zaehigkeit')).toBe('none');
+    // Block-Zahnrad: alle Zeilen des Blocks
+    document.querySelector('[name="attr_staerke_anmerkungen"]').checked = true;
+    expect(anzeige('zaehigkeit')).toBe('block');
+    expect(anzeige('reflexe')).toBe('none');
+    const cs = window.getComputedStyle(document.querySelector('[name="attr_athletik_notiz_offen"]'));
+    expect(cs.display).not.toBe('none');
+    expect(cs.visibility).not.toBe('hidden');
+    expect(lies('cva.css')).toMatch(/\.fz-notiz-box:focus-visible/);
+  });
+
+  test('Panel/Picker per Tastatur (21): offen -> übriger Bogen visibility:hidden, Overlay sichtbar', () => {
+    const { window, document } = roll20Dom();
+    const vis = (s) => window.getComputedStyle(document.querySelector(s)).visibility;
+    for (const [feld, overlay] of [['panel_offen', '.cva-panel'], ['picker_offen', '.cva-picker']]) {
+      expect(vis('.cva-kopf')).not.toBe('hidden');
+      expect(vis('.tabs__nav-item')).not.toBe('hidden');
+      const hidden = document.querySelector(`input[type="hidden"][name="attr_${feld}"]`);
+      hidden.setAttribute('value', '1');
+      expect(vis('.cva-kopf'), feld).toBe('hidden');
+      expect(vis('.tabs__nav-item'), feld).toBe('hidden');
+      expect(vis('.cva-fertigkeiten'), feld).toBe('hidden');
+      expect(window.getComputedStyle(document.querySelector(overlay)).display).toBe('flex');
+      expect(vis(`${overlay} .cva-knopf`), feld).not.toBe('hidden');
+      expect(vis(`${overlay} input[type="checkbox"], ${overlay} input[type="number"]`), feld).not.toBe('hidden');
+      hidden.setAttribute('value', '0');
+      expect(vis('.cva-kopf')).not.toBe('hidden');
+    }
+  });
+
+  test('Ressourcen (18): genau eine sprechende Beschriftung, kein doppelter title', () => {
+    const d = doc();
+    const erwartet = {};
+    for (const [k, n] of [['stamina', 'Stamina'], ['fokus', 'Fokus'], ['lebenspunkte', 'Lebenspunkte'], ['mana', 'Mana'], ['mystik', 'Mystik']]) {
+      erwartet[k] = `${n} aktuell`;
+      erwartet[`${k}_max`] = `${n} Maximum`;
+    }
+    Object.assign(erwartet, { verletzungen: 'Verletzungen', vw: 'Verteidigungswert (VW)', rast_wert: 'Rastwert', initiative: 'Initiative' });
+    for (const [name, label] of Object.entries(erwartet)) {
+      const el = d.querySelector(`input[name="attr_${name}"]`);
+      expect(el, name).not.toBeNull();
+      expect(el.getAttribute('aria-label'), name).toBe(label);
+      expect(el.getAttribute('title') || '', name).toBe('');
+      expect(el.closest('label'), name).toBeNull();
+    }
+  });
+
+  test('AP/CP-Maximum (e): je genau ein Zahlenfeld und ein versteckter Spiegel', () => {
+    const d = doc();
+    for (const n of ['ap_max', 'cp_max']) {
+      expect(d.querySelectorAll(`input[type="number"][name="attr_${n}"]`)).toHaveLength(1);
+      expect(d.querySelectorAll(`input[type="hidden"][name="attr_${n}"]`)).toHaveLength(1);
+      expect(d.querySelectorAll(`[name="attr_${n}"]`)).toHaveLength(2);
+    }
+  });
+
+  test('Tabellentitel (a): alle .kt-titel sind Überschriften Ebene 3', () => {
+    const d = doc();
+    const alle = [...d.querySelectorAll('.kt-titel')];
+    expect(alle.length).toBeGreaterThanOrEqual(15);
+    for (const t of alle) {
+      expect(t.getAttribute('role'), t.textContent).toBe('heading');
+      expect(t.getAttribute('aria-level'), t.textContent).toBe('3');
+    }
+  });
+
+  test('Gaben (b): Kulturmerkmal-Titel nicht doppelt; Ausrüstung (c): Anderes als .kt-titel', () => {
+    const d = doc();
+    expect([...d.querySelectorAll('.gb-kultur .mg-l')].map((e) => e.textContent.trim())).not.toContain('Kulturmerkmal');
+    expect(d.querySelector('.anderes-titel')).toBeNull();
+    const t = [...d.querySelectorAll('.cva-ausruestung .kt-titel')].find((e) => e.textContent.trim() === 'Anderes:');
+    expect(t).toBeTruthy();
+    expect(t.parentElement.classList.contains('ar-gruppe')).toBe(true);
+  });
+
+  test('Fluides Layout (16): keine festen Breiten von 466/300/100 px im Kopf, Kopf umbricht', () => {
+    const { window, document } = roll20Dom();
+    const rechts = window.getComputedStyle(document.querySelector('.kopf-rechts'));
+    expect(rechts.flexBasis).not.toBe('466px');
+    expect(parseFloat(rechts.flexGrow)).toBeGreaterThan(0);
+    expect(window.getComputedStyle(document.querySelector('.cva-kopf')).flexWrap).toBe('wrap');
+    expect(window.getComputedStyle(document.querySelector('.kopf-leiste')).flexWrap).toBe('wrap');
+    const rue = window.getComputedStyle(document.querySelector('.kopf-ruestung'));
+    expect(rue.width).not.toBe('300px');
+    expect(rue.maxWidth).not.toBe('300px');
+    expect(window.getComputedStyle(document.querySelector('.kopf-rast-init')).width).not.toBe('100px');
+  });
+
+  test('Doku (15, 17): README und Checkliste nennen den Ort der Legacy Sanitization', () => {
+    const lesen = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+    for (const p of ['README.md', 'docs/roll20-testcheckliste.md']) {
+      const t = lesen(p);
+      expect(t, p).toMatch(/Legacy Sanitization/);
+      expect(t, p).toMatch(/Game Settings|Spieleinstellungen/);
+    }
+    const check = lesen('docs/roll20-testcheckliste.md');
+    expect(check).not.toMatch(/Quelle löschen, während das Panel offen ist/);
+    expect(check).toMatch(/Maus verfolgen/);
   });
 });

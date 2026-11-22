@@ -50,12 +50,12 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 
 Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüfbar.
 
-- [ ] **Logo (10):** oben links neben "Chroniken von Arvenis" erscheint das Logo (kein leerer Platz, kein Bildsymbol).
-- [ ] **Löschen über "Modify" (14):** In Waffen, Grundzauber, Gaben, Verbrauchsgegenstände, Magische Gegenstände und Standardzauber "Modify" klicken, dann den roten Löschknopf einer Zeile: Die Zeile wird gelöscht; kein Zahnrad, Stern oder Buff-Zahnrad schaltet dabei um. Verschieben (≡) funktioniert. Nach "Done" sind Zahnräder und Sterne wieder klickbar.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Logo (10):** oben links neben "Chroniken von Arvenis" erscheint das Logo (kein leerer Platz, kein Bildsymbol).
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Löschen über "Modify" (14):** In Waffen, Grundzauber, Gaben, Verbrauchsgegenstände, Magische Gegenstände und Standardzauber "Modify" klicken, dann den roten Löschknopf einer Zeile: Die Zeile wird gelöscht; kein Zahnrad, Stern oder Buff-Zahnrad schaltet dabei um. Verschieben (≡) funktioniert. Nach "Done" sind Zahnräder und Sterne wieder klickbar.
 - [ ] **Attribut → GW (9):** Bei einem großen Charakter (mindestens 5 Talentbäume, 10 Waffen) Stärke ändern: alle 9 GW des Blocks, Traglast und das W aller Waffen/Talente/Zauber mit diesen Fertigkeiten ziehen sofort nach; Geschick ändern: Initiative zieht nach. Browser-Konsole (Sheet Sandbox) zeigt kein "Maximum call stack size exceeded".
 - [ ] **Bestehender Charakter (9):** Einen vor diesem Update angelegten Charakter öffnen: GW, W, Initiative und Traglast stimmen (der Bogen rechnet sie beim Öffnen neu).
-- [ ] **Buff-Zahnrad (3):** Bei einer Gabe (Typ Passiv) und beim Kulturmerkmal öffnet ein Klick auf das Zahnrad im Buff-Feld die Felder Art/Wert/Text; zweiter Klick schließt sie.
-- [ ] **Picker bei Gaben (3, Jannick):** Zahnrad "Fertigkeiten auswählen" einer Gabe öffnet den Picker; bereits gewählte Fertigkeiten sind gold gefüllt; "Übernehmen" schreibt die Auswahl in die Gabe.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Buff-Zahnrad (3):** Bei einer Gabe (Typ Passiv) und beim Kulturmerkmal öffnet ein Klick auf das Zahnrad im Buff-Feld die Felder Art/Wert/Text; zweiter Klick schließt sie.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Picker bei Gaben (3, Jannick):** Zahnrad "Fertigkeiten auswählen" einer Gabe öffnet den Picker; bereits gewählte Fertigkeiten sind gold gefüllt; "Übernehmen" schreibt die Auswahl in die Gabe.
 
 ## Feedback-Runde 1: Gestaltung und Bedienbarkeit (Task 2)
 
@@ -79,23 +79,32 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [ ] **Charakterbild (11):** Im Bio-Tab gibt es kein Bildfeld und keinen Platzhalter mehr; "Aussehen" nutzt die volle Breite.
 - [ ] **Ausgezeichnet ab (12):** Panel zeigt "Ausgezeichnet ab (Erfolge)" mit 4. Auf 3 setzen und würfeln: 3 gewürfelte Erfolge ergeben "Ausgezeichneter Erfolg". Beim nächsten Öffnen steht wieder 4. Weißer Würfel: immer ab 4. Nicht erprobte Waffe: nie ausgezeichnet.
 
+## Feedback-Runde 1: Barrierefreiheit und Layout (Task 5)
+
+- [ ] **Anmerkung je Fertigkeit (19):** Pfeil vor dem Fertigkeitsnamen klappt nur die Anmerkung dieser Zeile auf; Klick auf den Namen tut dasselbe; zweiter Klick schließt. Das Zahnrad im Blockkopf zeigt weiterhin alle Anmerkungen des Blocks. Mit Tab erreichbar: goldener Fokusrahmen am Pfeil, Leertaste klappt auf. Zahlenfelder und Würfelknöpfe der Zeile bleiben klickbar (der Klickbereich des Pfeils überdeckt sie nicht).
+- [ ] **Overlay per Tastatur (21):** Fertigkeit per Tab zum goldenen Würfel, Enter: der nächste Tab-Druck landet im Panel, nicht im Bogen dahinter; Tab läuft durch Panel-Felder, "Würfeln" und "Abbrechen". Danach ist der Bogen wieder per Tab erreichbar. Dasselbe mit dem Fertigkeiten-Picker (Zahnrad einer Gabe). Risiko: Panel und Picker stehen jetzt vor dem Bogeninhalt im HTML; bitte prüfen, dass sie weiter mittig und normal aussehen.
+- [ ] **Screenreader Ressourcen (18):** NVDA: Tab auf ST, FO, LP, MA, MY (aktuell und Maximum), Verletzungen, VW, Rastwert, Initiative: Name und Wert werden je einmal vorgelesen (z. B. "Stamina aktuell, 5"), nicht doppelt. Hinweis: Vorlesen beim **Mausüberfahren** hängt von der Einstellung des Screenreaders ab (NVDA: "Maus verfolgen" bzw. "Mouse tracking" einschalten); die Felder lesen ihren Wert beim Fokussieren vor und haben bewusst keinen Tooltip (title) mehr.
+- [ ] **Tabellentitel:** "Waffen:", "Rüstung:" usw. werden vom Screenreader als Überschrift Ebene 3 gelesen (NVDA: Taste H). Im Gaben-Tab gibt es keinen doppelten Titel "Kulturmerkmal" mehr (die Beschriftung im Block heißt "Name"); "Anderes:" im Ausrüstungs-Tab sieht aus wie die anderen Titel.
+- [ ] **Flüssiges Layout (16):** Bogen-Fenster in Roll20 maximieren bzw. aufziehen: der Bogen wächst mit. Bei ca. 900 px Breite bleibt alles benutzbar; der Kopf bricht um (Charakterdaten unter Titel und Ressourcen), nichts überlappt (auch nicht die Bio-Spalte). Prüfen bei 900, 1280 und 1700 px. Hinweis: Umbrüche der Tabs (z. B. 2x2 Blöcke unter 1100 px) richten sich nach der Breite des Browserfensters, nicht des Dialogs.
+- [ ] **Kapitel (Carry-over):** Das schreibgeschützte Feld Kapitel hat keine Unterlinie und keinen helleren Grund, wie alle schreibgeschützten Felder.
+
 ## Allgemein (vor allem anderen)
 
 - [x] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.
-- [x] In den Einstellungen des Custom-Bogens ist **"Legacy Sanitization" ausgeschaltet** (der Bogen nutzt `"legacy": false`, CSS ohne `sheet-`-Präfix). Gegenprobe: mit eingeschalteter Option fehlen Layout und Tabs.
+- [ ] **Legacy Sanitization ausgeschaltet (15):** Fundort in Roll20 (laut Roll20-Wiki; die Oberfläche kann sich ändern): Spielseite (Game Details) → "Settings" → "Game Settings" → "Character Sheet Template" auf "Custom" stellen → das Kästchen "Legacy Sanitization" steht oberhalb der Felder für HTML-Layout und CSS. Es darf **nicht angehakt** sein (der Bogen nutzt `"legacy": false`, CSS ohne `sheet-`-Präfix). Ob neue Custom-Bögen es standardmäßig an- oder ausgeschaltet haben, ist nicht belegt (bestehende Spiele hat Roll20 beim Einführen automatisch auf "an" gesetzt), daher immer nachsehen. Gegenprobe: mit angehaktem Kästchen fehlen Layout und Tabs. Fehlt das Kästchen, bitte melden (Screenshot der Einstellungsseite). Quelle: https://wiki.roll20.net/LCS
 - [x] Neuen Charakter anlegen, Bogen schließen und wieder öffnen: alle Werte bleiben erhalten, zuletzt gewählter Tab bleibt aktiv.
 - [x] Bestehenden Charakter (mit EP, Favoriten, Talentbäumen) öffnen: Heldenchronik-Stufe stimmt zu den EP, Favoriten-Spiegel im Kampf-Tab stimmt, Unter-Tab im Talente-Tab ist gültig.
 - [x] Schrift Inter ist geladen (kein Serifen-Ersatz). Risiko: Der Bogen lädt Inter über `@import` von fonts.googleapis.com; ist Roll20 offline oder blockiert das, erscheint die Ersatzschrift (sans-serif). Layout bricht dabei nicht um.
 
 ## Kopfbereich
 
-- [x] Alle fünf Ressourcen (ST, FO, LP, MA, MY) als "aktuell / Maximum" eintragbar; "Lebenspunkte (LP)" steht einzeilig in seiner Box, der Kopf überlappt die Bio-Spalte nicht (Fenster 1280 px breit).
+- [x] Alle fünf Ressourcen (ST, FO, LP, MA, MY) als "aktuell / Maximum" eintragbar; "Lebenspunkte (LP)" steht einzeilig in seiner Box, der Kopf überlappt nichts (Fenster 900, 1280 und maximiert prüfen).
 - [x] Verletzungen, VW (Standard 1), Rastwert (Standard 3), Initiative (berechnet, schreibgeschützt) sind sichtbar.
 - [x] Initiative = GW Reflexe + GW Wahrnehmung; ändert sich mit FW und Attribut.
 - [ ] Rüstungstabelle im Kopf zeigt SR, Krit und Notiz **je Zone** (Beine, Arme, Torso, Kopf) aus dem Ausrüstungs-Tab (nicht editierbar); Änderung im Ausrüstungs-Tab zieht sofort nach. (Neu prüfen: Feedback 8.)
 - [x] Rast-Knopf: ST/FO/LP/MA/MY steigen um den Rastwert, gedeckelt auf das Maximum; Chat zeigt die Meldung.
 - [ ] Name, Spezies, Beruf, Kultur, EP (aktuell/gesamt) eintragbar; Kapitel ist schreibgeschützt und zeigt die Heldenchronik-Stufe (Feedback 5). AP- und CP-Kästchen (Anzahl = "max."-Feld) lassen sich abhaken und bleiben gespeichert. (Neu prüfen: Feedback 5 und 6.)
-- [ ] Logo wird oben links angezeigt (jetzt als CSS-Hintergrund statt `<img>`, Feedback 10).
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Logo wird oben links angezeigt (jetzt als CSS-Hintergrund statt `<img>`, Feedback 10).
 - [x] Haupt-Tab-Leiste: sechs gleich breite Reiter, Beschriftungen zentriert, aktiver Reiter gold; nur der Inhalt des aktiven Tabs sichtbar. Reiter lassen sich per Tastatur (Tab/Enter) bedienen.
 
 ## Fertigkeiten-Tab
@@ -104,7 +113,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [ ] GW = FW + Attributwert des Blocks; Änderung des Attributs (Blockkopf) oder des FW aktualisiert sofort den GW (schreibgeschützt). (Neu prüfen: Attribut-Verdrahtung geändert, siehe Feedback-Runde 1.)
 - [x] Schalter Sterbewert (Totenkopf), Ausbildung (Hammer), Prägung (Buch): Klick schaltet an/aus (Icon wird hell), per Tastatur bedienbar.
 - [x] Weißer Würfel: würfelt GW ohne Modifikatoren, Chat zeigt das Template. Goldener Würfel: öffnet das Wurf-Panel (siehe dort).
-- [x] Zahnrad im Blockkopf blendet die Anmerkungsfelder der Zeilen ein/aus; Anmerkungen bleiben gespeichert.
+- [x] Zahnrad im Blockkopf blendet die Anmerkungsfelder aller Zeilen des Blocks ein/aus; Anmerkungen bleiben gespeichert. Pfeil vor dem Namen: siehe "Barrierefreiheit und Layout (Task 5)".
 - [x] Athletik/Zähigkeit ändern: Traglast (Ausrüstung) zieht nach. Reflexe/Wahrnehmung ändern: Initiative zieht nach.
 
 ## Ausrüstung-Tab
@@ -140,7 +149,7 @@ Siehe Abschnitt "Talente-Tab (Task 9)" oben. Zusätzlich:
 ## Fertigkeiten-Picker (Overlay)
 
 - [x] Zahnrad "Fertigkeiten auswählen" (Gabe, Glyphe, Relikt, Boni/Passiv-Talent, Kulturmerkmal) öffnet das Overlay mit 36 Fertigkeiten, gegliedert nach Attribut, plus "alle".
-- [ ] Bereits gewählte Fertigkeiten sind vorangehakt (goldene Füllung). "Übernehmen" schreibt die Liste in die Zeile (Anzeige "Seefahrt & Fischen, Wuchtwaffen" bzw. "alle Fertigkeiten"); "Abbrechen" ändert nichts.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Bereits gewählte Fertigkeiten sind vorangehakt (goldene Füllung). "Übernehmen" schreibt die Liste in die Zeile (Anzeige "Seefahrt & Fischen, Wuchtwaffen" bzw. "alle Fertigkeiten"); "Abbrechen" ändert nichts.
 - [x] Zeile löschen, während der Picker offen ist, dann "Übernehmen": keine Geisterzeile.
 - [x] Overlay deckt den Bogen ab, Schrift ist Inter.
 
@@ -152,7 +161,7 @@ Siehe Abschnitt "Talente-Tab (Task 9)" oben. Zusätzlich:
 - [x] Bonus-Erfolge, Schadensbonus, SG: im Chat sichtbar (SG nur wenn ungleich 1); positive Bonus-Erfolge zählen nur bei gelungener Probe, negative (z. B. ein angehakter "-1 Erfolg"-Buff oder -1 im Feld) ziehen immer ab und können die Probe misslingen lassen (Gesamt mindestens 0).
 - [x] Boni-Talent mit Kosten: nur angehakt werden Kosten abgezogen. RP-Kosten: Ressourcenauswahl erscheint nur, wenn RP tatsächlich abgezogen würden; Auswahl "Nicht abziehen" lässt Ressourcen unverändert (Template: "n RP (nicht abgezogen)").
 - [x] "Abbrechen": kein Wurf, keine Kosten, Panel zu, beim nächsten Öffnen sind die Mods wieder leer.
-- [ ] Panel auf einer Spiegelzeile im Kampf-Tab: öffnet das Panel der Quelle. Quelle löschen, während das Panel offen ist: Hinweis statt Wurf.
+- [x] Panel auf einer Spiegelzeile im Kampf-Tab: öffnet das Panel der Quelle. (Das Löschen der Quelle bei offenem Panel ist nicht prüfbar: das Panel deckt den Bogen bewusst ab, Feedback 17.)
 - [x] Nicht würfelbare Einträge (nicht erlerntes Talent): Hinweis "Nicht würfelbar" im Chat, Panel bleibt zu.
 - [x] Schrift im Panel ist Inter (keine Serifen in den kleinen Beschriftungen).
 
@@ -166,20 +175,20 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 ## Roll-Template (Chat)
 
-- [ ] **Design kommt an (Feedback 4):** Jeder Wurf erscheint im Chat als dunkelblauer Kasten mit abgerundeten Ecken: Name groß und weiß, darunter (nur bei Einträgen mit eigener Fertigkeit) die Fertigkeit, Erfolge-Kasten mit weißem Rand (große Zahl, darunter "Erfolg"/"Erfolge"), Ergebnis-Kasten mit weißem Rand. Keine gelbe Inline-Roll-Box um die Erfolgszahl. Kommt nur Klartext an: im Chat per Rechtsklick "Untersuchen" prüfen, wie die Klassen heißen (`cva-roll…` oder `sheet-cva-roll…`, beide sind abgedeckt; `sheet-sheet-…` wäre ein Fehler) und ob in den Entwicklertools Regeln `.sheet-rolltemplate-cva .cva-roll` bzw. `.sheet-cva-roll` greifen, und melden.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Design kommt an (Feedback 4):** Jeder Wurf erscheint im Chat als dunkelblauer Kasten mit abgerundeten Ecken: Name groß und weiß, darunter (nur bei Einträgen mit eigener Fertigkeit) die Fertigkeit, Erfolge-Kasten mit weißem Rand (große Zahl, darunter "Erfolg"/"Erfolge"), Ergebnis-Kasten mit weißem Rand. Keine gelbe Inline-Roll-Box um die Erfolgszahl. Kommt nur Klartext an: im Chat per Rechtsklick "Untersuchen" prüfen, wie die Klassen heißen (`cva-roll…` oder `sheet-cva-roll…`, beide sind abgedeckt; `sheet-sheet-…` wäre ein Fehler) und ob in den Entwicklertools Regeln `.sheet-rolltemplate-cva .cva-roll` bzw. `.sheet-cva-roll` greifen, und melden.
 - [ ] Je Ergebnis erscheint der passende Kasten: Erfolg, Fehlschlag, Ausgezeichneter Erfolg, Kritischer Fehlschlag (Doppelfall: beide). Optik gleicht den Figma-Frames `Roll-Template-*`.
 - [ ] **Würfelsymbole (Feedback 4):** Unter dem Erfolge-Kasten stehen in einem umrandeten Kasten alle Würfel als Würfelzeichen (⚀–⚅), zuerst die Erfolgswürfel in Gold, dann die übrigen in Weiß (mit Prägung/Ausbildung/Sterbewert zählt die 5 als Erfolg und ist gold). Ohne Erfolgswürfel nur weiße Würfel, kein "0". Wurf mit 0 Würfeln: kein Würfelkasten. Die Zeichen sind gut lesbar groß (bei fehlender Systemschrift erscheinen Kästchen: bitte melden, mit Browser/Betriebssystem).
 - [ ] **Name nur einmal (Feedback 13):** Fertigkeitswurf (weißer oder goldener Würfel bei Athletik) zeigt "Athletik" nur als Namen, ohne zweite Zeile "Athletik". Waffe/Zauber zeigen weiterhin Name und darunter die Fertigkeit.
 - [x] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip). Auf den Würfelsymbolen erscheint kein Tooltip.
 - [x] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS und nur bei gelungener Probe; misslungen: keine Schadenszeile), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
-- [x] Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
+- [ ] **ERNEUT PRÜFEN (Entity-Escaping):** Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
 - [x] Hinweis-Templates ("Eintrag nicht mehr vorhanden", "Nicht würfelbar", "Keine Verwendungen übrig") erscheinen ohne Würfel.
 
 ## Barrierefreiheit
 
-- [ ] Tabulator durch den Bogen: alle Felder, Schalter, Sterne, Zahnräder und Würfelknöpfe sind fokussierbar; der goldene Fokusrahmen ist sichtbar.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Tabulator durch den Bogen: alle Felder, Schalter, Sterne, Zahnräder und Würfelknöpfe sind fokussierbar; der goldene Fokusrahmen ist sichtbar.
 - [x] Mit Screenreader (z. B. NVDA): Eingabefelder und Knöpfe werden mit Beschriftung vorgelesen ("Athletik würfeln", "Prägung Athletik", "Fertigkeiten auswählen").
-- [ ] Kontrast: Text auf dunklem Grund gut lesbar.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Kontrast: Text auf dunklem Grund gut lesbar.
 
 ## Roll20-Laufzeitrisiken (bitte gezielt prüfen)
 
@@ -193,8 +202,8 @@ Diese Punkte lassen sich nur im echten Roll20 klären; bei Abweichung bitte meld
 - [x] **W-Neuberechnung nach GW-Änderung**: bei vielen Zeilen (mehr als 20 Waffen/Talente) bleibt der Bogen bedienbar.
 - [x] **"all"-Handler und Spiegel**: Umbenennen einer favorisierten Quelle (Waffe, Talent, Gabe) aktualisiert den Spiegel; Konsole ohne Fehler.
 - [x] **Neue Spiegelzeilen und Panel-Zeilen**: Beim Öffnen mit vielen Favoriten kein spürbarer Ruckler und keine Fehler in der Browser-Konsole beim Öffnen mit vielen Favoriten.
-- [ ] **Buff-Anzeige bei bestehenden Zeilen**: Nach dem Öffnen des Bogens zeigen auch ältere Zeilen (Gaben, Magisch, Talent-Slots, Kulturmerkmal) die Kurzanzeige ("+1 Würfel").
-- [ ] **Entity-Escaping im Chat**: siehe Roll-Template.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Buff-Anzeige bei bestehenden Zeilen**: Nach dem Öffnen des Bogens zeigen auch ältere Zeilen (Gaben, Magisch, Talent-Slots, Kulturmerkmal) die Kurzanzeige ("+1 Würfel").
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Entity-Escaping im Chat**: siehe Roll-Template.
 
 ## Bewusste Abweichungen vom Figma
 

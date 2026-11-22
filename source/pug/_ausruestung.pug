@@ -4,7 +4,7 @@
   .ar-links
     //- Waffen
     .ar-gruppe
-      .kt-titel Waffen:
+      .kt-titel(role='heading' aria-level='3') Waffen:
       section.ar-block.waffen
         .wz.wz-kopf
           .wz-z.wz-name Name
@@ -57,7 +57,7 @@
 
     //- Ruestung (fest, vier Zonen)
     .ar-gruppe
-      .kt-titel Rüstung:
+      .kt-titel(role='heading' aria-level='3') Rüstung:
       section.ar-block.ruestung
         .rz.rz-kopf
           .rz-z.rz-zone Zone
@@ -102,7 +102,7 @@
 
     //- Magische Gegenstaende
     .ar-gruppe
-      .kt-titel Magische Gegenstände:
+      .kt-titel(role='heading' aria-level='3') Magische Gegenstände:
       section.ar-block.magisch
         +fieldset({name:'magisch', trigger:favoritQuelle()})
           //- Versteckter Typ-Spiegel: CSS blendet die passenden Spalten je Typ ein
@@ -169,7 +169,7 @@
   .ar-mitte
     //- Verbrauchsgegenstaende
     .ar-gruppe
-      .kt-titel Verbrauchsgegenstände:
+      .kt-titel(role='heading' aria-level='3') Verbrauchsgegenstände:
       section.ar-block.verbrauch
         .vz.vz-kopf
           .vz-z.vz-name Name
@@ -189,12 +189,13 @@
             .vz-beschr
               +text({name:'beschreibung'})(title='Beschreibung' aria-label='Beschreibung' placeholder='Beschreibung')
     //- Anderes
-    section.ar-block.anderes
-      .anderes-titel Anderes
-      +textarea({name:'anderes'})(title='Anderes' aria-label='Anderes')
+    .ar-gruppe
+      .kt-titel(role='heading' aria-level='3') Anderes:
+      section.ar-block.anderes
+        +textarea({name:'anderes'})(title='Anderes' aria-label='Anderes')
 
   .ar-rechts
-    .kt-titel Geld:
+    .kt-titel(role='heading' aria-level='3') Geld:
     each m in [['ruki','Ruki (Bronze)'],['dalsin','Dalsin (Silber)'],['tolvar','Tolvar (Gold)']]
       .geld-box
         +number({name:m[0], value:0})(title=m[1] aria-label=m[1])
