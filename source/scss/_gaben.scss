@@ -59,9 +59,8 @@
       text-align: center;
     }
 
-    input[type='checkbox'] {
-      width: auto;
-    }
+    // Keine Checkbox-Breite hier setzen: `width: auto` schlug die feste Breite des Buff-Zahnrads (.buff-z > .buff-edit)
+    // und machte die unsichtbare Checkbox 0 px breit (Feedback 3, Zahnrad reagierte nicht).
   }
 
   .gb-links,

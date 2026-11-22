@@ -1150,3 +1150,50 @@ describe('Finale Fix-Runde', () => {
     expect(vm.runInContext("textDatenLaden('repeating_talentbaeume:-MbQ1xAbC:g5_t4', __attrs)", b.ctx)).toBeNull();
   });
 });
+
+// Feedback 3 / Jannick: Buff-Zahnrad und Fertigkeiten-Picker bei Gaben und Kulturmerkmal.
+describe('Gaben und Kulturmerkmal: Buff-Zahnrad und Picker (Feedback 3)', () => {
+  const start = async (attrs) => {
+    const b = bogenLaden({ attrs });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+
+  test('Picker einer Gabe (gemischtgeschriebene Row-ID): öffnet vorangehakt, übernimmt Liste und Anzeige', async () => {
+    const G = 'repeating_gaben_-MgAbC1xYz_';
+    const b = await start({ [`${G}name`]: 'Kraftprotz', [`${G}typ`]: 'passiv', [`${G}fertigkeiten`]: 'athletik,musik' });
+    await klick(b, `${G}picker-oeffnen`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.picker_ziel).toBe(`${G}fertigkeiten`);
+    expect(Number(b.werte.picker_offen)).toBe(1);
+    expect(Number(b.werte.picker_athletik)).toBe(1);
+    expect(Number(b.werte.picker_musik)).toBe(1);
+    expect(Number(b.werte.picker_raufen_ringen)).toBe(0);
+    b.werte.picker_musik = '0';
+    b.werte.picker_raufen_ringen = '1';
+    await klick(b, 'picker-uebernehmen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${G}fertigkeiten`]).toBe('athletik,raufen_ringen');
+    expect(b.werte[`${G}fertigkeiten_anzeige`]).toBe('Athletik, Raufen & Ringen');
+    expect(Number(b.werte.picker_offen)).toBe(0);
+  });
+
+  test('Picker des Kulturmerkmals: öffnet vorangehakt', async () => {
+    const b = await start({ kulturmerkmal_name: 'Seefahrer', kulturmerkmal_fertigkeiten: 'alle' });
+    await klick(b, 'kulturmerkmal-picker-oeffnen');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.picker_ziel).toBe('kulturmerkmal_fertigkeiten');
+    expect(Number(b.werte.picker_alle)).toBe(1);
+  });
+
+  test('Buff-Zahnrad (reine CSS-Checkbox) umschalten: kein Fehler, keine Nebenwirkung', async () => {
+    const G = 'repeating_gaben_-MgAbC1xYz_';
+    const b = await start({ [`${G}name`]: 'Kraftprotz', [`${G}buff_wert`]: '1', kulturmerkmal_name: 'K' });
+    await aendern(b, `${G}buff_bearbeiten`, '1');
+    await aendern(b, 'kulturmerkmal_buff_bearbeiten', '1');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte[`${G}buff_wert`]).toBe('1');
+    expect(b.werte[`${G}buff_bearbeiten`]).toBe('1');
+    expect(b.werte.kulturmerkmal_buff_bearbeiten).toBe('1');
+  });
+});

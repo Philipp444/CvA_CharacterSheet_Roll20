@@ -980,3 +980,65 @@ describe('Roll20-Modify-Modus: Löschknopf frei (Feedback 14)', () => {
     }
   });
 });
+
+// Feedback 3 / Jannick: Buff-Zahnrad bei Gaben und Kulturmerkmal reagierte nicht. Ursache: `.cva-gaben
+// input[type=checkbox] { width: auto }` schlug `.buff-z > .buff-edit { width: 14px }`; K-Scaffold setzt fuer Checkboxen
+// appearance:none und min-width: var(--checkboxWidth) (nicht definiert) -> die unsichtbare Checkbox war 0 px breit.
+describe('Buff-Zahnrad und Picker bei Gaben/Kulturmerkmal (Feedback 3)', () => {
+  const BUFF_ORTE = {
+    Gabe: '.gb-gaben .repitem .buff-z',
+    Kulturmerkmal: '.gb-kultur .buff-z',
+    'Magischer Gegenstand': '.magisch .repitem .buff-z',
+    Talent: '.repeating_talentbaeume + .repcontainer .buff-z, .tl-baum .repitem .buff-z',
+  };
+
+  test('Buff-Zahnrad-Checkbox hat überall eine feste Klickfläche (deckt das Zahnrad, mind. 14 px)', () => {
+    const { window, document } = roll20Dom();
+    for (const [ort, sel] of Object.entries(BUFF_ORTE)) {
+      const zelle = document.querySelector(sel);
+      expect(zelle, ort).not.toBeNull();
+      const cs = window.getComputedStyle(zelle.querySelector(':scope > .buff-edit'));
+      const zahn = window.getComputedStyle(zelle.querySelector(':scope > .buff-zahn'));
+      expect(cs.position, ort).toBe('absolute');
+      // Klickflaeche deckt das Zahnrad mindestens ab (Talente: 16 px aus .cva-talente input[type=checkbox])
+      expect(parseFloat(cs.width), ort).toBeGreaterThanOrEqual(parseFloat(zahn.width));
+      expect(parseFloat(cs.height), ort).toBeGreaterThanOrEqual(parseFloat(zahn.height));
+      expect(parseFloat(cs.width), ort).toBeGreaterThanOrEqual(14);
+    }
+  });
+
+  test('jede unsichtbare Overlay-Checkbox hat Breite und Höhe (keine 0-px-Klickfläche)', () => {
+    const { window, document } = roll20Dom();
+    const fehler = [];
+    for (const cb of document.querySelectorAll('input[type="checkbox"]')) {
+      if (cb.closest('fieldset')) continue; // Vorlagen, Roll20 rendert die Kopien in .repcontainer
+      const cs = window.getComputedStyle(cb);
+      if (cs.position !== 'absolute' || cs.opacity !== '0') continue;
+      if (cs.width === 'auto' || cs.height === 'auto') fehler.push(`${cb.getAttribute('name')}: ${cs.width} x ${cs.height}`);
+    }
+    expect(fehler).toEqual([]);
+  });
+
+  test('Buff-Zahnrad toggelt die Bearbeitungsfelder (Checkbox steht vor ihren Geschwistern)', () => {
+    const { window, document } = roll20Dom();
+    for (const [ort, sel] of Object.entries(BUFF_ORTE)) {
+      const zelle = document.querySelector(sel);
+      const cb = zelle.querySelector(':scope > .buff-edit');
+      const felder = zelle.querySelector(':scope > .buff-bearbeiten');
+      expect(felder, ort).not.toBeNull();
+      expect(cb.compareDocumentPosition(felder) & window.Node.DOCUMENT_POSITION_FOLLOWING, ort).toBeTruthy();
+      expect(window.getComputedStyle(felder).display, `${ort} zu`).toBe('none');
+      cb.checked = true;
+      expect(window.getComputedStyle(felder).display, `${ort} offen`).toBe('block');
+    }
+  });
+
+  test('Picker: angehakte Fertigkeiten sind sichtbar hervorgehoben', () => {
+    const { window, document } = roll20Dom();
+    const [an, aus] = document.querySelectorAll('.picker-eintrag input[type="checkbox"]');
+    an.checked = true;
+    const farbe = (el) => window.getComputedStyle(el).backgroundColor;
+    expect(farbe(an)).not.toBe(farbe(aus));
+    expect(farbe(an)).not.toMatch(/^(|transparent|rgba\(0, 0, 0, 0\))$/);
+  });
+});
