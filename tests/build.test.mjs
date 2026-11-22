@@ -8,6 +8,33 @@ const daten = createRequire(import.meta.url)('../source/js/daten.cjs');
 const BUILD = new URL('../build/', import.meta.url);
 const lies = (datei) => readFileSync(new URL(datei, BUILD), 'utf8');
 
+// Bogen wie in Roll20 aufbauen, damit JSDOM die echten CSS-Regeln (Praefix .ui-dialog .tab-content .charsheet) anwendet:
+// Roll20 blendet jedes <fieldset class="repeating_x"> aus und rendert dahinter .repcontainer > .repitem (erstes Kind
+// .itemcontrol mit Loesch-/Verschiebeknopf) plus .repcontrol (Modify/Add). Im Modify-Modus traegt .repcontainer
+// die Klasse editmode. Liefert { window, document }.
+const roll20Dom = ({ editmode = false } = {}) => {
+  const dom = new JSDOM(`<!doctype html><html><head><style>${lies('cva.css')}</style></head><body>
+    <div class="ui-dialog"><div class="tab-content"><div class="charsheet">${lies('cva.html')}</div></div></div></body></html>`);
+  const d = dom.window.document;
+  for (const fs of d.querySelectorAll('fieldset[class^="repeating_"]')) {
+    const section = fs.className.split(' ')[0];
+    const container = d.createElement('div');
+    container.className = editmode ? 'repcontainer editmode' : 'repcontainer';
+    container.dataset.groupname = section;
+    const zeile = d.createElement('div');
+    zeile.className = 'repitem';
+    zeile.innerHTML = `<div class="itemcontrol"><button class="btn btn-danger pictos repcontrol_del">#</button>`
+      + `<a class="btn repcontrol_move">≡</a></div>${fs.innerHTML}`;
+    container.append(zeile);
+    const steuerung = d.createElement('div');
+    steuerung.className = 'repcontrol';
+    steuerung.dataset.groupname = section;
+    steuerung.innerHTML = '<button class="btn repcontrol_edit">Modify</button><button class="btn repcontrol_add">+Add</button>';
+    fs.after(container, steuerung);
+  }
+  return { window: dom.window, document: d };
+};
+
 // Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt
 // dasselbe Attribut in mehreren Inputs). Leer, solange der Build keine
 // mehrfachen Namen erzeugt. Eintraege nur mit Begruendung ergaenzen.
@@ -79,11 +106,21 @@ describe('Build', () => {
     expect(ohne).toEqual([]);
   });
 
-  test('Logo ist eingebettet (data-URI)', () => {
-    const { document } = new JSDOM(lies('cva.html')).window;
-    const img = document.querySelector('#kopf img');
-    expect(img.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
-    expect(img.getAttribute('alt')).toBe('Chroniken von Arvenis');
+  // Feedback 10: Roll20 filtert data:-URIs in <img src>; als CSS-Hintergrund (wie die Icon-Masken) funktionieren sie.
+  test('Logo als CSS-Hintergrund (data-URI im CSS, kein <img> mit data:)', () => {
+    const html = lies('cva.html');
+    expect(html).not.toMatch(/<img[^>]*src="data:/);
+    const { document } = new JSDOM(html).window;
+    const logo = document.querySelector('#kopf .kopf-logo');
+    expect(logo).not.toBeNull();
+    expect(logo.tagName).not.toBe('IMG');
+    expect(logo.getAttribute('role')).toBe('img');
+    expect(logo.getAttribute('aria-label')).toBe('Chroniken von Arvenis');
+    const png = readFileSync(new URL('../source/assets/logo.png', import.meta.url)).toString('base64');
+    const css = lies('cva.css');
+    const regel = css.match(/\.kopf-logo\s*\{[^}]*\}/);
+    expect(regel, '.kopf-logo-Regel').not.toBeNull();
+    expect(regel[0]).toContain(`url("data:image/png;base64,${png}")`);
   });
 
   test('keine doppelten Attributnamen außerhalb von Repeating Sections', () => {
@@ -900,6 +937,46 @@ describe('Buff-Anzeige (V5)', () => {
       // Bearbeitungsfelder liegen im Container hinter der Checkbox
       expect(zelle.querySelector('.buff-bearbeiten [name$="buff_art"]')).not.toBeNull();
       expect(zelle.querySelector('.buff-bearbeiten [name$="buff_wert"]')).not.toBeNull();
+    }
+  });
+});
+
+// Feedback 14 / Jannick: Im Roll20-Modus "Modify" (.repcontainer.editmode) lagen eigene, absolut positionierte
+// Checkboxen (Waffen-/Grundzauber-Zahnrad, Sterne, Buff-Zahnrad) ueber dem Loeschknopf (.itemcontrol .repcontrol_del):
+// Klick auf Loeschen schaltete das Zahnrad.
+describe('Roll20-Modify-Modus: Löschknopf frei (Feedback 14)', () => {
+  test('im editmode reagiert kein eigenes Element einer Zeile auf die Maus, der Löschknopf schon', () => {
+    const { window, document } = roll20Dom({ editmode: true });
+    const zeilen = [...document.querySelectorAll('.repcontainer.editmode > .repitem')];
+    expect(zeilen.length).toBeGreaterThanOrEqual(10);
+    const blockiert = [];
+    for (const zeile of zeilen) {
+      const steuerung = zeile.querySelector(':scope > .itemcontrol');
+      for (const el of zeile.querySelectorAll('*')) {
+        if (steuerung.contains(el)) continue;
+        if (window.getComputedStyle(el).pointerEvents !== 'none') {
+          blockiert.push(`${zeile.parentElement.dataset.groupname}: ${el.tagName.toLowerCase()}.${el.className} ${el.getAttribute('name') || ''}`);
+        }
+      }
+      for (const knopf of steuerung.querySelectorAll('.repcontrol_del, .repcontrol_move')) {
+        expect(window.getComputedStyle(knopf).pointerEvents).not.toBe('none');
+      }
+    }
+    expect(blockiert.slice(0, 10)).toEqual([]);
+  });
+
+  test('Roll20s Zeilensteuerung liegt im editmode über allen eigenen Ebenen', () => {
+    const { window, document } = roll20Dom({ editmode: true });
+    const steuerung = document.querySelector('.repcontainer.editmode > .repitem > .itemcontrol');
+    expect(Number(window.getComputedStyle(steuerung).zIndex)).toBeGreaterThanOrEqual(1000);
+  });
+
+  test('außerhalb des editmode bleiben Zahnräder und Sterne klickbar', () => {
+    const { window, document } = roll20Dom();
+    for (const sel of ['.wz-opt-box', '.gz-opt-box', '.favorit-stern input', '.buff-edit']) {
+      const el = document.querySelector(`.repitem ${sel}`);
+      expect(el, sel).not.toBeNull();
+      expect(window.getComputedStyle(el).pointerEvents, sel).not.toBe('none');
     }
   });
 });

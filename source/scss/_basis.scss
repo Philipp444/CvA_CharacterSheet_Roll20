@@ -11,4 +11,17 @@
   .cva-kopf {
     margin-bottom: 16px;
   }
+
+  // Roll20 "Modify" (Feedback 14): Roll20 setzt am .repcontainer die Klasse editmode und blendet in jeder Zeile
+  // .itemcontrol (Loeschen .repcontrol_del, Verschieben .repcontrol_move) ein. Eigene absolut positionierte Checkboxen
+  // (Zahnraeder, Sterne, Buff-Zahnrad) lagen darueber und fingen den Klick ab. Im editmode nimmt deshalb kein eigenes
+  // Element einer Zeile Mausereignisse an; die Zeilensteuerung bekommt zusaetzlich die oberste Ebene.
+  .repcontainer.editmode > .repitem > :not(.itemcontrol),
+  .repcontainer.editmode > .repitem > :not(.itemcontrol) * {
+    pointer-events: none !important;
+  }
+
+  .repcontainer.editmode > .repitem > .itemcontrol {
+    z-index: 1000;
+  }
 }
