@@ -1,51 +1,98 @@
-// Roll-Template cva. Liegt ausserhalb von .charsheet: keine CSS-Variablen, nur SCSS-Variablen/Hex.
+// Roll-Template cva (Chat), Gestaltung nach docs/design/Roll-Template-*.png.
+// Roll20 behandelt Roll-Templates immer nach den Legacy-Regeln, auch bei "legacy": false (Feedback 4):
+// - jede Regel steht auf oberster Ebene und beginnt mit .sheet-rolltemplate-cva (nicht unter .charsheet/@media),
+// - Klassen im Template tragen das Praefix sheet- (sonst setzt Roll20 es im Chat davor und nichts greift),
+// - nur literale Farben (keine CSS-Variablen), keine Sternchen-Kommentare, nirgends die Zeichenfolge e-v-a-l im CSS.
+// Pruefung: tests/build.test.mjs (Roll-Template).
 @use 'variablen' as v;
+
+$weiss: v.$surface;
+$gold: v.$secondary;
+$wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Apple Symbols', sans-serif;
 
 .sheet-rolltemplate-cva {
   font-family: 'Inter', sans-serif;
 
-  .cva-roll {
+  .sheet-cva-roll {
     background: v.$primary;
-    color: v.$text-light;
-    padding: 10px 12px;
+    color: $weiss;
+    padding: 12px 12px 14px;
     text-align: center;
     border-radius: 4px;
+    line-height: 1.25;
   }
-  .cva-roll__name {
-    color: v.$surface;
-    font-size: 18px;
-    font-weight: 700;
+  .sheet-cva-roll__name {
+    font-size: 22px;
+    font-weight: 400;
     line-height: 1.2;
   }
-  .cva-roll__fertigkeit {
-    font-size: 12px;
-    margin-bottom: 8px;
+  .sheet-cva-roll__fertigkeit {
+    font-size: 16px;
+    margin-top: 2px;
   }
-  .cva-roll__info,
-  .cva-roll__zeile,
-  .cva-roll__beschreibung {
-    font-size: 12px;
+  .sheet-cva-roll__info,
+  .sheet-cva-roll__zeile,
+  .sheet-cva-roll__beschreibung {
+    font-size: 13px;
     margin-top: 6px;
+    color: v.$text-light;
   }
-  .cva-roll__beschreibung { text-align: left; }
-  .cva-roll__warnung {
-    color: v.$secondary;
-    font-size: 12px;
+  .sheet-cva-roll__beschreibung { text-align: left; }
+  .sheet-cva-roll__warnung {
+    color: $gold;
+    font-size: 13px;
     font-weight: 700;
     margin: 4px 0;
   }
-  .cva-roll__box {
-    border: 1px solid v.$secondary;
-    border-radius: 3px;
-    margin: 6px auto 0;
+  // Kaesten: weisser Rand, zentriert, so breit wie der Inhalt
+  .sheet-cva-roll__box {
+    display: table;
+    border: 2px solid $weiss;
+    margin: 10px auto 0;
     padding: 4px 10px;
-    font-weight: 700;
-    color: v.$surface;
+    color: $weiss;
   }
-  .cva-roll__erfolge { font-size: 16px; }
-  .cva-roll__ergebnis { font-size: 14px; }
-  .cva-roll__ausgezeichnet,
-  .cva-roll__erfolg { color: v.$secondary; }
-  .cva-roll__fehlschlag { color: v.$text-light; }
-  .cva-roll__kritfehlschlag { color: #E57373; border-color: #E57373; }
+  .sheet-cva-roll__erfolge {
+    min-width: 76px;
+    padding: 6px 8px;
+  }
+  .sheet-cva-roll__zahl {
+    font-size: 34px;
+    line-height: 1.1;
+  }
+  .sheet-cva-roll__wort { font-size: 18px; }
+  .sheet-cva-roll__ergebnis { font-size: 20px; line-height: 1.25; }
+  .sheet-cva-roll__wuerfel {
+    padding: 2px 10px;
+    font-family: $wuerfel-schrift;
+    // Wuerfelzeichen sind in den Systemschriften klein (etwa Mittellaenge): gross setzen, Zeile eng halten
+    font-size: 40px;
+    line-height: 1;
+  }
+  .sheet-cva-roll__wuerfel-erfolg,
+  .sheet-cva-roll__wuerfel-rest { margin: 0 3px; }
+
+  // Roll20s gelbe Inline-Roll-Box (auch fullcrit/fullfail/importantroll) neutralisieren: Zahl im Kasten-Stil.
+  // Der Tooltip mit den Einzelwuerfeln bleibt auf der Erfolgszahl erhalten.
+  .sheet-cva-roll .inlinerollresult {
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  // Roll20 faerbt bei diesen Varianten den Rand; zur Sicherheit mit einer Klasse mehr als Roll20s eigene Regeln
+  .sheet-cva-roll .inlinerollresult.fullcrit,
+  .sheet-cva-roll .inlinerollresult.fullfail,
+  .sheet-cva-roll .inlinerollresult.importantroll { border: none; }
+  // Wuerfelsymbole: Text-Werte aus finishRoll; deren Tooltip zeigte nur den Platzhalter [[0]].
+  .sheet-cva-roll__wuerfel-erfolg .inlinerollresult {
+    color: $gold;
+    pointer-events: none;
+  }
+  .sheet-cva-roll__wuerfel-rest .inlinerollresult {
+    color: $weiss;
+    pointer-events: none;
+  }
 }

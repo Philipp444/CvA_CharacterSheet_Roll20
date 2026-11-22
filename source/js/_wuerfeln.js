@@ -152,6 +152,13 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
       bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
+    // Wuerfelsymbole (Feedback 4) nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate).
+    // Leere Gruppe: unsichtbares Zeichen statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.
+    if (anzahl > 0) {
+      const symbole = regeln.wuerfelSymbole(wuerfel, !!daten_.fuenfZaehlt);
+      ergebnis.wuerfel_erfolg = symbole.erfolg || '​';
+      ergebnis.wuerfel_rest = symbole.rest || '​';
+    }
     if ('schaden' in ergebnis) {
       const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
       ergebnis.schaden = schaden === null ? 0 : schaden;

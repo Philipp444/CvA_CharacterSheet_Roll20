@@ -1090,3 +1090,41 @@ describe('gwSoll / wFelderSoll (Feedback 9)', () => {
     });
   });
 });
+
+// Feedback 4 und 13 (Task 3): Wuerfelsymbole im Chat, Fertigkeitsname nur einmal
+describe('wuerfelSymbole', () => {
+  const { wuerfelSymbole } = regeln;
+  test('Erfolgswürfel und übrige Würfel getrennt, absteigend', () => {
+    expect(wuerfelSymbole([1, 6, 3, 5], true)).toEqual({ erfolg: '⚅ ⚄', rest: '⚂ ⚀' });
+    expect(wuerfelSymbole([1, 6, 3, 5], false)).toEqual({ erfolg: '⚅', rest: '⚄ ⚂ ⚀' });
+  });
+  test('alle sechs Augenzahlen', () => {
+    expect(wuerfelSymbole([2, 4, 1, 3], false)).toEqual({ erfolg: '', rest: '⚃ ⚂ ⚁ ⚀' });
+  });
+  test('leer und ungültige Werte', () => {
+    expect(wuerfelSymbole([], false)).toEqual({ erfolg: '', rest: '' });
+    expect(wuerfelSymbole(undefined)).toEqual({ erfolg: '', rest: '' });
+    expect(wuerfelSymbole([0, 7, 'x', 6], false)).toEqual({ erfolg: '⚅', rest: '' });
+  });
+});
+
+describe('wurfTemplate: Würfelsymbole und Name nur einmal', () => {
+  const { wurfTemplate } = regeln;
+  const basis = { name: 'Großschwert', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik', gs: null };
+  test('Platzhalter für die Würfelsymbole nur bei Würfeln', () => {
+    expect(wurfTemplate(basis, {}, 3)).toContain('{{wuerfel_erfolg=[[0]]}} {{wuerfel_rest=[[0]]}}');
+    expect(wurfTemplate(basis, {}, 0)).not.toContain('wuerfel_');
+  });
+  test('Fertigkeitswurf: keine Fertigkeitszeile (Name = Fertigkeit)', () => {
+    const s = wurfTemplate({ ...basis, quelle: 'fertigkeit:athletik', name: 'Athletik' }, {}, 2);
+    expect(s).toContain('{{name=Athletik}}');
+    expect(s).not.toContain('{{fertigkeit=');
+    // auch ohne quelle, wenn der Name gleich der Fertigkeit ist
+    expect(wurfTemplate({ ...basis, name: 'Athletik' }, {}, 2)).not.toContain('{{fertigkeit=');
+    // Fertigkeit als quelle zeigt nie eine Zeile
+    expect(wurfTemplate({ ...basis, quelle: 'fertigkeit:athletik' }, {}, 2)).not.toContain('{{fertigkeit=');
+  });
+  test('Eintrag mit eigener Fertigkeit behält die Fertigkeitszeile', () => {
+    expect(wurfTemplate({ ...basis, quelle: 'repeating_waffen_-a' }, {}, 2)).toContain('{{fertigkeit=Athletik}}');
+  });
+});

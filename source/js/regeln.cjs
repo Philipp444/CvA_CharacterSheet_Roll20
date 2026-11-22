@@ -354,14 +354,31 @@ const regeln = (() => {
     };
   };
 
+  // Wuerfel als Unicode-Wuerfelzeichen fuer den Chat (Feedback 4): Erfolgswuerfel (6, mit fuenfZaehlt auch 5) und
+  // uebrige getrennt, je absteigend, mit Leerzeichen getrennt. Ungueltige Werte (nicht 1..6) fallen weg.
+  const WUERFEL_ZEICHEN = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const wuerfelSymbole = (wuerfel = [], fuenf = false) => {
+    const gueltig = (Array.isArray(wuerfel) ? wuerfel : []).map(Number)
+      .filter((w) => Number.isInteger(w) && w >= 1 && w <= 6).sort((a, b) => b - a);
+    const istErfolg = (w) => w === 6 || (!!fuenf && w === 5);
+    const zeichen = (liste) => liste.map((w) => WUERFEL_ZEICHEN[w]).join(' ');
+    return { erfolg: zeichen(gueltig.filter(istErfolg)), rest: zeichen(gueltig.filter((w) => !istErfolg(w))) };
+  };
+
+  // Fertigkeitszeile nur, wenn sie etwas anderes sagt als der Name (Feedback 13): nicht bei Fertigkeitswuerfen.
+  const fertigkeitZeigen = (daten = {}) => !!daten.fertigkeitName
+    && !String(daten.quelle || '').startsWith('fertigkeit:') && daten.fertigkeitName !== daten.name;
+
   const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
 
   // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
   const wurfTemplate = (daten = {}, optionen = {}, anzahl = 0) => {
     const n = Math.max(0, zahl(anzahl));
     const t = ['&{template:cva}', `{{name=${feldText(daten.name)}}}`];
-    if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
+    if (fertigkeitZeigen(daten)) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
     t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
+    // Platzhalter fuer die Wuerfelsymbole (Text-Werte aus finishRoll, computed::wuerfel_erfolg/_rest)
+    if (n > 0) t.push('{{wuerfel_erfolg=[[0]]}} {{wuerfel_rest=[[0]]}}');
     t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
     if (gsGesetzt(daten.gs)) t.push('{{schaden=[[0]]}}');
     const warnungen = [];
@@ -740,7 +757,7 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
+    quelleAusKnopf, wurfTemplate, wuerfelSymbole, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, gwSoll, wFelderSoll, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };

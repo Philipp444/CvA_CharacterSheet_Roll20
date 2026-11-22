@@ -155,8 +155,11 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 ## Roll-Template (Chat)
 
+- [ ] **Design kommt an (Feedback 4):** Jeder Wurf erscheint im Chat als dunkelblauer Kasten mit abgerundeten Ecken: Name groß und weiß, darunter (nur bei Einträgen mit eigener Fertigkeit) die Fertigkeit, Erfolge-Kasten mit weißem Rand (große Zahl, darunter "Erfolg"/"Erfolge"), Ergebnis-Kasten mit weißem Rand. Keine gelbe Inline-Roll-Box um die Erfolgszahl. Kommt nur Klartext an: im Chat per Rechtsklick "Untersuchen" prüfen, ob die Klassen `sheet-cva-roll…` heißen und ob in den Entwicklertools Regeln `.sheet-rolltemplate-cva .sheet-cva-roll` greifen, und melden.
 - [ ] Je Ergebnis erscheint der passende Kasten: Erfolg, Fehlschlag, Ausgezeichneter Erfolg, Kritischer Fehlschlag (Doppelfall: beide). Optik gleicht den Figma-Frames `Roll-Template-*`.
-- [x] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip).
+- [ ] **Würfelsymbole (Feedback 4):** Unter dem Erfolge-Kasten stehen in einem umrandeten Kasten alle Würfel als Würfelzeichen (⚀–⚅), zuerst die Erfolgswürfel in Gold, dann die übrigen in Weiß (mit Prägung/Ausbildung/Sterbewert zählt die 5 als Erfolg und ist gold). Ohne Erfolgswürfel nur weiße Würfel, kein "0". Wurf mit 0 Würfeln: kein Würfelkasten. Die Zeichen sind gut lesbar groß (bei fehlender Systemschrift erscheinen Kästchen: bitte melden, mit Browser/Betriebssystem).
+- [ ] **Name nur einmal (Feedback 13):** Fertigkeitswurf (weißer oder goldener Würfel bei Athletik) zeigt "Athletik" nur als Namen, ohne zweite Zeile "Athletik". Waffe/Zauber zeigen weiterhin Name und darunter die Fertigkeit.
+- [x] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip). Auf den Würfelsymbolen erscheint kein Tooltip.
 - [x] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS und nur bei gelungener Probe; misslungen: keine Schadenszeile), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
 - [x] Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
 - [x] Hinweis-Templates ("Eintrag nicht mehr vorhanden", "Nicht würfelbar", "Keine Verwendungen übrig") erscheinen ohne Würfel.
@@ -193,6 +196,6 @@ Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); 
 - **Wurf-Panel**: Das goldene Panel (Overlay) ist im Figma nicht gezeichnet; Gestaltung angelehnt an den Bogen-Stil.
 - **Buff-Anzeige**: Zusätzlich zur Kurzanzeige wie im Figma ("+1 Würfel") gibt es ein Zahnrad, das die Bearbeitungsfelder (Art, Wert, Text) einblendet.
 - **Charakterbild**: Roll20 erlaubt keine Bildquelle aus einem Attribut; die Bild-URL wird nur gespeichert, ohne Anzeige.
-- **Würfelreihe im Chat**: Einzelwürfel nur als Tooltip auf der Erfolgszahl statt aufklappbar.
+- **Würfelreihe im Chat**: Die Einzelwürfel stehen immer sichtbar als Würfelzeichen unter dem Erfolge-Kasten (Frame `Roll-Template-Details`), nicht aufklappbar über das Dreieck: Roll20-Chatnachrichten können nichts auf- und zuklappen. Alle Kästen und Texte sind wie in den Frames weiß; Gold tragen nur die Erfolgswürfel.
 - **Fertigkeiten-Namensspalte**: Namen sind etwas kleiner (13 px), damit alle 36 bei 1280 px einzeilig bleiben.
 - **Icons**: als CSS-Masken eingebettet (SVG aus Figma), nicht als Bildelemente.

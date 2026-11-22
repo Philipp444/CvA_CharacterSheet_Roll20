@@ -265,7 +265,8 @@ describe('Roll-Template', () => {
     expect(start, 'ergebnis-Objekt in wurfAusfuehren').not.toBeNull();
     const keys = new Set([...start[1].matchAll(/(\w+)\s*:/g)].map((m) => m[1]));
     for (const m of kern.slice(0, kern.indexOf('finishRoll(rollId')).matchAll(/ergebnis\.(\w+)\s*=/g)) keys.add(m[1]);
-    expect([...keys].sort()).toEqual(['ausgezeichnet', 'erfolg', 'erfolge', 'fehlschlag', 'kritfehlschlag', 'schaden']);
+    expect([...keys].sort()).toEqual(['ausgezeichnet', 'erfolg', 'erfolge', 'fehlschlag', 'kritfehlschlag', 'schaden',
+      'wuerfel_erfolg', 'wuerfel_rest']);
     for (const k of keys) {
       expect(rt, `computed::${k}`).toContain(`computed::${k}`);
       // keine Rohwert-Anzeige und kein Helfer auf dem Rohwert
@@ -305,6 +306,96 @@ describe('Roll-Template', () => {
   test('CSS für das Template, Wurf-Funktionen im Bogen', () => {
     expect(lies('cva.css')).toContain('.sheet-rolltemplate-cva');
     expect(lies('cva.html')).toContain('wurfAusfuehren');
+  });
+
+  // Feedback 4 (Task 3): Roll20 behandelt Roll-Templates immer nach den Legacy-Regeln, auch bei "legacy": false
+  // (HTML und CSS): Klassen im Chat tragen das Praefix sheet-, Regeln muessen mit .sheet-rolltemplate-cva beginnen.
+  const ROLL20_KLASSEN = ['inlinerollresult', 'fullcrit', 'fullfail', 'importantroll'];
+  const templateRegeln = () => {
+    const { document } = new JSDOM(`<!doctype html><style>${lies('cva.css')}</style>`).window;
+    const alle = [];
+    const sammle = (regeln, oben) => {
+      for (const r of regeln) {
+        if (r.selectorText !== undefined) alle.push({ r, oben });
+        else if (r.cssRules) sammle(r.cssRules, false);
+      }
+    };
+    sammle(document.styleSheets[0].cssRules, true);
+    return alle.filter(({ r }) => /rolltemplate|cva-roll/.test(r.selectorText));
+  };
+  test('alle Klassen im Template tragen das Präfix sheet-', () => {
+    const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva');
+    const klassen = [...rt.querySelectorAll('[class]')].flatMap((e) => [...e.classList]);
+    expect(klassen.length).toBeGreaterThan(10);
+    expect(klassen.filter((k) => !k.startsWith('sheet-'))).toEqual([]);
+  });
+  test('Template-CSS: nur Top-Level-Regeln ab .sheet-rolltemplate-cva, sheet--Klassen, literale Farben', () => {
+    const regeln = templateRegeln();
+    expect(regeln.length).toBeGreaterThan(10);
+    const html = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').outerHTML;
+    for (const { r, oben } of regeln) {
+      expect(oben, `${r.selectorText} nicht in @media o. ä.`).toBe(true);
+      for (const teil of r.selectorText.split(',').map((x) => x.trim())) {
+        expect(teil, teil).toMatch(/^\.sheet-rolltemplate-cva(?=[\s.:>]|$)/);
+        for (const [, k] of teil.matchAll(/\.([\w-]+)/g)) {
+          if (ROLL20_KLASSEN.includes(k) || k === 'sheet-rolltemplate-cva') continue;
+          expect(k, `${teil}: Klasse mit Praefix sheet-`).toMatch(/^sheet-/);
+          expect(html, `${teil}: Klasse ${k} kommt im Template vor`).toMatch(new RegExp(`class="[^"]*\\b${k}\\b`));
+        }
+      }
+      expect(r.style.cssText, r.selectorText).not.toContain('var(');
+    }
+  });
+  test('CSS enthält nichts, wofür Roll20 das Template-CSS verwirft (eval, Sternchen-Kommentare)', () => {
+    const css = lies('cva.css');
+    expect(css).not.toMatch(/eval/i);
+    for (const [kommentar] of css.matchAll(/\/\*[\s\S]*?\*\//g)) expect(kommentar).not.toMatch(/^\/\*\*|\*\*\//);
+  });
+  // Chat wie nach Roll20s Legacy-Sanitisierung nachbauen: jede Klasse ohne sheet- bekommt das Praefix,
+  // computed::-Werte erscheinen als span.inlinerollresult.
+  const chatDom = (werte = {}) => {
+    const roh = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML
+      .replace(/\{\{computed::(\w+)\}\}/g, (_, f) => `<span class="inlinerollresult showtip">${werte[f] ?? '1'}</span>`)
+      .replace(/\{\{[^}]*\}\}/g, '');
+    const dom = new JSDOM(`<!doctype html><html><head><style>${lies('cva.css')}</style></head><body>
+      <div class="textchatcontainer"><div class="message rollresult"><div class="sheet-rolltemplate-cva">${roh}</div></div></div>
+      </body></html>`);
+    const d = dom.window.document;
+    for (const e of d.querySelectorAll('.sheet-rolltemplate-cva [class]')) {
+      e.className = [...e.classList].map((k) => (k.startsWith('sheet-') || ROLL20_KLASSEN.includes(k) || k === 'showtip' ? k : `sheet-${k}`)).join(' ');
+    }
+    return { d, stil: (e) => dom.window.getComputedStyle(e) };
+  };
+  test('Chat: dunkler Kasten, umrandete Kästen, Würfelsymbole gold/weiß', () => {
+    const { d, stil } = chatDom({ wuerfel_erfolg: '⚅ ⚅', wuerfel_rest: '⚂ ⚀' });
+    const kasten = d.querySelector('.sheet-cva-roll');
+    expect(kasten).not.toBeNull();
+    expect(stil(kasten).backgroundColor).toBe('rgb(7, 28, 44)');
+    const erfolge = d.querySelector('.sheet-cva-roll__erfolge');
+    expect(stil(erfolge).borderTopStyle).toBe('solid');
+    expect(stil(erfolge).borderTopColor).toBe('rgb(253, 250, 241)');
+    const gold = d.querySelector('.sheet-cva-roll__wuerfel-erfolg .inlinerollresult');
+    const weiss = d.querySelector('.sheet-cva-roll__wuerfel-rest .inlinerollresult');
+    expect(gold.textContent).toBe('⚅ ⚅');
+    expect(weiss.textContent).toBe('⚂ ⚀');
+    expect(stil(gold).color).toBe('rgb(214, 154, 24)');
+    expect(stil(weiss).color).toBe('rgb(253, 250, 241)');
+    // Roll20s gelbe Inline-Roll-Box wird ueberschrieben; Platzhalter-Tooltip der Symbole ist aus
+    for (const e of [gold, weiss]) {
+      expect(stil(e).backgroundColor, 'Hintergrund').toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+      expect(stil(e).pointerEvents).toBe('none');
+    }
+    // Erfolgszahl behaelt ihren Tooltip (pointer-events nicht abgeschaltet)
+    expect(stil(d.querySelector('.sheet-cva-roll__erfolge .inlinerollresult')).pointerEvents).not.toBe('none');
+  });
+  test('Würfelsymbole nur mit Würfeln (Platzhalter vorhanden), Erfolgszahl über dem Wort', () => {
+    const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML;
+    const block = rt.match(/\{\{#wuerfel_erfolg\}\}([\s\S]*?)\{\{\/wuerfel_erfolg\}\}/);
+    expect(block).not.toBeNull();
+    expect(block[1]).toContain('{{computed::wuerfel_erfolg}}');
+    expect(block[1]).toContain('{{computed::wuerfel_rest}}');
+    const zahl = doc().querySelector('.sheet-cva-roll__erfolge .sheet-cva-roll__zahl');
+    expect(zahl.textContent).toContain('{{computed::erfolge}}');
   });
 });
 

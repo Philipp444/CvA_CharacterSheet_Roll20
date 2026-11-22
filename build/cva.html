@@ -5985,22 +5985,26 @@
   </div>
 </div>
 <rolltemplate class="sheet-rolltemplate-cva">
-  <div class="cva-roll">{{#name}}
-    <div class="cva-roll__name">{{name}}</div>{{/name}}{{#fertigkeit}}
-    <div class="cva-roll__fertigkeit">{{fertigkeit}}</div>{{/fertigkeit}}{{#info}}
-    <div class="cva-roll__info">{{info}}</div>{{/info}}{{#warnung}}
-    <div class="cva-roll__warnung">{{warnung}}</div>{{/warnung}}{{#erfolge}}
-    <div class="cva-roll__box cva-roll__erfolge">{{computed::erfolge}}&nbsp;{{#rollBetween() computed::erfolge 1 1}}Erfolg{{/rollBetween() computed::erfolge 1 1}}{{#^rollBetween() computed::erfolge 1 1}}Erfolge{{/^rollBetween() computed::erfolge 1 1}}
-    </div>{{/erfolge}}{{#sg}}
-    <div class="cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#rollGreater() computed::ausgezeichnet 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__ausgezeichnet">Ausgezeichneter Erfolg</div>{{/rollGreater() computed::ausgezeichnet 0}}{{#rollGreater() computed::erfolg 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__erfolg">Erfolg</div>{{/rollGreater() computed::erfolg 0}}{{#rollGreater() computed::fehlschlag 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__fehlschlag">Fehlschlag</div>{{/rollGreater() computed::fehlschlag 0}}{{#rollGreater() computed::kritfehlschlag 0}}
-    <div class="cva-roll__box cva-roll__ergebnis cva-roll__kritfehlschlag">Kritischer Fehlschlag</div>{{/rollGreater() computed::kritfehlschlag 0}}{{#schaden}}{{#rollGreater() computed::schaden 0}}
-    <div class="cva-roll__zeile">Schaden: {{computed::schaden}}</div>{{/rollGreater() computed::schaden 0}}{{/schaden}}{{#mods}}
-    <div class="cva-roll__zeile">Modifikatoren: {{mods}}</div>{{/mods}}{{#kosten}}
-    <div class="cva-roll__zeile">Kosten: {{kosten}}</div>{{/kosten}}{{#beschreibung}}
-    <div class="cva-roll__beschreibung">{{beschreibung}}</div>{{/beschreibung}}
+  <div class="sheet-cva-roll">{{#name}}
+    <div class="sheet-cva-roll__name">{{name}}</div>{{/name}}{{#fertigkeit}}
+    <div class="sheet-cva-roll__fertigkeit">{{fertigkeit}}</div>{{/fertigkeit}}{{#info}}
+    <div class="sheet-cva-roll__info">{{info}}</div>{{/info}}{{#warnung}}
+    <div class="sheet-cva-roll__warnung">{{warnung}}</div>{{/warnung}}{{#erfolge}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__erfolge">
+      <div class="sheet-cva-roll__zahl">{{computed::erfolge}}</div>
+      <div class="sheet-cva-roll__wort">{{#rollBetween() computed::erfolge 1 1}}Erfolg{{/rollBetween() computed::erfolge 1 1}}{{#^rollBetween() computed::erfolge 1 1}}Erfolge{{/^rollBetween() computed::erfolge 1 1}}
+      </div>
+    </div>{{/erfolge}}{{#wuerfel_erfolg}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__wuerfel"><span class="sheet-cva-roll__wuerfel-erfolg">{{computed::wuerfel_erfolg}}</span><span class="sheet-cva-roll__wuerfel-rest">{{computed::wuerfel_rest}}</span></div>{{/wuerfel_erfolg}}{{#sg}}
+    <div class="sheet-cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#rollGreater() computed::ausgezeichnet 0}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__ergebnis sheet-cva-roll__ausgezeichnet">Ausgezeichneter Erfolg</div>{{/rollGreater() computed::ausgezeichnet 0}}{{#rollGreater() computed::erfolg 0}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__ergebnis sheet-cva-roll__erfolg">Erfolg</div>{{/rollGreater() computed::erfolg 0}}{{#rollGreater() computed::fehlschlag 0}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__ergebnis sheet-cva-roll__fehlschlag">Fehlschlag</div>{{/rollGreater() computed::fehlschlag 0}}{{#rollGreater() computed::kritfehlschlag 0}}
+    <div class="sheet-cva-roll__box sheet-cva-roll__ergebnis sheet-cva-roll__kritfehlschlag">Kritischer Fehlschlag</div>{{/rollGreater() computed::kritfehlschlag 0}}{{#schaden}}{{#rollGreater() computed::schaden 0}}
+    <div class="sheet-cva-roll__zeile">Schaden: {{computed::schaden}}</div>{{/rollGreater() computed::schaden 0}}{{/schaden}}{{#mods}}
+    <div class="sheet-cva-roll__zeile">Modifikatoren: {{mods}}</div>{{/mods}}{{#kosten}}
+    <div class="sheet-cva-roll__zeile">Kosten: {{kosten}}</div>{{/kosten}}{{#beschreibung}}
+    <div class="sheet-cva-roll__beschreibung">{{beschreibung}}</div>{{/beschreibung}}
   </div>
 </rolltemplate>
 <script type="text/worker">//# sourceURL=cva.js
@@ -8052,14 +8056,31 @@ const regeln = (() => {
     };
   };
 
+  // Wuerfel als Unicode-Wuerfelzeichen fuer den Chat (Feedback 4): Erfolgswuerfel (6, mit fuenfZaehlt auch 5) und
+  // uebrige getrennt, je absteigend, mit Leerzeichen getrennt. Ungueltige Werte (nicht 1..6) fallen weg.
+  const WUERFEL_ZEICHEN = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const wuerfelSymbole = (wuerfel = [], fuenf = false) => {
+    const gueltig = (Array.isArray(wuerfel) ? wuerfel : []).map(Number)
+      .filter((w) => Number.isInteger(w) && w >= 1 && w <= 6).sort((a, b) => b - a);
+    const istErfolg = (w) => w === 6 || (!!fuenf && w === 5);
+    const zeichen = (liste) => liste.map((w) => WUERFEL_ZEICHEN[w]).join(' ');
+    return { erfolg: zeichen(gueltig.filter(istErfolg)), rest: zeichen(gueltig.filter((w) => !istErfolg(w))) };
+  };
+
+  // Fertigkeitszeile nur, wenn sie etwas anderes sagt als der Name (Feedback 13): nicht bei Fertigkeitswuerfen.
+  const fertigkeitZeigen = (daten = {}) => !!daten.fertigkeitName
+    && !String(daten.quelle || '').startsWith('fertigkeit:') && daten.fertigkeitName !== daten.name;
+
   const vorzeichen = (w) => (zahl(w) > 0 ? `+${zahl(w)}` : `${zahl(w)}`);
 
   // Baut den Chat-String fuer das Roll-Template cva (rein; die Wuerfelzahl wird uebergeben).
   const wurfTemplate = (daten = {}, optionen = {}, anzahl = 0) => {
     const n = Math.max(0, zahl(anzahl));
     const t = ['&{template:cva}', `{{name=${feldText(daten.name)}}}`];
-    if (daten.fertigkeitName) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
+    if (fertigkeitZeigen(daten)) t.push(`{{fertigkeit=${feldText(daten.fertigkeitName)}}}`);
     t.push(n > 0 ? `{{erfolge=[[${n}d6]]}}` : '{{erfolge=[[0]]}}');
+    // Platzhalter fuer die Wuerfelsymbole (Text-Werte aus finishRoll, computed::wuerfel_erfolg/_rest)
+    if (n > 0) t.push('{{wuerfel_erfolg=[[0]]}} {{wuerfel_rest=[[0]]}}');
     t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
     if (gsGesetzt(daten.gs)) t.push('{{schaden=[[0]]}}');
     const warnungen = [];
@@ -8438,7 +8459,7 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
+    quelleAusKnopf, wurfTemplate, wuerfelSymbole, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, gwSoll, wFelderSoll, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };
@@ -8762,6 +8783,13 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
       bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
+    // Wuerfelsymbole (Feedback 4) nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate).
+    // Leere Gruppe: unsichtbares Zeichen statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.
+    if (anzahl > 0) {
+      const symbole = regeln.wuerfelSymbole(wuerfel, !!daten_.fuenfZaehlt);
+      ergebnis.wuerfel_erfolg = symbole.erfolg || '​';
+      ergebnis.wuerfel_rest = symbole.rest || '​';
+    }
     if ('schaden' in ergebnis) {
       const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
       ergebnis.schaden = schaden === null ? 0 : schaden;

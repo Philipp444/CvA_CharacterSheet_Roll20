@@ -140,9 +140,22 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.log.startRoll[0]).toContain('[[3d6]]');
     expect(b.log.finishRoll).toHaveLength(1);
     // [6,5,1] mit Prägung: 2 Erfolge, 1 von 3 Einsen -> kein Krit, gelungen
+    // Feedback 4: Wuerfelsymbole als Text-Werte (gold = Erfolg, weiss = Rest)
     expect(b.log.finishRoll[0].computed).toEqual({
       erfolge: 2, fehlschlag: 0, erfolg: 1, ausgezeichnet: 0, kritfehlschlag: 0,
+      wuerfel_erfolg: '⚅ ⚄', wuerfel_rest: '⚀',
     });
+    expect(b.log.startRoll[0]).toContain('{{wuerfel_erfolg=[[0]]}} {{wuerfel_rest=[[0]]}}');
+    // Feedback 13: Fertigkeitswurf zeigt den Namen nur einmal
+    expect(b.log.startRoll[0]).toContain('{{name=Athletik}}');
+    expect(b.log.startRoll[0]).not.toContain('{{fertigkeit=');
+  });
+
+  test('Würfelsymbole: leere Gruppe bekommt ein unsichtbares Zeichen statt eines leeren Werts', async () => {
+    const b = bogenLaden({ attrs: { athletik_fw: '1', staerke: '1' }, wuerfel: [3, 2] });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'fertigkeit-athletik-wuerfeln');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ wuerfel_erfolg: '​', wuerfel_rest: '⚂ ⚁' });
   });
 
   test('ohne Prägung zählt die 5 nicht', async () => {
@@ -159,6 +172,9 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.log.fehler).toEqual([]);
     expect(b.log.startRoll[0]).toContain('{{warnung=Keine Würfel}}');
     expect(b.log.finishRoll[0].computed.fehlschlag).toBe(1);
+    // ohne Wuerfel keine Platzhalter und keine Symbolwerte
+    expect(b.log.startRoll[0]).not.toContain('wuerfel_');
+    expect(Object.keys(b.log.finishRoll[0].computed).filter((k) => k.startsWith('wuerfel_'))).toEqual([]);
   });
 
   test('Waffe aus Repeating-Zeile, nicht erprobt: 4 Sechser sind kein ausgezeichneter Erfolg', async () => {

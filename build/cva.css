@@ -2,62 +2,91 @@
 .sheet-rolltemplate-cva {
   font-family: "Inter", sans-serif;
 }
-.sheet-rolltemplate-cva .cva-roll {
+.sheet-rolltemplate-cva .sheet-cva-roll {
   background: #071C2C;
-  color: #BBBFC2;
-  padding: 10px 12px;
+  color: #FDFAF1;
+  padding: 12px 12px 14px;
   text-align: center;
   border-radius: 4px;
+  line-height: 1.25;
 }
-.sheet-rolltemplate-cva .cva-roll__name {
-  color: #FDFAF1;
-  font-size: 18px;
-  font-weight: 700;
+.sheet-rolltemplate-cva .sheet-cva-roll__name {
+  font-size: 22px;
+  font-weight: 400;
   line-height: 1.2;
 }
-.sheet-rolltemplate-cva .cva-roll__fertigkeit {
-  font-size: 12px;
-  margin-bottom: 8px;
+.sheet-rolltemplate-cva .sheet-cva-roll__fertigkeit {
+  font-size: 16px;
+  margin-top: 2px;
 }
-.sheet-rolltemplate-cva .cva-roll__info,
-.sheet-rolltemplate-cva .cva-roll__zeile,
-.sheet-rolltemplate-cva .cva-roll__beschreibung {
-  font-size: 12px;
+.sheet-rolltemplate-cva .sheet-cva-roll__info,
+.sheet-rolltemplate-cva .sheet-cva-roll__zeile,
+.sheet-rolltemplate-cva .sheet-cva-roll__beschreibung {
+  font-size: 13px;
   margin-top: 6px;
+  color: #BBBFC2;
 }
-.sheet-rolltemplate-cva .cva-roll__beschreibung {
+.sheet-rolltemplate-cva .sheet-cva-roll__beschreibung {
   text-align: left;
 }
-.sheet-rolltemplate-cva .cva-roll__warnung {
+.sheet-rolltemplate-cva .sheet-cva-roll__warnung {
   color: #D69A18;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   margin: 4px 0;
 }
-.sheet-rolltemplate-cva .cva-roll__box {
-  border: 1px solid #D69A18;
-  border-radius: 3px;
-  margin: 6px auto 0;
+.sheet-rolltemplate-cva .sheet-cva-roll__box {
+  display: table;
+  border: 2px solid #FDFAF1;
+  margin: 10px auto 0;
   padding: 4px 10px;
-  font-weight: 700;
   color: #FDFAF1;
 }
-.sheet-rolltemplate-cva .cva-roll__erfolge {
-  font-size: 16px;
+.sheet-rolltemplate-cva .sheet-cva-roll__erfolge {
+  min-width: 76px;
+  padding: 6px 8px;
 }
-.sheet-rolltemplate-cva .cva-roll__ergebnis {
-  font-size: 14px;
+.sheet-rolltemplate-cva .sheet-cva-roll__zahl {
+  font-size: 34px;
+  line-height: 1.1;
 }
-.sheet-rolltemplate-cva .cva-roll__ausgezeichnet,
-.sheet-rolltemplate-cva .cva-roll__erfolg {
+.sheet-rolltemplate-cva .sheet-cva-roll__wort {
+  font-size: 18px;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll__ergebnis {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll__wuerfel {
+  padding: 2px 10px;
+  font-family: "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Apple Symbols", sans-serif;
+  font-size: 40px;
+  line-height: 1;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-erfolg,
+.sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-rest {
+  margin: 0 3px;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll .inlinerollresult {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll .inlinerollresult.fullcrit,
+.sheet-rolltemplate-cva .sheet-cva-roll .inlinerollresult.fullfail,
+.sheet-rolltemplate-cva .sheet-cva-roll .inlinerollresult.importantroll {
+  border: none;
+}
+.sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-erfolg .inlinerollresult {
   color: #D69A18;
+  pointer-events: none;
 }
-.sheet-rolltemplate-cva .cva-roll__fehlschlag {
-  color: #BBBFC2;
-}
-.sheet-rolltemplate-cva .cva-roll__kritfehlschlag {
-  color: #E57373;
-  border-color: #E57373;
+.sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-rest .inlinerollresult {
+  color: #FDFAF1;
+  pointer-events: none;
 }
 
 .ui-dialog .tab-content .charsheet select,
