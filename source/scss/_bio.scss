@@ -108,30 +108,8 @@
     padding: 4px 6px;
   }
 
-  .bio-aussehen-bild {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 140px;
-    gap: 16px;
-    align-items: start;
-  }
-
   .bio-aussehen textarea {
     min-height: 140px;
   }
 
-  .bio-bild {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .bio-bild-platzhalter {
-    height: 140px;
-    background: var(--cva-text-light);
-    opacity: 0.5;
-  }
-
-  .bio-bild input[type='text'] {
-    border-bottom: 1px solid var(--cva-surface);
-  }
 }

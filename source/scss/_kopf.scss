@@ -171,10 +171,6 @@
       text-align: center;
     }
 
-    td[colspan] input {
-      text-align: left;
-    }
-
     .kopf-vw {
       white-space: nowrap;
 
@@ -268,6 +264,41 @@
     gap: 8px;
     margin-bottom: 6px;
     font-size: 20px;
+  }
+
+  // AP/CP-Maximum (Feedback 6): kleines Zahlenfeld neben der Beschriftung
+  .kopf-punkte-max {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin: 0;
+    color: var(--cva-text-light);
+    font-size: 12px;
+    font-weight: 400;
+
+    input[type='number'] {
+      width: 32px;
+      font-size: 16px;
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+    }
+  }
+
+  // Kaestchen ueber dem Maximum ausblenden: der versteckte Spiegel (.kopf-punkte-wert, value = <kuerzel>_max) steht vor
+  // .kopf-kaestchen. Wert v -> Kaestchen v+1 bis Ende weg. Leeres Feld = Standard (AP 5, CP 1).
+  @for $v from 0 through 11 {
+    .kopf-punkte-wert[value='#{$v}'] ~ .kopf-kaestchen input[type='checkbox']:nth-child(n + #{$v + 1}) {
+      display: none;
+    }
+  }
+
+  .kopf-punkte-ap .kopf-punkte-wert[value=''] ~ .kopf-kaestchen input[type='checkbox']:nth-child(n + 6),
+  .kopf-punkte-cp .kopf-punkte-wert[value=''] ~ .kopf-kaestchen input[type='checkbox']:nth-child(n + 2) {
+    display: none;
   }
 
   .kopf-kaestchen {

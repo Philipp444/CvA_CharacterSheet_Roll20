@@ -86,16 +86,19 @@
                   +option({value:'mittel'}) Mittel
                   +option({value:'schwer'}) Schwer
               .rz-z.rz-pfeil
+            //- Aufgeklappt: Beschreibung + Krit und Notiz je Zone (Feedback 8), gespiegelt in die Kopf-Tabelle
             .rz-beschr
               +text({name:'ruestung_' + zone[0] + '_beschreibung'})(title='Beschreibung ' + zone[1] aria-label='Beschreibung ' + zone[1] placeholder='Beschreibung')
-        .rz-zeile.rz-text
-          .rz-z.rz-zone Krit
-          .rz-z.rz-breit
-            +text({name:'ruestung_krit', trigger:{affects:['kopf_krit']}})(title='Kritischer Treffer der Rüstung' aria-label='Kritischer Treffer der Rüstung')
-        .rz-zeile.rz-text
-          .rz-z.rz-zone Notiz
-          .rz-z.rz-breit
-            +text({name:'ruestung_notiz', trigger:{affects:['kopf_notiz']}})(title='Rüstungsnotiz' aria-label='Rüstungsnotiz')
+              label.rz-feld
+                span Krit
+                +text({name:'ruestung_' + zone[0] + '_krit', trigger:{affects:['kopf_' + zone[0] + '_krit']}})(title='Krit ' + zone[1] aria-label='Krit ' + zone[1])
+              label.rz-feld
+                span Notiz
+                +text({name:'ruestung_' + zone[0] + '_notiz', trigger:{affects:['kopf_' + zone[0] + '_notiz']}})(title='Rüstungsnotiz ' + zone[1] aria-label='Rüstungsnotiz ' + zone[1])
+        //- Alte globale Felder (vor Feedback 8): nur noch versteckt, damit der Opener ruestungMigrieren sie lesen und leeren kann
+        //- (K-Scaffold laedt nur Attribute, die im Bogen vorkommen).
+        +hidden({name:'ruestung_krit'})
+        +hidden({name:'ruestung_notiz'})
 
     //- Magische Gegenstaende
     .ar-gruppe
@@ -197,5 +200,5 @@
         +number({name:m[0], value:0})(title=m[1] aria-label=m[1])
         .geld-label= m[1]
     .geld-box.traglast-box
-      +number({name:'traglast', value:6, trigger:{calculation:'berechneTraglast'}})(readonly title='Traglast' aria-label='Traglast')
+      +number({name:'traglast', value:10, trigger:{calculation:'berechneTraglast'}})(readonly title='Traglast' aria-label='Traglast')
       .geld-label Traglast

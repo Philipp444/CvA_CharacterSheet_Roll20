@@ -67,6 +67,18 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [ ] Abstand zwischen Charaktername und der Zeile Spezies/Beruf/Kultur ist größer; Gaben-Liste hat oben Abstand zum Rand, der obere Rand ist geschlossen (Jannick). Falls die Stelle falsch geraten ist, melden.
 - [ ] Mit Tab durch den Bogen: jeder Icon-Schalter (Sterne, Totenkopf/Hammer/Buch, Zahnräder, Pfeile) zeigt einen goldenen Fokusrahmen. Das Zahnrad der Standardzauber (Kampf-Tab) ist per Tab erreichbar, Leertaste klappt Fertigkeit/Beschreibung auf.
 
+## Feedback-Runde 1: Regeln und Datenfelder (Task 4)
+
+- [ ] **Startwerte (2):** Neuen Charakter anlegen: ST/FO/MA/MY 5/5, LP 15/15, alle FW 1, Stärke/Geschick/Geist/Seele 2, alle GW 3, Initiative 6, Traglast 10, EP 25/25, Heldenchronik und Kapitel "Gerücht", AP-Maximum 5, CP-Maximum 1.
+- [ ] **Bestehender Charakter (2):** Felder, die schon einmal gespeichert wurden, behalten ihren Wert. Hinweis (Ruling R15): Felder, die bei einem alten Charakter nie gespeichert wurden (z. B. ein nie angefasster FW), zeigt Roll20 mit dem neuen Startwert an (FW 1 statt 0); GW/Initiative/Traglast rechnen beim Öffnen entsprechend neu.
+- [ ] **Kapitel (5):** EP gesamt auf 75 setzen: Kapitel zeigt sofort "Geschichte" (Bio-Tab: Stufe Geschichte hervorgehoben); auf 20: "Gerücht". Kapitel lässt sich nicht bearbeiten. Ein alter Charakter mit Freitext im Kapitel zeigt nach dem Öffnen den Namen der Heldenchronik-Stufe.
+- [ ] **AP/CP (6):** "max." neben AP auf 8 setzen: 8 AP-Kästchen sichtbar; auf 3: 3 sichtbar (bereits angehakte Kästchen darüber verschwinden nur aus der Anzeige). CP-Maximum 12: alle 12 CP-Kästchen. Feld leeren: AP 5 bzw. CP 1 Kästchen. Risiko: Roll20 muss das `value`-Attribut des versteckten Spiegel-Inputs (`attr_ap_max`) aktualisieren, sonst bleibt die Anzahl beim Startwert.
+- [ ] **Parade (7):** Waffe mit PA -1 und Fertigkeit Geschickwaffen anlegen (PA-Feld nimmt negative Zahlen an). Goldener Würfel auf Geschickwaffen (Fertigkeit oder Waffe): Modifikator "Parade <Waffe> -1 Würfel" ist gelistet, nicht angehakt; anhaken senkt "Würfel gesamt" um 1. Waffe mit PA 0 oder anderer Fertigkeit erscheint nicht.
+- [ ] **Rüstung je Zone (8):** Pfeil einer Zone aufklappen: Beschreibung, Krit und Notiz der Zone; Eingaben erscheinen im Kopf in der Spalte der Zone.
+- [ ] **Rüstungs-Migration (8):** Einen vor diesem Update angelegten Charakter mit globalem Rüstungs-Krit/-Notiz öffnen: die Texte stehen danach bei Torso (Ausrüstung und Kopf); nach erneutem Öffnen bleibt alles gleich.
+- [ ] **Charakterbild (11):** Im Bio-Tab gibt es kein Bildfeld und keinen Platzhalter mehr; "Aussehen" nutzt die volle Breite.
+- [ ] **Ausgezeichnet ab (12):** Panel zeigt "Ausgezeichnet ab (Erfolge)" mit 4. Auf 3 setzen und würfeln: 3 gewürfelte Erfolge ergeben "Ausgezeichneter Erfolg". Beim nächsten Öffnen steht wieder 4. Weißer Würfel: immer ab 4. Nicht erprobte Waffe: nie ausgezeichnet.
+
 ## Allgemein (vor allem anderen)
 
 - [x] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.
@@ -80,9 +92,9 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [x] Alle fünf Ressourcen (ST, FO, LP, MA, MY) als "aktuell / Maximum" eintragbar; "Lebenspunkte (LP)" steht einzeilig in seiner Box, der Kopf überlappt die Bio-Spalte nicht (Fenster 1280 px breit).
 - [x] Verletzungen, VW (Standard 1), Rastwert (Standard 3), Initiative (berechnet, schreibgeschützt) sind sichtbar.
 - [x] Initiative = GW Reflexe + GW Wahrnehmung; ändert sich mit FW und Attribut.
-- [x] Rüstungstabelle im Kopf zeigt SR, Krit und Notiz aus dem Ausrüstungs-Tab (nicht editierbar); Änderung im Ausrüstungs-Tab zieht sofort nach.
+- [ ] Rüstungstabelle im Kopf zeigt SR, Krit und Notiz **je Zone** (Beine, Arme, Torso, Kopf) aus dem Ausrüstungs-Tab (nicht editierbar); Änderung im Ausrüstungs-Tab zieht sofort nach. (Neu prüfen: Feedback 8.)
 - [x] Rast-Knopf: ST/FO/LP/MA/MY steigen um den Rastwert, gedeckelt auf das Maximum; Chat zeigt die Meldung.
-- [x] Name, Spezies, Beruf, Kultur, Kapitel, EP (aktuell/gesamt) eintragbar; 5 AP- und 12 CP-Kästchen lassen sich abhaken und bleiben gespeichert.
+- [ ] Name, Spezies, Beruf, Kultur, EP (aktuell/gesamt) eintragbar; Kapitel ist schreibgeschützt und zeigt die Heldenchronik-Stufe (Feedback 5). AP- und CP-Kästchen (Anzahl = "max."-Feld) lassen sich abhaken und bleiben gespeichert. (Neu prüfen: Feedback 5 und 6.)
 - [ ] Logo wird oben links angezeigt (jetzt als CSS-Hintergrund statt `<img>`, Feedback 10).
 - [x] Haupt-Tab-Leiste: sechs gleich breite Reiter, Beschriftungen zentriert, aktiver Reiter gold; nur der Inhalt des aktiven Tabs sichtbar. Reiter lassen sich per Tastatur (Tab/Enter) bedienen.
 
@@ -99,7 +111,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 
 - [x] Waffen: "+" (Roll20 Add) legt eine Zeile an; alle Felder (Name, AP, PA, GS, RW, GK, KX, Modifikatoren) speicherbar; W zeigt den GW der gewählten Fertigkeit.
 - [x] Waffen-Zahnrad: blendet Fertigkeit und Erprobt ein; die Klickfläche liegt auch bei höheren Zeilen über dem Symbol. Fertigkeit wählen: W ändert sich; GW der Fertigkeit ändern: W aller Waffen zieht nach (auch bei Row-IDs mit Groß-/Kleinbuchstaben).
-- [x] Rüstung (Kopf, Torso, Arme, Beine): Name, SR, GK, Kategorie, Beschreibung (Pfeil klappt auf), Krit und Notiz; SR/Krit/Notiz erscheinen im Kopf.
+- [ ] Rüstung (Kopf, Torso, Arme, Beine): Name, SR, GK, Kategorie; der Pfeil klappt Beschreibung, Krit und Notiz der Zone auf; SR/Krit/Notiz erscheinen im Kopf in der Spalte der Zone. (Neu prüfen: Feedback 8.)
 - [x] Magische Gegenstände: Typ wählen (Talisman, Glyphe, Artefakt, Relikt) blendet die passenden Spalten ein/aus. Talisman bleibt bei 1280 px in einer Kopfzeile (Name, Kosten, AP, GS, RW, Schadensart, Fertigkeit, W, Würfel).
 - [x] Talisman: weißer Würfel würfelt W, Kosten werden abgezogen (Kosten-Haken an); mit Haken aus: keine Abbuchung, keine Kostenzeile im Chat.
 - [x] Glyphe/Relikt: Buff-Anzeige zeigt "+1 Würfel" usw.; das Zahnrad im Buff-Feld öffnet Art/Wert/Text; das Fertigkeiten-Zahnrad öffnet den Picker.
@@ -118,7 +130,6 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 
 - [x] Heldenchronik: Stufe passend zu den gesamten EP hervorgehoben (Grenzen 0, 69, 70, 139, 140, 210, 280, 350 prüfen); EP-Feld leeren: "Gerücht". Bestehender Charakter: Stufe stimmt nach dem Öffnen des Bogens.
 - [x] Persönlichkeitsmerkmale (zwei Felder), Geschlecht, Größe, Alter, Aussehen, Backstory, Notizen speichern.
-- [x] Bild-URL: Feld speichert; Hinweis lautet "Bild-URL (wird nur gespeichert)"; kein Bild im Bogen (bewusst, siehe Abweichungen).
 
 ## Talente-Tab (Ergänzung)
 
@@ -191,11 +202,11 @@ Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); 
 
 - **Zustände (Kampf-Tab)**: Im Figma nicht vorhanden; als Textfeld über die volle Breite oben im Kampf-Tab ergänzt.
 - **Traglast (Ausrüstung)**: Im Figma ein Zahlfeld mit Pfeilen; im Bogen berechnet (GW Athletik + GW Zähigkeit + 4) und schreibgeschützt, ohne Pfeile.
-- **Erprobt (Waffen)**: Im Figma nicht vorhanden; Checkbox im Waffen-Zahnrad (steuert, ob 4 Erfolge als "Ausgezeichneter Erfolg" zählen).
+- **Erprobt (Waffen)**: Im Figma nicht vorhanden; Checkbox im Waffen-Zahnrad (steuert, ob die Waffe überhaupt einen "Ausgezeichneten Erfolg" erzielen kann; Schwelle 4 bzw. "Ausgezeichnet ab" im Panel).
 - **Kulturmerkmal-Chatknopf**: "In den Chat" bei Kulturmerkmal/Volksmerkmal/Text-Gaben ist zusätzlich zum Figma.
 - **Wurf-Panel**: Das goldene Panel (Overlay) ist im Figma nicht gezeichnet; Gestaltung angelehnt an den Bogen-Stil.
 - **Buff-Anzeige**: Zusätzlich zur Kurzanzeige wie im Figma ("+1 Würfel") gibt es ein Zahnrad, das die Bearbeitungsfelder (Art, Wert, Text) einblendet.
-- **Charakterbild**: Roll20 erlaubt keine Bildquelle aus einem Attribut; die Bild-URL wird nur gespeichert, ohne Anzeige.
+- **Charakterbild**: entfernt (Feedback 11): Roll20 erlaubt keine Bildquelle aus einem Attribut. Eine früher eingetragene Bild-URL bleibt als Attribut gespeichert, wird aber nicht mehr angezeigt.
 - **Würfelreihe im Chat**: Die Einzelwürfel stehen immer sichtbar als Würfelzeichen unter dem Erfolge-Kasten (Frame `Roll-Template-Details`), nicht aufklappbar über das Dreieck: Roll20-Chatnachrichten können nichts auf- und zuklappen. Alle Kästen und Texte sind wie in den Frames weiß; Gold tragen nur die Erfolgswürfel.
 - **Fertigkeiten-Namensspalte**: Namen sind etwas kleiner (13 px), damit alle 36 bei 1280 px einzeilig bleiben.
 - **Icons**: als CSS-Masken eingebettet (SVG aus Figma), nicht als Bildelemente.

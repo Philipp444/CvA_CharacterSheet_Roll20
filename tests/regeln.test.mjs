@@ -912,7 +912,7 @@ describe('Wurf-Panel (Task 13)', () => {
         { name: 'Frei', art: 'schaden', wert: 1, anzeige: '+1 Schaden' },
         { name: 'Ruhm', art: 'sonstiges', wert: 0, anzeige: 'Vorteil' },
       ],
-      extraWuerfel: 1, extraErfolge: 0, extraSchaden: 2, sg: 1, rpRessource: '',
+      extraWuerfel: 1, extraErfolge: 0, extraSchaden: 2, sg: 1, ausgezeichnetAb: 4, rpRessource: '',
       zusatzKosten: [{ wert: 2, ressource: 'st', abziehen: true }],
     });
     expect(panelOptionen([], { sg: '3', rpRessource: 'fo' })).toMatchObject({ mods: [], sg: 3, rpRessource: 'fo', zusatzKosten: [] });
@@ -1129,5 +1129,119 @@ describe('wurfTemplate: Würfelsymbole und Name nur einmal', () => {
   });
   test('Eintrag mit eigener Fertigkeit behält die Fertigkeitszeile', () => {
     expect(wurfTemplate({ ...basis, quelle: 'repeating_waffen_-a' }, {}, 2)).toContain('{{fertigkeit=Athletik}}');
+  });
+});
+
+// ---- Feedback-Runde 1, Task 4: Regeln und Datenfelder ----
+describe('auswerten: Ausgezeichnet ab (Feedback 12)', () => {
+  test('Standard 4: 3 gewürfelte Erfolge sind nicht ausgezeichnet, 4 schon', () => {
+    expect(auswerten({ wuerfel: [6, 6, 6, 2] }).ausgezeichnet).toBe(false);
+    expect(auswerten({ wuerfel: [6, 6, 6, 6] }).ausgezeichnet).toBe(true);
+  });
+  test('Schwelle 3: 3 gewürfelte Erfolge -> ausgezeichnet; 2 nicht', () => {
+    expect(auswerten({ wuerfel: [6, 6, 6, 2], ausgezeichnetAb: 3 }).ausgezeichnet).toBe(true);
+    expect(auswerten({ wuerfel: [6, 6, 2, 2], ausgezeichnetAb: '3' }).ausgezeichnet).toBe(false);
+  });
+  test('erprobt false blockiert weiterhin (R13), Bonus-Erfolge zählen nicht', () => {
+    expect(auswerten({ wuerfel: [6, 6, 6], ausgezeichnetAb: 3, erprobt: false }).ausgezeichnet).toBe(false);
+    expect(auswerten({ wuerfel: [6, 6, 2], ausgezeichnetAb: 3, bonusErfolge: 2 }).ausgezeichnet).toBe(false);
+  });
+  test('leer/ungültig -> 4, Minimum 1', () => {
+    expect(auswerten({ wuerfel: [6, 6, 6], ausgezeichnetAb: '' }).ausgezeichnet).toBe(false);
+    expect(auswerten({ wuerfel: [6, 6, 6, 6], ausgezeichnetAb: 'x' }).ausgezeichnet).toBe(true);
+    expect(auswerten({ wuerfel: [6, 2], ausgezeichnetAb: 0 }).ausgezeichnet).toBe(true);
+    expect(auswerten({ wuerfel: [6, 2], ausgezeichnetAb: -3 }).ausgezeichnet).toBe(true);
+    expect(auswerten({ wuerfel: [2, 2], ausgezeichnetAb: 0 }).ausgezeichnet).toBe(false);
+  });
+  test('panelOptionen übernimmt ausgezeichnetAb (Standard 4, Minimum 1)', () => {
+    const { panelOptionen } = regeln;
+    expect(panelOptionen([], {}).ausgezeichnetAb).toBe(4);
+    expect(panelOptionen([], { ausgezeichnetAb: '3' }).ausgezeichnetAb).toBe(3);
+    expect(panelOptionen([], { ausgezeichnetAb: '' }).ausgezeichnetAb).toBe(4);
+    expect(panelOptionen([], { ausgezeichnetAb: '0' }).ausgezeichnetAb).toBe(1);
+  });
+});
+
+describe('modKandidaten: Parade (Feedback 7)', () => {
+  const { modKandidaten } = regeln;
+  const W1 = 'repeating_waffen_-MwAbC1_';
+  const W2 = 'repeating_waffen_-MwAbC2_';
+  const W3 = 'repeating_waffen_-MwAbC3_';
+  test('Waffe mit PA ≠ 0 und gleicher Fertigkeit -> "Parade <Waffe>", Würfel, nicht vorausgewählt', () => {
+    const werte = {
+      [`${W1}name`]: 'Schild', [`${W1}pa`]: '-1', [`${W1}fertigkeit`]: 'geschickwaffen',
+      [`${W2}name`]: 'Degen', [`${W2}pa`]: '+2', [`${W2}fertigkeit`]: 'geschickwaffen',
+      [`${W3}name`]: 'Keule', [`${W3}pa`]: '0', [`${W3}fertigkeit`]: 'geschickwaffen',
+      'repeating_waffen_-MwAbC4_name': 'Axt', 'repeating_waffen_-MwAbC4_pa': '3', 'repeating_waffen_-MwAbC4_fertigkeit': 'wuchtwaffen',
+    };
+    expect(modKandidaten(werte, 'geschickwaffen')).toEqual([
+      {
+        quelle: 'repeating_waffen:-MwAbC1', name: 'Parade Schild', anzeige: '-1 Würfel', art: 'wuerfel', wert: -1,
+        kosten: 0, kosten_ressource: '', kosten_abziehen: false, kosten_text: '', aktiv: false,
+      },
+      {
+        quelle: 'repeating_waffen:-MwAbC2', name: 'Parade Degen', anzeige: '+2 Würfel', art: 'wuerfel', wert: 2,
+        kosten: 0, kosten_ressource: '', kosten_abziehen: false, kosten_text: '', aktiv: false,
+      },
+    ]);
+    expect(modKandidaten(werte, 'wuchtwaffen').map((m) => m.name)).toEqual(['Parade Axt']);
+    expect(modKandidaten(werte, 'athletik')).toEqual([]);
+  });
+  test('leere/ungültige PA, Waffe ohne Name, nach den übrigen Kandidaten', () => {
+    const werte = {
+      kulturmerkmal_name: 'Wehrhaft', kulturmerkmal_buff_wert: '1', kulturmerkmal_fertigkeiten: 'alle',
+      [`${W1}pa`]: '', [`${W1}fertigkeit`]: 'raufen_ringen',
+      [`${W2}pa`]: '-', [`${W2}fertigkeit`]: 'raufen_ringen',
+      [`${W3}pa`]: '1', [`${W3}fertigkeit`]: 'raufen_ringen',
+    };
+    expect(modKandidaten(werte, 'raufen_ringen').map((m) => [m.quelle, m.name, m.wert])).toEqual([
+      ['kulturmerkmal', 'Wehrhaft', 1],
+      ['repeating_waffen:-MwAbC3', 'Parade Waffe', 1],
+    ]);
+  });
+});
+
+describe('Kapitel = Heldenchronik (Feedback 5)', () => {
+  test('heldenchronikName: Name der erreichten Stufe', () => {
+    const { heldenchronikName } = regeln;
+    expect(heldenchronikName(25)).toBe('Gerücht');
+    expect(heldenchronikName('')).toBe('Gerücht');
+    expect(heldenchronikName(70)).toBe('Geschichte');
+    expect(heldenchronikName('150')).toBe('Saga');
+    expect(heldenchronikName(400)).toBe('Mythos');
+  });
+});
+
+describe('Rüstung je Zone: Migration (Feedback 8)', () => {
+  const { ruestungMigration } = regeln;
+  test('alte Krit/Notiz -> Torso, alte Felder geleert', () => {
+    expect(ruestungMigration({ ruestung_krit: 'Brustplatte: 6', ruestung_notiz: 'verbeult' })).toEqual({
+      ruestung_torso_krit: 'Brustplatte: 6', ruestung_krit: '',
+      ruestung_torso_notiz: 'verbeult', ruestung_notiz: '',
+    });
+  });
+  test('nichts zu tun: alte Felder leer/fehlend -> {} (keine Geisterattribute)', () => {
+    expect(ruestungMigration({})).toEqual({});
+    expect(ruestungMigration({ ruestung_krit: '', ruestung_notiz: '   ', ruestung_torso_krit: 'x' })).toEqual({});
+  });
+  test('Torso schon belegt -> nicht überschreiben, alter Wert bleibt erhalten', () => {
+    expect(ruestungMigration({ ruestung_krit: 'alt', ruestung_torso_krit: 'neu', ruestung_notiz: 'n' }))
+      .toEqual({ ruestung_torso_notiz: 'n', ruestung_notiz: '' });
+  });
+  test('idempotent: zweiter Lauf auf dem Ergebnis ändert nichts', () => {
+    const werte = { ruestung_krit: 'k', ruestung_notiz: 'n' };
+    const nach = { ...werte, ...ruestungMigration(werte) };
+    expect(ruestungMigration(nach)).toEqual({});
+  });
+});
+
+describe('W_QUELLE_RX exportiert (Carry-over Task 1)', () => {
+  test('passt auf W-Quellen, nicht auf Spiegel/Leitfertigkeit', () => {
+    const { W_QUELLE_RX } = regeln;
+    expect(W_QUELLE_RX).toBeInstanceOf(RegExp);
+    expect(W_QUELLE_RX.test('repeating_waffen_-Mx_fertigkeit')).toBe(true);
+    expect(W_QUELLE_RX.test('repeating_talentbaeume_-Mx_g5_t2_fertigkeit')).toBe(true);
+    expect(W_QUELLE_RX.test('repeating_favwaffen_-Mx_fertigkeit')).toBe(false);
+    expect(W_QUELLE_RX.test('repeating_talentbaeume_-Mx_leitfertigkeit')).toBe(false);
   });
 });

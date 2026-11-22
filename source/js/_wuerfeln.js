@@ -7,7 +7,7 @@
    WurfDaten = { quelle, name, fertigkeitKey, fertigkeitName, basisWuerfel, fuenfZaehlt, gs|null,
                  erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText,
                  nichtWuerfelbar? (Talente: nicht erlernt bzw. Typ Boni/Passiv/leer -> kein Wurf) }
-   Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg,
+   Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg, ausgezeichnetAb? (Standard 4),
                  rpRessource, zusatzKosten:[{wert,ressource}] }  */
 
 // Duenner Alias: die Logik steht rein und getestet in regeln.cjs (akzeptiert Knopfname oder Trigger/Event).
@@ -153,6 +153,8 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
     const e = regeln.auswerten({
       wuerfel, fuenfZaehlt: !!daten_.fuenfZaehlt, sg: opt.sg,
       bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
+      // Panel: Feld "Ausgezeichnet ab"; weisser Wuerfel: undefined -> Standard 4 (Feedback 12)
+      ausgezeichnetAb: opt.ausgezeichnetAb,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
     // Leere Gruppe: LEER_ZEICHEN statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.

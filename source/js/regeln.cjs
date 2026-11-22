@@ -45,15 +45,25 @@ const regeln = (() => {
     schaden: summeArt(mods, 'schaden'),
   });
 
+  // Schwelle "Ausgezeichnet ab" (Feedback 12): leer/ungueltig -> 4, sonst mindestens 1.
+  const AUSGEZEICHNET_AB = 4;
+  const ausgezeichnetSchwelle = (wert) => {
+    const n = parseInt(wert, 10);
+    return Number.isNaN(n) ? AUSGEZEICHNET_AB : Math.max(1, n);
+  };
+
   // bonusErfolge: Zahl oder Liste einzelner Erfolg-Modifikatoren (Buffs, freies Feld). Ruling R12: negative Werte
   // gelten immer, positive nur, wenn die gewuerfelten Erfolge den SG schon erreichen (Spec 5.1.7); Gesamt min 0,
   // Gelingen auf dem reduzierten Gesamt. Ausgezeichnet nur aus gewuerfelten Erfolgen, unabhaengig vom SG (R13).
-  const auswerten = ({ wuerfel = [], fuenfZaehlt: fuenf = false, sg = 1, bonusErfolge = 0, erprobt = true } = {}) => {
+  // ausgezeichnetAb (Feedback 12): Schwelle fuer den ausgezeichneten Erfolg, Standard 4 (weisser Wuerfel immer 4).
+  const auswerten = ({
+    wuerfel = [], fuenfZaehlt: fuenf = false, sg = 1, bonusErfolge = 0, erprobt = true, ausgezeichnetAb = AUSGEZEICHNET_AB,
+  } = {}) => {
     const sgWert = Math.max(1, zahl(sg));
     const gewuerfelteErfolge = wuerfel.filter((w) => w === 6 || (fuenf && w === 5)).length;
     const einsen = wuerfel.filter((w) => w === 1).length;
     const kritFehlschlag = wuerfel.length > 0 && einsen * 2 >= wuerfel.length;
-    const ausgezeichnet = !!erprobt && gewuerfelteErfolge >= 4;
+    const ausgezeichnet = !!erprobt && gewuerfelteErfolge >= ausgezeichnetSchwelle(ausgezeichnetAb);
     const boni = (Array.isArray(bonusErfolge) ? bonusErfolge : [bonusErfolge]).map(zahl);
     const plus = boni.filter((b) => b > 0).reduce((s, b) => s + b, 0);
     const minus = boni.filter((b) => b < 0).reduce((s, b) => s + b, 0);
@@ -138,6 +148,26 @@ const regeln = (() => {
     let stufe = D.HELDENCHRONIK[0].key;
     for (const s of D.HELDENCHRONIK) if (ep >= s.ab) stufe = s.key;
     return stufe;
+  };
+
+  // Kapitel = Name der erreichten Heldenchronik-Stufe (Feedback 5)
+  const heldenchronikName = (epGesamt) => {
+    const key = heldenchronikStufe(epGesamt);
+    return D.HELDENCHRONIK.find((s) => s.key === key).name;
+  };
+
+  // Ruestung je Zone (Feedback 8): alte globale ruestung_krit/ruestung_notiz einmalig in die Zone Torso uebernehmen,
+  // wenn dort noch nichts steht; die alten Felder werden dann geleert. Nichts zu tun -> {} (keine Geisterattribute).
+  const ruestungMigration = (werte = {}) => {
+    const t = (v) => (v === undefined || v === null ? '' : String(v));
+    const neu = {};
+    for (const f of ['krit', 'notiz']) {
+      const alt = t(werte[`ruestung_${f}`]);
+      if (!alt.trim() || t(werte[`ruestung_torso_${f}`]).trim()) continue;
+      neu[`ruestung_torso_${f}`] = alt;
+      neu[`ruestung_${f}`] = '';
+    }
+    return neu;
   };
 
   const keysAusListe = (liste) =>
@@ -715,6 +745,16 @@ const regeln = (() => {
       if (typ !== 'glyphe' && typ !== 'relikt') continue;
       mod(`repeating_magisch:${id}`, p, txt(g(`${p}name`)) || MAGISCH_TYPEN[typ], null);
     }
+    // Parade (Feedback 7): Waffen mit PA != 0, deren Fertigkeit die Probe ist -> "Parade <Waffe>" mit PA Wuerfeln.
+    for (const id of zeilen('repeating_waffen')) {
+      const p = `repeating_waffen_${id}_`;
+      const pa = zahl(g(`${p}pa`));
+      if (!pa || txt(g(`${p}fertigkeit`)) !== key) continue;
+      liste.push({
+        quelle: `repeating_waffen:${id}`, name: `Parade ${txt(g(`${p}name`)) || 'Waffe'}`, anzeige: buffAnzeige('wuerfel', pa),
+        art: 'wuerfel', wert: pa, kosten: 0, kosten_ressource: '', kosten_abziehen: false, kosten_text: '', aktiv: false,
+      });
+    }
     return liste;
   };
 
@@ -744,6 +784,7 @@ const regeln = (() => {
       extraErfolge: zahl(felder.extraErfolge),
       extraSchaden: zahl(felder.extraSchaden),
       sg: Math.max(1, zahl(felder.sg)),
+      ausgezeichnetAb: ausgezeichnetSchwelle(felder.ausgezeichnetAb),
       rpRessource: ['st', 'fo', 'ma', 'my'].includes(rp) ? rp : '',
       zusatzKosten: aktive.filter((z) => istAn(z.kosten_abziehen) && zahl(z.kosten) > 0)
         .map((z) => ({ wert: zahl(z.kosten), ressource: txt(z.kosten_ressource), abziehen: true })),
@@ -758,10 +799,10 @@ const regeln = (() => {
     favoritAusloeser, warnTemplate, kostenText,
     modKandidaten, buffAnzeige, buffKurz, buffAnzeigenSoll, slotTypErlaubt, panelVorschau, panelTitel, panelOptionen,
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
-    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
+    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, heldenchronikName, ruestungMigration, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, wuerfelSymbole, LEER_ZEICHEN, ergebnisFlags, gsGesetzt, istAn,
-    fertigkeitW, gwSoll, wFelderSoll, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
+    fertigkeitW, gwSoll, wFelderSoll, W_QUELLE_RX, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };
 })();

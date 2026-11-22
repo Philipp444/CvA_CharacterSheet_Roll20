@@ -6,11 +6,12 @@
     h1.kopf-titel Chroniken von Arvenis
   .kopf-leiste
     .kopf-ressourcen
-      +ressource('stamina', 'Stamina (ST)', 'Stamina')
-      +ressource('fokus', 'Fokus (FO)', 'Fokus')
-      +ressource('lebenspunkte', 'Lebenspunkte (LP)', 'Lebenspunkte')
-      +ressource('mana', 'Mana (MA)', 'Mana')
-      +ressource('mystik', 'Mystik (MY)', 'Mystik')
+      //- Startwerte (Feedback 2): ST/FO/MA/MY 5, LP 15 (nur Markup-Standardwerte, gespeicherte Werte bleiben)
+      +ressource('stamina', 'Stamina (ST)', 'Stamina', 5)
+      +ressource('fokus', 'Fokus (FO)', 'Fokus', 5)
+      +ressource('lebenspunkte', 'Lebenspunkte (LP)', 'Lebenspunkte', 15)
+      +ressource('mana', 'Mana (MA)', 'Mana', 5)
+      +ressource('mystik', 'Mystik (MY)', 'Mystik', 5)
       .kopf-box.kopf-verletzungen
         .kopf-wert
           +number({name:'verletzungen', value:0, min:'0'})(title='Verletzungen' aria-label='Verletzungen')
@@ -36,14 +37,17 @@
           each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
             td
               +number({name:'kopf_' + zone[0] + '_sr', value:0, trigger:{calculation:'spiegelRuestung'}})(readonly title='Schutzrating ' + zone[1] aria-label='Schutzrating ' + zone[1])
+        //- Krit und Notiz je Zone (Feedback 8), gespiegelt aus ruestung_<zone>_krit/_notiz im Ausruestungs-Tab
         tr
           th Krit
-          td(colspan='4')
-            +text({name:'kopf_krit', trigger:{calculation:'spiegelRuestung'}})(readonly title='Kritischer Treffer der Rüstung' aria-label='Kritischer Treffer der Rüstung')
+          each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
+            td
+              +text({name:'kopf_' + zone[0] + '_krit', trigger:{calculation:'spiegelRuestung'}})(readonly title='Krit ' + zone[1] aria-label='Krit ' + zone[1])
         tr
           th Notiz
-          td(colspan='4')
-            +text({name:'kopf_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly title='Rüstungsnotiz' aria-label='Rüstungsnotiz')
+          each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
+            td
+              +text({name:'kopf_' + zone[0] + '_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly title='Rüstungsnotiz ' + zone[1] aria-label='Rüstungsnotiz ' + zone[1])
     .kopf-rast-init
       .kopf-box.kopf-rast
         .kopf-wert
@@ -51,7 +55,7 @@
         +action({name:'rast', title:'Rast: Ressourcen auffüllen', class:'kopf-rast-knopf', trigger:{triggeredFuncs:['rastHalten']}})(aria-label='Rast: Ressourcen auffüllen') Rast
       .kopf-box.kopf-initiative
         .kopf-wert
-          +number({name:'initiative', value:2, trigger:{calculation:'berechneInitiative'}})(readonly title='Initiative' aria-label='Initiative')
+          +number({name:'initiative', value:6, trigger:{calculation:'berechneInitiative'}})(readonly title='Initiative' aria-label='Initiative')
         .kopf-label Initiative
 
 .kopf-rechts
@@ -62,20 +66,17 @@
     +kopfText('beruf', 'Beruf')
     +kopfText('kultur', 'Kultur')
   .kopf-zeile
-    +kopfText('kapitel', 'Kapitel')
+    //- Kapitel = Name der erreichten Heldenchronik-Stufe (Feedback 5): berechnet aus ep_gesamt, schreibgeschuetzt
+    .kopf-feld.kopf-kapitel
+      +text({name:'kapitel', value:'Gerücht', trigger:{calculation:'berechneKapitel'}})(readonly title='Kapitel (Heldenchronik)' aria-label='Kapitel (Heldenchronik)')
+      .kopf-label Kapitel
     .kopf-feld.kopf-ep
       .kopf-ep-werte
-        +number({name:'ep', value:0})(title='Erfahrungspunkte aktuell' aria-label='Erfahrungspunkte aktuell')
+        +number({name:'ep', value:25})(title='Erfahrungspunkte aktuell' aria-label='Erfahrungspunkte aktuell')
         span.kopf-trenner /
-        +number({name:'ep_gesamt', value:0, trigger:{affects:['heldenchronik']}})(title='Erfahrungspunkte gesamt' aria-label='Erfahrungspunkte gesamt')
+        +number({name:'ep_gesamt', value:25, trigger:{affects:['heldenchronik', 'kapitel']}})(title='Erfahrungspunkte gesamt' aria-label='Erfahrungspunkte gesamt')
       .kopf-label Erfahrungspunkte (EP)
-  .kopf-punkte
-    span.kopf-punkte-label Aktionspunkte (AP)
-    span.kopf-kaestchen
-      - for (let i = 1; i <= 5; i++)
-        +checkbox({name:'ap_' + i, value:1})(title='Aktionspunkt ' + i aria-label='Aktionspunkt ' + i)
-  .kopf-punkte
-    span.kopf-punkte-label Chronikpunkte (CP)
-    span.kopf-kaestchen
-      - for (let i = 1; i <= 12; i++)
-        +checkbox({name:'cp_' + i, value:1})(title='Chronikpunkt ' + i aria-label='Chronikpunkt ' + i)
+  //- AP/CP variabel (Feedback 6): Maximum-Feld + bis zu 10 bzw. 12 Kaestchen. Der versteckte Spiegel desselben
+  //- Attributs (Roll20 aktualisiert das value-Attribut versteckter Inputs) blendet per CSS alle Kaestchen ueber dem Maximum aus.
+  +kopfPunkte('ap', 'Aktionspunkte (AP)', 'Aktionspunkte', 'Aktionspunkt', 10, 5)
+  +kopfPunkte('cp', 'Chronikpunkte (CP)', 'Chronikpunkte', 'Chronikpunkt', 12, 1)

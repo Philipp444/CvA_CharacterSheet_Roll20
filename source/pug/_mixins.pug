@@ -2,13 +2,29 @@
 
 //- Ressourcenkasten "aktuell / max" mit Beschriftung darunter.
 //- name = Attributname der Ressource, label = sichtbarer Text, aria = Text fuer Screenreader/Title.
-mixin ressource(name, label, aria)
+//- start = Startwert fuer aktuell und Maximum (Feedback 2).
+mixin ressource(name, label, aria, start)
+  - start = start || 0;
   .kopf-box.kopf-ressource
     .kopf-wert
-      +number({name:name, value:0})(title=aria + ' aktuell' aria-label=aria + ' aktuell')
+      +number({name:name, value:start})(title=aria + ' aktuell' aria-label=aria + ' aktuell')
       span.kopf-trenner /
-      +number({name:name + '_max', value:0})(title=aria + ' Maximum' aria-label=aria + ' Maximum')
+      +number({name:name + '_max', value:start})(title=aria + ' Maximum' aria-label=aria + ' Maximum')
     .kopf-label= label
+
+//- AP/CP-Zeile (Feedback 6): <kuerzel>_max (Zahl, beschriftet) + versteckter Spiegel desselben Attributs als CSS-Hook,
+//- danach <kuerzel>_1.._<anzahl> als Kaestchen. CSS (scss/_kopf.scss) blendet Kaestchen ueber dem Maximum aus.
+//- Der Spiegel teilt sich bewusst den Attributnamen (Ruling R1, tests/build.test.mjs ERLAUBTE_DOPPELTE).
+mixin kopfPunkte(kuerzel, label, aria, einzeln, anzahl, start)
+  .kopf-punkte(class='kopf-punkte-' + kuerzel)
+    span.kopf-punkte-label= label
+    label.kopf-punkte-max
+      span.kopf-punkte-max-text max.
+      +number({name:kuerzel + '_max', value:start})(min='0' max=String(anzahl) title=aria + ' Maximum' aria-label=aria + ' Maximum')
+    +hidden({name:kuerzel + '_max', value:start, class:'kopf-punkte-wert'})
+    span.kopf-kaestchen
+      - for (let i = 1; i <= anzahl; i++)
+        +checkbox({name:kuerzel + '_' + i, value:1})(title=einzeln + ' ' + i aria-label=einzeln + ' ' + i)
 
 //- Beschriftetes Kopf-Textfeld (Spezies, Beruf, ...)
 mixin kopfText(name, label)

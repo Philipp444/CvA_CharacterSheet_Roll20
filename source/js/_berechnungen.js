@@ -9,8 +9,8 @@
    W-Felder haengen NICHT mehr per Cascade am GW (Feedback 9): K-Scaffold arbeitet die Warteschlange rekursiv ab
    (set -> processChange -> set); 9 GW x alle W-Felder ergaben tausende Stack-Frames und im Roll20-Worker
    "Maximum call stack size exceeded" -> die Attribut-Aenderung wurde nie gespeichert.
-   - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung)
-   - ep_gesamt -> affects: heldenchronik (berechneHeldenchronik)
+   - ruestung_<zone>_sr/krit/notiz -> affects: kopf_<zone>_* (spiegelRuestung); Opener 'ruestungMigrieren' (alte globale Krit/Notiz)
+   - ep_gesamt -> affects: heldenchronik (berechneHeldenchronik), kapitel (berechneKapitel)
    - <key>_fw und Baum-Select leitfertigkeit -> affects: repeating_talentbaeume_$x_leitfertigkeit_fw (berechneLeitFw) */
 
 // Flaches Werte-Objekt (FW, Sterbewert, Ausbildung, Praegung, Attribut) einer Fertigkeit aus K-Scaffold-`attributes`.
@@ -127,11 +127,31 @@ const spiegelRuestung = ({ trigger, attributes }) => {
 // Heldenchronik-Stufe (Key) aus ep_gesamt; leer = 0 = geruecht. Ausloeser: ep_gesamt (affects heldenchronik).
 const berechneHeldenchronik = ({ attributes }) => regeln.heldenchronikStufe(attributes.ep_gesamt);
 
-// Beim Oeffnen neu berechnen, damit bestehende Charaktere die richtige Stufe zeigen (Calculations laufen nur bei Aenderungen).
+// Kapitel (Kopf, schreibgeschuetzt) = Name der Heldenchronik-Stufe (Feedback 5). Ausloeser: ep_gesamt (affects kapitel).
+const berechneKapitel = ({ attributes }) => regeln.heldenchronikName(attributes.ep_gesamt);
+
+// Beim Oeffnen neu berechnen, damit bestehende Charaktere die richtige Stufe und das Kapitel zeigen (Calculations laufen
+// nur bei Aenderungen). Schreibt nur bei Abweichung (Proxy vergleicht mit dem geladenen Wert): keine Geisterattribute.
 const heldenchronikAktualisieren = ({ attributes }) => {
-  attributes.heldenchronik = regeln.heldenchronikStufe(attributes.ep_gesamt);
+  sollSchreiben(attributes, {
+    heldenchronik: regeln.heldenchronikStufe(attributes.ep_gesamt),
+    kapitel: regeln.heldenchronikName(attributes.ep_gesamt),
+  });
 };
 
-k.registerFuncs({ heldenchronikAktualisieren, buffAnzeigenAktualisieren, werteNeuBerechnen }, { type: ['opener'] });
+// Opener (Feedback 8): alte globale Ruestungs-Krit/-Notiz einmalig in die Zone Torso uebernehmen (regeln.ruestungMigration).
+// Die Zuweisung an ruestung_torso_* reiht deren affects ein -> der Kopf-Spiegel (kopf_torso_*) zieht nach.
+const ruestungMigrieren = ({ attributes }) => {
+  const neu = regeln.ruestungMigration({
+    ruestung_krit: attributes.ruestung_krit, ruestung_notiz: attributes.ruestung_notiz,
+    ruestung_torso_krit: attributes.ruestung_torso_krit, ruestung_torso_notiz: attributes.ruestung_torso_notiz,
+  });
+  for (const [name, wert] of Object.entries(neu)) attributes[name] = wert;
+};
+
+k.registerFuncs({ heldenchronikAktualisieren, buffAnzeigenAktualisieren, werteNeuBerechnen, ruestungMigrieren }, { type: ['opener'] });
 k.registerFuncs({ attributGwBerechnen, wNachGw });
-k.registerFuncs({ berechneBuffAnzeige, berechneHeldenchronik, berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });
+k.registerFuncs({
+  berechneBuffAnzeige, berechneHeldenchronik, berechneKapitel, berechneGw, berechneInitiative, berechneTraglast, berechneW,
+  berechneLeitFw, spiegelRuestung,
+});

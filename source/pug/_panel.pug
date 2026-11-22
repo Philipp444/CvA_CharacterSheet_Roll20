@@ -50,6 +50,10 @@
       label.panel-feld
         span Schwierigkeit (SG)
         +number({name:'panel_sg', value:1})(min='1' title='Schwierigkeit (SG)' aria-label='Schwierigkeit (SG)')
+      //- Feedback 12: Schwelle fuer den ausgezeichneten Erfolg (nur goldener Wuerfel; der weisse nutzt immer 4)
+      label.panel-feld
+        span Ausgezeichnet ab (Erfolge)
+        +number({name:'panel_ausgezeichnet_ab', value:4})(min='1' title='Ausgezeichnet ab (Erfolge)' aria-label='Ausgezeichnet ab (Erfolge)')
     +hidden({name:'panel_rp_noetig', value:0, class:'panel-rp-noetig'})
     label.panel-feld.panel-rp
       span Ressource für RP-Kosten

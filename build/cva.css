@@ -1336,9 +1336,6 @@
   font-size: 16px;
   text-align: center;
 }
-.ui-dialog .tab-content .charsheet .kopf-ruestung td[colspan] input {
-  text-align: left;
-}
 .ui-dialog .tab-content .charsheet .kopf-ruestung .kopf-vw {
   white-space: nowrap;
 }
@@ -1415,6 +1412,63 @@
   gap: 8px;
   margin-bottom: 6px;
   font-size: 20px;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-max {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  color: var(--cva-text-light);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-max input[type=number] {
+  width: 32px;
+  font-size: 16px;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-max input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .kopf-punkte-max input[type=number]::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="0"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+1) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="1"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+2) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="2"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+3) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="3"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+4) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="4"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+5) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="5"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+6) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="6"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+7) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="7"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+8) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="8"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+9) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="9"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+10) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="10"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+11) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-wert[value="11"] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+12) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-ap .kopf-punkte-wert[value=""] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+6),
+.ui-dialog .tab-content .charsheet .kopf-punkte-cp .kopf-punkte-wert[value=""] ~ .kopf-kaestchen input[type=checkbox]:nth-child(n+2) {
+  display: none;
 }
 .ui-dialog .tab-content .charsheet .kopf-kaestchen {
   display: inline-flex;
@@ -1963,17 +2017,6 @@
 .ui-dialog .tab-content .charsheet .rz-zeile .rz-wurf {
   font-size: 16px;
 }
-.ui-dialog .tab-content .charsheet .rz-text {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr);
-  align-items: center;
-}
-.ui-dialog .tab-content .charsheet .rz-text .rz-zone {
-  border-right: 1px solid var(--cva-surface);
-}
-.ui-dialog .tab-content .charsheet .rz-text input {
-  text-align: left;
-}
 .ui-dialog .tab-content .charsheet .rz-name input {
   text-align: left;
 }
@@ -1983,13 +2026,22 @@
   padding: 2px 6px 4px 60px;
   border-top: 1px dashed var(--cva-text-light);
 }
-.ui-dialog .tab-content .charsheet .rz-beschr input,
-.ui-dialog .tab-content .charsheet .vz-beschr input {
+.ui-dialog .tab-content .charsheet .rz-beschr input[type=text],
+.ui-dialog .tab-content .charsheet .vz-beschr input[type=text] {
   text-align: left;
 }
 .ui-dialog .tab-content .charsheet .vz-beschr {
   padding-left: 6px;
   font-size: 12px;
+}
+.ui-dialog .tab-content .charsheet .rz-feld {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 400;
 }
 .ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox],
 .ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox] {
@@ -2996,27 +3048,8 @@
   gap: 8px;
   padding: 4px 6px;
 }
-.ui-dialog .tab-content .charsheet .bio-aussehen-bild {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 140px;
-  gap: 16px;
-  align-items: start;
-}
 .ui-dialog .tab-content .charsheet .bio-aussehen textarea {
   min-height: 140px;
-}
-.ui-dialog .tab-content .charsheet .bio-bild {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.ui-dialog .tab-content .charsheet .bio-bild-platzhalter {
-  height: 140px;
-  background: var(--cva-text-light);
-  opacity: 0.5;
-}
-.ui-dialog .tab-content .charsheet .bio-bild input[type=text] {
-  border-bottom: 1px solid var(--cva-surface);
 }
 .ui-dialog .tab-content .charsheet .cva-kampf {
   display: grid;

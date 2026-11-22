@@ -37,8 +37,9 @@ const roll20Dom = ({ editmode = false } = {}) => {
 
 // Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt
 // dasselbe Attribut in mehreren Inputs). Leer, solange der Build keine
-// mehrfachen Namen erzeugt. Eintraege nur mit Begruendung ergaenzen.
-const ERLAUBTE_DOPPELTE = [];
+// Eintraege nur mit Begruendung ergaenzen.
+// ap_max/cp_max (Feedback 6): Zahlenfeld + versteckter Spiegel desselben Attributs als CSS-Hook fuer die Kaestchen.
+const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max'];
 
 // Die 18 Talent-Slots eines Baums
 const SLOTS = [];
@@ -80,9 +81,9 @@ describe('Build', () => {
       .flatMap((r) => [`attr_${r}`, `attr_${r}_max`]);
     erwartet.push('attr_verletzungen', 'attr_vw', 'attr_rast_wert', 'attr_initiative',
       'attr_spezies', 'attr_beruf', 'attr_kultur', 'attr_kapitel', 'attr_ep', 'attr_ep_gesamt',
-      'attr_kopf_beine_sr', 'attr_kopf_arme_sr', 'attr_kopf_torso_sr', 'attr_kopf_kopf_sr',
-      'attr_kopf_krit', 'attr_kopf_notiz');
-    for (let i = 1; i <= 5; i++) erwartet.push(`attr_ap_${i}`);
+      'attr_kopf_beine_sr', 'attr_kopf_arme_sr', 'attr_kopf_torso_sr', 'attr_kopf_kopf_sr', 'attr_ap_max', 'attr_cp_max');
+    for (const z of ['beine', 'arme', 'torso', 'kopf']) erwartet.push(`attr_kopf_${z}_krit`, `attr_kopf_${z}_notiz`);
+    for (let i = 1; i <= 10; i++) erwartet.push(`attr_ap_${i}`);
     for (let i = 1; i <= 12; i++) erwartet.push(`attr_cp_${i}`);
     for (const n of erwartet) expect(namen.has(n), n).toBe(true);
     expect(document.querySelector('[name="attr_rast_wert"]').getAttribute('value')).toBe('3');
@@ -439,10 +440,10 @@ describe('Ausrüstung-Tab und Picker (Task 7)', () => {
 
   test('feste Attribute vorhanden', () => {
     const n = namen(doc());
-    const erwartet = ['ruestung_krit', 'ruestung_notiz', 'anderes', 'ruki', 'dalsin', 'tolvar', 'traglast',
+    const erwartet = ['anderes', 'ruki', 'dalsin', 'tolvar', 'traglast',
       'picker_offen', 'picker_ziel', 'picker_alle'];
     for (const z of ['kopf', 'torso', 'arme', 'beine']) {
-      for (const f of ['name', 'sr', 'gk', 'kategorie', 'beschreibung', 'offen']) erwartet.push(`ruestung_${z}_${f}`);
+      for (const f of ['name', 'sr', 'gk', 'kategorie', 'beschreibung', 'offen', 'krit', 'notiz']) erwartet.push(`ruestung_${z}_${f}`);
     }
     for (const e of erwartet) expect(n.has(`attr_${e}`), e).toBe(true);
   });
@@ -566,7 +567,7 @@ describe('Gaben-Tab (Task 8)', () => {
     const box = zeile.querySelector(':scope > input[name="attr_optionen"]');
     expect(box).not.toBeNull();
     expect(box.compareDocumentPosition(zeile.querySelector(':scope > .wz-optionen')) & 4).toBeTruthy();
-    for (const n of ['kopf_kopf_sr', 'kopf_krit', 'kopf_notiz']) {
+    for (const n of ['kopf_kopf_sr', 'kopf_torso_krit', 'kopf_torso_notiz']) {
       expect(d.querySelector(`[name="attr_${n}"]`).getAttribute('title'), n).toMatch(/\S/);
     }
   });
@@ -758,7 +759,7 @@ describe('Bio-Tab (Task 10)', () => {
     const d = doc();
     const n = new Set([...d.querySelectorAll('[name]')].map((e) => e.getAttribute('name')));
     for (const e of ['heldenchronik', 'persoenlichkeit_1', 'persoenlichkeit_2', 'geschlecht', 'groesse', 'alter',
-      'aussehen', 'bild_url', 'backstory', 'notizen']) expect(n.has(`attr_${e}`), e).toBe(true);
+      'aussehen', 'backstory', 'notizen']) expect(n.has(`attr_${e}`), e).toBe(true);
   });
 
   test('Heldenchronik: 6 Spalten mit Namen und Bereichen, Hidden-Input vor der Tabelle', () => {
@@ -790,14 +791,6 @@ describe('Bio-Tab (Task 10)', () => {
     for (const f of ['aussehen', 'backstory', 'notizen']) {
       expect(bio(d).querySelector(`textarea[name="attr_${f}"]`), f).not.toBeNull();
     }
-  });
-
-  test('Bild: nur URL-Feld, Hinweis und Platzhalterbox (kein img mit dynamischer Quelle)', () => {
-    const d = doc();
-    expect(bio(d).querySelector('input[name="attr_bild_url"]')).not.toBeNull();
-    expect(bio(d).querySelector('.bio-bild-platzhalter')).not.toBeNull();
-    expect(bio(d).textContent).toContain('Bild-URL (wird nur gespeichert)');
-    expect(bio(d).querySelector('img')).toBeNull();
   });
 });
 
@@ -1048,7 +1041,7 @@ describe('Stärke/Geschick/Geist/Seele-Verdrahtung (T3, Feedback 9)', () => {
     }
     // registriert, der Opener rechnet bestehende Charaktere neu
     expect(html).toContain('k.registerFuncs({ attributGwBerechnen, wNachGw });');
-    expect(html).toMatch(/werteNeuBerechnen \}, \{ type: \['opener'\] \}\)/);
+    expect(html).toMatch(/werteNeuBerechnen[^\n]*\}, \{ type: \['opener'\] \}\)/);
     expect(daten.FERTIGKEITEN.filter((f) => f.attribut === 'staerke')).toHaveLength(9);
   });
 });
@@ -1247,6 +1240,9 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
   // Jeder Icon-Schalter: Checkbox ist fokussierbar und eine :focus-visible-Regel setzt einen goldenen Rahmen
   test('jede Checkbox ist fokussierbar (nie display:none/visibility:hidden) und hat eine :focus-visible-Regel', () => {
     const { window, document } = roll20Dom();
+    // AP/CP-Kaestchen ueber dem Maximum sind absichtlich weg (Feedback 6): fuer diesen Test alle einblenden
+    document.querySelector('input[type="hidden"][name="attr_ap_max"]').setAttribute('value', '10');
+    document.querySelector('input[type="hidden"][name="attr_cp_max"]').setAttribute('value', '12');
     const c = css();
     const klassen = new Set();
     for (const cb of document.querySelectorAll('input[type="checkbox"]')) {
@@ -1283,5 +1279,156 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
     expect(parseFloat(cs.width)).toBeGreaterThanOrEqual(14);
     expect(parseFloat(cs.height)).toBeGreaterThanOrEqual(14);
     expect(css()).toMatch(/\.sz-opt-box:focus-visible/);
+  });
+});
+
+// ---- Feedback-Runde 1, Task 4: Regeln und Datenfelder ----
+describe('Regeln und Datenfelder (Feedback 2, 5, 6, 7, 8, 11, 12)', () => {
+  const doc = () => new JSDOM(lies('cva.html')).window.document;
+  const regeln = createRequire(import.meta.url)('../source/js/regeln.cjs');
+  const skript = () => lies('cva.html').match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+  const cascades = () => JSON.parse(skript().match(/const cascades = (\{.*\});\s*\n/)[1]);
+  const wert = (d, n) => d.querySelector(`[name="attr_${n}"]`)?.getAttribute('value');
+
+  test('Startwerte (2): Ressourcen, FW, EP, Attribute; abhängige Werte konsistent', () => {
+    const d = doc();
+    for (const r of ['stamina', 'fokus', 'mana', 'mystik']) {
+      expect(wert(d, r), r).toBe('5');
+      expect(wert(d, `${r}_max`), `${r}_max`).toBe('5');
+    }
+    expect(wert(d, 'lebenspunkte')).toBe('15');
+    expect(wert(d, 'lebenspunkte_max')).toBe('15');
+    expect(wert(d, 'ep')).toBe('25');
+    expect(wert(d, 'ep_gesamt')).toBe('25');
+    for (const a of daten.ATTRIBUTE) expect(wert(d, a.key), a.key).toBe('2');
+    for (const f of daten.FERTIGKEITEN) {
+      expect(wert(d, `${f.key}_fw`), `${f.key}_fw`).toBe('1');
+      // GW-Standard = FW-Standard + Attribut-Standard
+      expect(wert(d, `${f.key}_gw`), `${f.key}_gw`).toBe(String(regeln.gesamtwert(wert(d, `${f.key}_fw`), wert(d, f.attribut))));
+    }
+    expect(wert(d, 'athletik_gw')).toBe('3');
+    expect(wert(d, 'initiative')).toBe(String(regeln.initiative(wert(d, 'reflexe_gw'), wert(d, 'wahrnehmung_gw'))));
+    expect(wert(d, 'initiative')).toBe('6');
+    expect(wert(d, 'traglast')).toBe(String(regeln.traglast(wert(d, 'athletik_gw'), wert(d, 'zaehigkeit_gw'))));
+    expect(wert(d, 'traglast')).toBe('10');
+    expect(wert(d, 'heldenchronik')).toBe(regeln.heldenchronikStufe(wert(d, 'ep_gesamt')));
+    expect(wert(d, 'kapitel')).toBe('Gerücht');
+    // Cascade-Standardwerte (Proxy liest sie für nie gespeicherte Zahlenfelder) stimmen mit dem Markup überein
+    const c = cascades();
+    expect(String(c.attr_staerke.defaultValue)).toBe('2');
+    expect(String(c.attr_athletik_fw.defaultValue)).toBe('1');
+    expect(String(c.attr_athletik_gw.defaultValue)).toBe('3');
+  });
+
+  test('Kapitel (5): schreibgeschützt, berechnet aus ep_gesamt', () => {
+    const d = doc();
+    const k = d.querySelector('[name="attr_kapitel"]');
+    expect(k.hasAttribute('readonly')).toBe(true);
+    const c = cascades();
+    expect(c.attr_ep_gesamt.affects).toEqual(expect.arrayContaining(['heldenchronik', 'kapitel']));
+    expect(c.attr_kapitel.calculation).toBe('berechneKapitel');
+  });
+
+  test('AP/CP (6): Maximum-Felder, 10 bzw. 12 Kästchen, versteckte Spiegel vor den Kästchen', () => {
+    const d = doc();
+    for (const [n, max, std, text] of [['ap', 10, '5', 'Aktionspunkte'], ['cp', 12, '1', 'Chronikpunkte']]) {
+      const feld = d.querySelector(`.kopf-punkte input[type="number"][name="attr_${n}_max"]`);
+      expect(feld, `${n}_max`).not.toBeNull();
+      expect(feld.getAttribute('value')).toBe(std);
+      expect(feld.getAttribute('min')).toBe('0');
+      expect(feld.getAttribute('aria-label')).toBe(`${text} Maximum`);
+      const spiegel = d.querySelector(`.kopf-punkte input[type="hidden"][name="attr_${n}_max"]`);
+      expect(spiegel, `${n}_max hidden`).not.toBeNull();
+      expect(spiegel.getAttribute('value')).toBe(std);
+      const kaestchen = spiegel.parentElement.querySelector(':scope > .kopf-kaestchen');
+      expect(spiegel.compareDocumentPosition(kaestchen) & 4).toBeTruthy();
+      const boxen = [...kaestchen.querySelectorAll('input[type="checkbox"]')].map((e) => e.getAttribute('name'));
+      expect(boxen).toEqual(Array.from({ length: max }, (_, i) => `attr_${n}_${i + 1}`));
+    }
+  });
+
+  test('AP/CP (6): CSS blendet Kästchen über dem Maximum aus', () => {
+    const { window, document } = roll20Dom();
+    const sichtbar = (n) => window.getComputedStyle(document.querySelector(`[name="attr_${n}"]`)).display !== 'none';
+    // Standard: AP 5, CP 1
+    expect(sichtbar('ap_5')).toBe(true);
+    expect(sichtbar('ap_6')).toBe(false);
+    expect(sichtbar('ap_10')).toBe(false);
+    expect(sichtbar('cp_1')).toBe(true);
+    expect(sichtbar('cp_2')).toBe(false);
+    // Roll20 aktualisiert das value-Attribut versteckter Inputs
+    document.querySelector('input[type="hidden"][name="attr_ap_max"]').setAttribute('value', '8');
+    document.querySelector('input[type="hidden"][name="attr_cp_max"]').setAttribute('value', '12');
+    expect(sichtbar('ap_8')).toBe(true);
+    expect(sichtbar('ap_9')).toBe(false);
+    expect(sichtbar('cp_12')).toBe(true);
+    document.querySelector('input[type="hidden"][name="attr_ap_max"]').setAttribute('value', '0');
+    expect(sichtbar('ap_1')).toBe(false);
+  });
+
+  test('PA (7): Waffen-PA ohne Untergrenze', () => {
+    const pa = doc().querySelector('fieldset.repeating_waffen [name="attr_pa"]');
+    expect(pa).not.toBeNull();
+    expect(pa.hasAttribute('min')).toBe(false);
+  });
+
+  test('Rüstung (8): Krit/Notiz je Zone im Aufklappbereich, Kopf-Tabelle je Zone, alte globale Felder nur versteckt', () => {
+    const d = doc();
+    const c = cascades();
+    for (const z of ['kopf', 'torso', 'arme', 'beine']) {
+      for (const f of ['krit', 'notiz']) {
+        const feld = d.querySelector(`.rz-beschr [name="attr_ruestung_${z}_${f}"]`);
+        expect(feld, `ruestung_${z}_${f}`).not.toBeNull();
+        expect(feld.getAttribute('aria-label')).toMatch(/\S/);
+        const kopf = d.querySelector(`.kopf-ruestung [name="attr_kopf_${z}_${f}"]`);
+        expect(kopf, `kopf_${z}_${f}`).not.toBeNull();
+        expect(kopf.hasAttribute('readonly')).toBe(true);
+        expect(kopf.getAttribute('aria-label')).toMatch(/\S/);
+        expect(c[`attr_ruestung_${z}_${f}`].affects).toEqual([`kopf_${z}_${f}`]);
+        expect(c[`attr_kopf_${z}_${f}`].calculation).toBe('spiegelRuestung');
+      }
+    }
+    expect(d.querySelector('[name="attr_kopf_krit"]')).toBeNull();
+    expect(d.querySelector('[name="attr_kopf_notiz"]')).toBeNull();
+    // Alte Felder: nur versteckt (Migration liest und leert sie beim Öffnen)
+    for (const n of ['ruestung_krit', 'ruestung_notiz']) {
+      const alle = [...d.querySelectorAll(`[name="attr_${n}"]`)];
+      expect(alle.map((e) => e.getAttribute('type')), n).toEqual(['hidden']);
+    }
+    expect(skript()).toMatch(/ruestungMigrieren[^\n]*\}, \{ type: \['opener'\] \}\)/);
+    // Text im Aufklappbereich linksbündig (nicht die zentrierte Tabellenzelle)
+    const { window, document } = roll20Dom();
+    for (const n of ['ruestung_torso_krit', 'ruestung_torso_notiz', 'ruestung_torso_beschreibung']) {
+      expect(window.getComputedStyle(document.querySelector(`[name="attr_${n}"]`)).textAlign, n).toBe('left');
+    }
+  });
+
+  test('Charakterbild (11) entfernt', () => {
+    const d = doc();
+    expect(d.querySelector('[name="attr_bild_url"]')).toBeNull();
+    expect(d.querySelector('.bio-bild, .bio-bild-platzhalter')).toBeNull();
+    expect(d.querySelector('.cva-bio').textContent).not.toContain('Bild-URL');
+    expect(lies('cva.css')).not.toMatch(/bio-bild/);
+  });
+
+  test('Ausgezeichnet ab (12): Panel-Feld mit Standard 4, Minimum 1, Beschriftung', () => {
+    const d = doc();
+    const feld = d.querySelector('.cva-panel input[type="number"][name="attr_panel_ausgezeichnet_ab"]');
+    expect(feld).not.toBeNull();
+    expect(feld.getAttribute('value')).toBe('4');
+    expect(feld.getAttribute('min')).toBe('1');
+    expect(feld.closest('label').textContent).toContain('Ausgezeichnet ab (Erfolge)');
+  });
+
+  // Carry-over Task 1: jedes berechnete W-Feld muss vom direkten GW->W-Update (regeln.wFelderSoll) erfasst sein.
+  test('jedes W-Feld (calculation berechneW) außerhalb der Spiegel hat eine Fertigkeit, die W_QUELLE_RX erkennt', () => {
+    const c = cascades();
+    const wFelder = Object.entries(c).filter(([, v]) => v && v.calculation === 'berechneW').map(([k]) => k.replace(/^attr_/, ''))
+      .filter((n) => !/^repeating_fav/.test(n));
+    expect(wFelder.length).toBeGreaterThanOrEqual(5);
+    for (const n of wFelder) {
+      const quelle = n.replace(/\$x/g, '-MbeispielId').replace(/w$/, 'fertigkeit');
+      expect(regeln.W_QUELLE_RX.test(quelle), quelle).toBe(true);
+    }
   });
 });

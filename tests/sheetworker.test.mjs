@@ -1158,8 +1158,10 @@ describe('Finale Fix-Runde', () => {
     expect(Number(b.werte.stamina)).toBe(40);
     expect(Number(b.werte.fokus)).toBe(4);
     expect(Number(b.werte.lebenspunkte)).toBe(12);
-    expect(Number(b.werte.mana)).toBe(3);
-    expect(Number(b.werte.mystik)).toBe(2);
+    // Leere Zahlenfelder lesen den HTML-Standardwert (Feedback 2: MA/MY 5): mana '' = 5 = Maximum -> bleibt 5;
+    // mystik_max '' = 5 -> mystik 2 + 3 = 5.
+    expect(Number(b.werte.mana)).toBe(5);
+    expect(Number(b.werte.mystik)).toBe(5);
     expect(b.log.setAttrs.length).toBeGreaterThan(0);
     for (const o of b.log.setAttrsOptionen) expect(o.silent).toBe(true);
     expect(b.log.startRoll).toEqual(['&{template:cva} {{name=Ada rastet}} {{info=+3 auf ST, FO, LP, MA, MY}}']);
@@ -1262,12 +1264,13 @@ describe('Attribut -> GW (Feedback 9)', () => {
     }
     expect(Number(b.werte.traglast)).toBe(6 + 5 + 4);
     expect(Number(b.werte[`repeating_waffen_${ID('w', 3)}_w`])).toBe(6);
-    expect(Number(b.werte[`repeating_magisch_${ID('m', 1)}_w`])).toBe(4);
+    expect(Number(b.werte[`repeating_magisch_${ID('m', 1)}_w`])).toBe(5); // Wuchtwaffen: FW 1 (Standard) + 4
     expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 9)}_g1_t1_w`])).toBe(6);
     expect(Number(b.werte[`repeating_grundzauber_${ID('g', 2)}_w`])).toBe(5);
     expect(Number(b.werte[`repeating_standardzauber_${ID('s', 0)}_w`])).toBe(6);
-    // Geschick-Block bleibt unberuehrt
-    expect(b.werte.reflexe_gw).toBe('1');
+    // Geschick-Block bleibt unberuehrt (nie gespeichert -> HTML-Standardwert 3)
+    expect(b.werte.reflexe_gw).toBe('3');
+    expect(Object.keys(Object.assign({}, ...b.log.setAttrs))).not.toContain('reflexe_gw');
   });
 
   test('Geschick ändern: Initiative zieht nach', async () => {
@@ -1295,12 +1298,13 @@ describe('Attribut -> GW (Feedback 9)', () => {
     const b = await start(grosserCharakter({ [`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit`]: 'athletik' }));
     await oeffnen(b); // Bogen ist offen, bevor der Spieler tippt (Opener gleicht GW/Traglast an)
     await aendern(b, 'athletik_fw', '3');
-    expect(Number(b.werte.athletik_gw)).toBe(4);
-    expect(Number(b.werte.traglast)).toBe(4 + 2 + 4);
-    expect(Number(b.werte[`repeating_waffen_${ID('w', 7)}_w`])).toBe(4);
-    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 4)}_g1_t1_w`])).toBe(4);
+    // Staerke 2 (Standard)
+    expect(Number(b.werte.athletik_gw)).toBe(5);
+    expect(Number(b.werte.traglast)).toBe(5 + 3 + 4);
+    expect(Number(b.werte[`repeating_waffen_${ID('w', 7)}_w`])).toBe(5);
+    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 4)}_g1_t1_w`])).toBe(5);
     expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit_fw`])).toBe(3);
-    expect(Number(b.werte[`repeating_magisch_${ID('m', 0)}_w`])).toBe(1); // wuchtwaffen unveraendert (FW 0 + Staerke 1)
+    expect(Number(b.werte[`repeating_magisch_${ID('m', 0)}_w`])).toBe(3); // wuchtwaffen unveraendert (FW 1 + Staerke 2, Standard)
   });
 
   test('Öffnen berechnet veraltete GW, W, Initiative und Traglast neu (bestehende Charaktere)', async () => {
@@ -1313,10 +1317,10 @@ describe('Attribut -> GW (Feedback 9)', () => {
     await oeffnen(b);
     expect(b.log.fehler).toEqual([]);
     expect(Number(b.werte.athletik_gw)).toBe(5);
-    expect(Number(b.werte.zaehigkeit_gw)).toBe(3);
-    expect(Number(b.werte.traglast)).toBe(5 + 3 + 4);
+    expect(Number(b.werte.zaehigkeit_gw)).toBe(4); // FW 1 (Standard) + Staerke 3
+    expect(Number(b.werte.traglast)).toBe(5 + 4 + 4);
     expect(Number(b.werte.reflexe_gw)).toBe(3);
-    expect(Number(b.werte.initiative)).toBe(3 + 1); // Wahrnehmung: FW 0 + Geist 1 (Standard)
+    expect(Number(b.werte.initiative)).toBe(3 + 3); // Wahrnehmung: FW 1 + Geist 2 (Standard)
     expect(Number(b.werte[`${W}w`])).toBe(5);
   });
 
@@ -1325,5 +1329,103 @@ describe('Attribut -> GW (Feedback 9)', () => {
     await oeffnen(b);
     const geschrieben = Object.assign({}, ...b.log.setAttrs);
     expect(Object.keys(geschrieben).filter((n) => /_gw$|^initiative$|^traglast$|_w$/.test(n))).toEqual([]);
+  });
+});
+
+// ---- Feedback-Runde 1, Task 4: Regeln und Datenfelder ----
+describe('Regeln und Datenfelder (Feedback 5, 7, 8, 12)', () => {
+  const PM = 'repeating_panelmods';
+  const WA = 'repeating_waffen_-MwPaRaDe_';
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+  const geschrieben = (b) => Object.assign({}, ...b.log.setAttrs);
+
+  test('Kapitel folgt ep_gesamt (Name der Heldenchronik-Stufe)', async () => {
+    const b = await start({ ep_gesamt: '25' });
+    await aendern(b, 'ep_gesamt', '150');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.kapitel).toBe('Saga');
+    await aendern(b, 'ep_gesamt', '20');
+    expect(b.werte.kapitel).toBe('Gerücht');
+  });
+
+  test('Öffnen setzt Kapitel aus ep_gesamt (bestehender Freitext wird ersetzt); stimmt es, wird nichts geschrieben', async () => {
+    const b = await start({ ep_gesamt: '75', heldenchronik: 'geruecht', kapitel: 'Kapitel 3' });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.heldenchronik).toBe('geschichte');
+    expect(b.werte.kapitel).toBe('Geschichte');
+    const neu = await start({});
+    await oeffnen(neu);
+    expect(Object.keys(geschrieben(neu)).filter((n) => /^(kapitel|heldenchronik)$/.test(n))).toEqual([]);
+  });
+
+  test('Rüstung: Krit/Notiz je Zone spiegeln in den Kopf', async () => {
+    const b = await start({});
+    await aendern(b, 'ruestung_arme_krit', 'Armschiene 5');
+    await aendern(b, 'ruestung_kopf_notiz', 'Helm verbeult');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.kopf_arme_krit).toBe('Armschiene 5');
+    expect(b.werte.kopf_kopf_notiz).toBe('Helm verbeult');
+  });
+
+  test('Migration: alte globale Krit/Notiz landen beim Öffnen im Torso (inkl. Kopf), alte Felder leer; zweites Öffnen schreibt nichts', async () => {
+    const b = await start({ ruestung_krit: 'Brustplatte 6', ruestung_notiz: 'rostig' });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.ruestung_torso_krit).toBe('Brustplatte 6');
+    expect(b.werte.ruestung_torso_notiz).toBe('rostig');
+    expect(b.werte.kopf_torso_krit).toBe('Brustplatte 6');
+    expect(b.werte.kopf_torso_notiz).toBe('rostig');
+    expect(b.werte.ruestung_krit).toBe('');
+    expect(b.werte.ruestung_notiz).toBe('');
+    b.log.setAttrs.length = 0;
+    await oeffnen(b);
+    expect(Object.keys(geschrieben(b)).filter((n) => /ruestung|^kopf_/.test(n))).toEqual([]);
+  });
+
+  test('Migration: nichts zu migrieren -> keine Rüstungs-Attribute geschrieben (keine Geisterattribute)', async () => {
+    const b = await start({ ruestung_torso_krit: 'neu' });
+    await oeffnen(b);
+    expect(Object.keys(geschrieben(b)).filter((n) => /ruestung|^kopf_/.test(n))).toEqual([]);
+    expect(b.werte.ruestung_torso_krit).toBe('neu');
+  });
+
+  test('Panel: Waffe mit PA -1 auf Athletik -> Modifikator "Parade Schild" (nicht angehakt)', async () => {
+    const b = await start({ [`${WA}name`]: 'Schild', [`${WA}pa`]: '-1', [`${WA}fertigkeit`]: 'athletik' });
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(b.log.fehler).toEqual([]);
+    const ids = zeilen(b, PM);
+    expect(ids).toHaveLength(1);
+    const p = `${PM}_${ids[0]}_`;
+    expect(b.werte[`${p}name`]).toBe('Parade Schild');
+    expect(b.werte[`${p}anzeige`]).toBe('-1 Würfel');
+    expect(b.werte[`${p}art`]).toBe('wuerfel');
+    expect(Number(b.werte[`${p}wert`])).toBe(-1);
+    expect(Number(b.werte[`${p}aktiv`])).toBe(0);
+    expect(Number(b.werte.panel_mods_anzahl)).toBe(1);
+  });
+
+  test('Panel: Ausgezeichnet ab 3 -> drei Sechser sind ausgezeichnet; Öffnen setzt die Schwelle auf 4 zurück', async () => {
+    const b = await start({ athletik_fw: '1', staerke: '2' }, [6, 6, 6]);
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(Number(b.werte.panel_ausgezeichnet_ab)).toBe(4);
+    await aendern(b, 'panel_ausgezeichnet_ab', '3');
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.finishRoll[0].computed.ausgezeichnet).toBe(1);
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(Number(b.werte.panel_ausgezeichnet_ab)).toBe(4);
+  });
+
+  test('weißer Würfel: Schwelle immer 4 (drei Sechser nicht ausgezeichnet, auch wenn das Panel-Feld 3 zeigt)', async () => {
+    const b = await start({ athletik_fw: '1', staerke: '2', panel_ausgezeichnet_ab: '3' }, [6, 6, 6]);
+    await klick(b, 'fertigkeit-athletik-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.finishRoll[0].computed.ausgezeichnet).toBe(0);
+    expect(b.log.finishRoll[0].computed.erfolg).toBe(1);
   });
 });

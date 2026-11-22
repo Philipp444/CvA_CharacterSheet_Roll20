@@ -2,7 +2,7 @@
 
    panelOeffnen (goldener Wuerfel jedes Eintrags, auch Spiegelzeilen im Kampf-Tab ueber klickQuelle):
      Quelle -> wurfDatenLaden; verwaist -> Hinweis (verwaistMelden), nicht wuerfelbar -> Hinweis "Nicht würfelbar",
-     Panel bleibt zu. Sonst: Titel, Basis (W), Extras 0, SG 1, RP-Ressource leer, repeating_panelmods neu aus
+     Panel bleibt zu. Sonst: Titel, Basis (W), Extras 0, SG 1, Ausgezeichnet ab 4, RP-Ressource leer, repeating_panelmods neu aus
      regeln.modKandidaten (nichts angehakt), Vorschau.
    panelVorschauAktualisieren (aktiv-Checkbox einer Mod-Zeile, Zusaetzliche Wuerfel): panel_vorschau = regeln.panelVorschau.
    panelWuerfeln: Optionen aus angehakten Mods + freien Feldern (regeln.panelOptionen), Panel schliessen und leeren,
@@ -89,6 +89,7 @@ const panelOeffnen = ({ trigger, attributes, sections }) => {
   attributes.panel_extra_erfolge = 0;
   attributes.panel_extra_schaden = 0;
   attributes.panel_sg = 1;
+  attributes.panel_ausgezeichnet_ab = 4;
   attributes.panel_rp_ressource = '';
   attributes.panel_rp_noetig = rpNoetig(wurf, kandidaten) ? 1 : 0;
   attributes.panel_mods_anzahl = kandidaten.length;
@@ -114,6 +115,7 @@ const panelWuerfeln = ({ attributes, sections }) => {
     extraErfolge: attributes.panel_extra_erfolge,
     extraSchaden: attributes.panel_extra_schaden,
     sg: attributes.panel_sg,
+    ausgezeichnetAb: attributes.panel_ausgezeichnet_ab,
     rpRessource: attributes.panel_rp_ressource,
   });
   // Quelle waehrend des offenen Panels geloescht? Dann Hinweis statt Wurf (keine Geisterzeile, keine Kosten).
