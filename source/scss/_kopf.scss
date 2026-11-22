@@ -1,4 +1,5 @@
 // Kopfbereich nach Figma "Entwurf": links Titel + Ressourcen/Ruestung/Rast, rechts Charakterdaten.
+@use 'cva-bilder' as bilder;
 @mixin kopf {
   .cva-kopf {
     display: flex;
@@ -24,10 +25,13 @@
     margin-bottom: 16px;
   }
 
+  // Logo als Hintergrundbild (data:-URI aus k.config.mjs, Sass-Import 'cva-bilder'); <img src="data:..."> filtert Roll20.
   .kopf-logo {
+    display: block;
+    flex: 0 0 64px;
     width: 64px;
     height: 64px;
-    object-fit: contain;
+    background: url("#{bilder.$logo}") center / contain no-repeat;
   }
 
   .kopf-titel {

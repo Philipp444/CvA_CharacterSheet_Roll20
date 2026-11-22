@@ -8,9 +8,10 @@ const daten = require('./source/js/daten.cjs');
 const regeln = require('./source/js/regeln.cjs');
 
 // Ruling R4: Roll20 kann keine Repo-Dateien laden, Bilder werden als data-URI eingebettet.
+// Roll20 filtert data:-URIs in <img src> (Feedback 10), in CSS funktionieren sie: Das Logo kommt deshalb wie die Icons
+// ueber den Sass-Import 'cva-bilder' ($logo) als background-image ins CSS.
 const alsDataUri = (pfad, mime) =>
   `data:${mime};base64,${readFileSync(new URL(pfad, import.meta.url)).toString('base64')}`;
-const assets = { logo: alsDataUri('./source/assets/logo.png', 'image/png') };
 
 // Icons: source/assets/*.svg bleiben die einzige Quelle. Der Sass-Import 'cva-ikonen' liefert daraus beim Build
 // eine Map $ikonen: (name: (uri: "data:image/svg+xml;utf8,…", b: <breite>, h: <hoehe>)). scss/_ikonen.scss
@@ -26,15 +27,17 @@ const ikonenScss = () => {
   });
   return `$ikonen: (\n${eintraege.join(',\n')}\n);\n`;
 };
+const bilderScss = () => `$logo: "${alsDataUri('./source/assets/logo.png', 'image/png')}";
+`;
 const ikonenImporter = {
-  canonicalize: (url) => (url === 'cva-ikonen' ? new URL('cva:ikonen') : null),
-  load: () => ({ contents: ikonenScss(), syntax: 'scss' }),
+  canonicalize: (url) => (url === 'cva-ikonen' || url === 'cva-bilder' ? new URL(`cva:${url.slice(4)}`) : null),
+  load: (url) => ({ contents: url.pathname === 'bilder' ? bilderScss() : ikonenScss(), syntax: 'scss' }),
 };
 
 export default {
   source: './source',
   destination: './build',
   templates: './source', // translation.json, sheet.json, readme.md als Vorlagen
-  pugOptions: { suppressStack: true, daten, regeln, assets }, // daten/regeln/assets als Pug-Locals
+  pugOptions: { suppressStack: true, daten, regeln }, // daten/regeln als Pug-Locals
   scssOptions: { importers: [ikonenImporter] },
 };

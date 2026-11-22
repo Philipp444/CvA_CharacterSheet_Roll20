@@ -1,7 +1,8 @@
 //- Kopfbereich: links Logo/Titel + Ressourcen + Ruestung + Rast/Initiative, rechts Charakterdaten.
 .kopf-links
   .kopf-titelzeile
-    img.kopf-logo(src=assets.logo alt='Chroniken von Arvenis')
+    //- Logo als CSS-Hintergrund (scss/_kopf.scss): Roll20 filtert data:-URIs in <img src>.
+    span.kopf-logo(role='img' aria-label='Chroniken von Arvenis')
     h1.kopf-titel Chroniken von Arvenis
   .kopf-leiste
     .kopf-ressourcen
