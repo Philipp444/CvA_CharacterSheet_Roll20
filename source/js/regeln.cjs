@@ -354,6 +354,9 @@ const regeln = (() => {
     };
   };
 
+  // Unsichtbarer Platzhalter fuer leere Wuerfelgruppen im Chat: Roll20 zeigte bei '' sonst womoeglich den Platzhalterwert 0.
+  const LEER_ZEICHEN = '\u200b';
+
   // Wuerfel als Unicode-Wuerfelzeichen fuer den Chat (Feedback 4): Erfolgswuerfel (6, mit fuenfZaehlt auch 5) und
   // uebrige getrennt, je absteigend, mit Leerzeichen getrennt. Ungueltige Werte (nicht 1..6) fallen weg.
   const WUERFEL_ZEICHEN = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
@@ -757,7 +760,7 @@ const regeln = (() => {
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
-    quelleAusKnopf, wurfTemplate, wuerfelSymbole, ergebnisFlags, gsGesetzt, istAn,
+    quelleAusKnopf, wurfTemplate, wuerfelSymbole, LEER_ZEICHEN, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, gwSoll, wFelderSoll, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };

@@ -1094,6 +1094,9 @@ describe('gwSoll / wFelderSoll (Feedback 9)', () => {
 // Feedback 4 und 13 (Task 3): Wuerfelsymbole im Chat, Fertigkeitsname nur einmal
 describe('wuerfelSymbole', () => {
   const { wuerfelSymbole } = regeln;
+  test('LEER_ZEICHEN ist ein Null-Breite-Leerzeichen (Platzhalter für leere Gruppen)', () => {
+    expect(regeln.LEER_ZEICHEN).toBe('\u200b');
+  });
   test('Erfolgswürfel und übrige Würfel getrennt, absteigend', () => {
     expect(wuerfelSymbole([1, 6, 3, 5], true)).toEqual({ erfolg: '⚅ ⚄', rest: '⚂ ⚀' });
     expect(wuerfelSymbole([1, 6, 3, 5], false)).toEqual({ erfolg: '⚅', rest: '⚄ ⚂ ⚀' });

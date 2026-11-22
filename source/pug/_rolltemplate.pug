@@ -3,48 +3,49 @@
 //- sg, schaden (computed), mods, kosten, warnung, beschreibung, info.
 //- Werte aus finishRoll(rollId, computed) liest Roll20 nur ueber computed::<feld> (Anzeige und Helfer);
 //- ohne Praefix stuenden dort die Rohwuerfe ([[Nd6]] = Augensumme, [[0]]).
-//- Roll20 behandelt Roll-Templates immer nach den Legacy-Regeln (auch bei "legacy": false): Jede Klasse traegt hier
-//- deshalb selbst das Praefix sheet-, sonst setzt Roll20 es im Chat davor und das CSS greift nicht (Feedback 4).
+//- Roll20 behandelt Roll-Templates immer nach den Legacy-Regeln (auch bei "legacy": false) und setzt im Chat vor
+//- Klassen das Praefix sheet- (Feedback 4). Die Klassen stehen hier ohne Praefix; scss/_rolltemplate.scss deckt
+//- beide Formen ab (cva-roll und sheet-cva-roll), so greift das Design mit und ohne Praefix, nie sheet-sheet-.
 +rolltemplate('cva')
-  .sheet-cva-roll
+  .cva-roll
     +templateConditionalDisplay('name')
-      .sheet-cva-roll__name {{name}}
+      .cva-roll__name {{name}}
     +templateConditionalDisplay('fertigkeit')
-      .sheet-cva-roll__fertigkeit {{fertigkeit}}
+      .cva-roll__fertigkeit {{fertigkeit}}
     +templateConditionalDisplay('info')
-      .sheet-cva-roll__info {{info}}
+      .cva-roll__info {{info}}
     +templateConditionalDisplay('warnung')
-      .sheet-cva-roll__warnung {{warnung}}
+      .cva-roll__warnung {{warnung}}
     +templateConditionalDisplay('erfolge')
-      .sheet-cva-roll__box.sheet-cva-roll__erfolge
-        .sheet-cva-roll__zahl {{computed::erfolge}}
-        .sheet-cva-roll__wort
+      .cva-roll__box.cva-roll__erfolge
+        .cva-roll__zahl {{computed::erfolge}}
+        .cva-roll__wort
           +rollBetween({values:'computed::erfolge 1 1'})
             | Erfolg
           +rollBetween({values:'computed::erfolge 1 1', invert:true})
             | Erfolge
     //- Einzelwuerfel (Feedback 4): Erfolgswuerfel gold, uebrige weiss; Platzhalter nur bei mindestens einem Wuerfel
     +templateConditionalDisplay('wuerfel_erfolg')
-      .sheet-cva-roll__box.sheet-cva-roll__wuerfel
-        span.sheet-cva-roll__wuerfel-erfolg {{computed::wuerfel_erfolg}}
-        span.sheet-cva-roll__wuerfel-rest {{computed::wuerfel_rest}}
+      .cva-roll__box.cva-roll__wuerfel
+        span.cva-roll__wuerfel-erfolg {{computed::wuerfel_erfolg}}
+        span.cva-roll__wuerfel-rest {{computed::wuerfel_rest}}
     +templateConditionalDisplay('sg')
-      .sheet-cva-roll__zeile Schwierigkeitsgrad: {{sg}}
+      .cva-roll__zeile Schwierigkeitsgrad: {{sg}}
     +rollGreater({values:'computed::ausgezeichnet 0'})
-      .sheet-cva-roll__box.sheet-cva-roll__ergebnis.sheet-cva-roll__ausgezeichnet Ausgezeichneter Erfolg
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__ausgezeichnet Ausgezeichneter Erfolg
     +rollGreater({values:'computed::erfolg 0'})
-      .sheet-cva-roll__box.sheet-cva-roll__ergebnis.sheet-cva-roll__erfolg Erfolg
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__erfolg Erfolg
     +rollGreater({values:'computed::fehlschlag 0'})
-      .sheet-cva-roll__box.sheet-cva-roll__ergebnis.sheet-cva-roll__fehlschlag Fehlschlag
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__fehlschlag Fehlschlag
     +rollGreater({values:'computed::kritfehlschlag 0'})
-      .sheet-cva-roll__box.sheet-cva-roll__ergebnis.sheet-cva-roll__kritfehlschlag Kritischer Fehlschlag
+      .cva-roll__box.cva-roll__ergebnis.cva-roll__kritfehlschlag Kritischer Fehlschlag
     //- Schaden nur bei GS (Feld vorhanden) und gelungener Probe (Spec 5.1.9): bei Misslingen ist der computed-Wert 0
     +templateConditionalDisplay('schaden')
       +rollGreater({values:'computed::schaden 0'})
-        .sheet-cva-roll__zeile Schaden: {{computed::schaden}}
+        .cva-roll__zeile Schaden: #[span.cva-roll__schaden {{computed::schaden}}]
     +templateConditionalDisplay('mods')
-      .sheet-cva-roll__zeile Modifikatoren: {{mods}}
+      .cva-roll__zeile Modifikatoren: {{mods}}
     +templateConditionalDisplay('kosten')
-      .sheet-cva-roll__zeile Kosten: {{kosten}}
+      .cva-roll__zeile Kosten: {{kosten}}
     +templateConditionalDisplay('beschreibung')
-      .sheet-cva-roll__beschreibung {{beschreibung}}
+      .cva-roll__beschreibung {{beschreibung}}

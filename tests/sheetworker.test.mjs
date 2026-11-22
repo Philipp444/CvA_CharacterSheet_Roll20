@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const require = createRequire(import.meta.url);
+const { LEER_ZEICHEN } = require('../source/js/regeln.cjs');
 const html = readFileSync(new URL('../build/cva.html', import.meta.url), 'utf8');
 const skript = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
 // K-Scaffold-Cascade aus dem Bogen (enthaelt die Standardwerte der Inputs aus dem HTML)
@@ -155,7 +156,17 @@ describe('Sheetworker-Rauchtest', () => {
     const b = bogenLaden({ attrs: { athletik_fw: '1', staerke: '1' }, wuerfel: [3, 2] });
     await new Promise((r) => setTimeout(r, 10));
     await klick(b, 'fertigkeit-athletik-wuerfeln');
-    expect(b.log.finishRoll[0].computed).toMatchObject({ wuerfel_erfolg: '​', wuerfel_rest: '⚂ ⚁' });
+    expect(LEER_ZEICHEN).toBe('\u200b');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ wuerfel_erfolg: LEER_ZEICHEN, wuerfel_rest: '⚂ ⚁' });
+  });
+
+  test('Würfelsymbole: Auswertung scheitert (kaputte Würfelliste) -> finishRoll trotzdem mit beiden Feldern', async () => {
+    const b = bogenLaden({ attrs: { athletik_fw: '2', staerke: '1' }, wuerfel: 'kaputt' });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'fertigkeit-athletik-wuerfeln');
+    expect(b.log.fehler.join(' ')).toContain('wurfAusfuehren');
+    expect(b.log.finishRoll).toHaveLength(1);
+    expect(b.log.finishRoll[0].computed).toMatchObject({ wuerfel_erfolg: LEER_ZEICHEN, wuerfel_rest: LEER_ZEICHEN });
   });
 
   test('ohne Prägung zählt die 5 nicht', async () => {

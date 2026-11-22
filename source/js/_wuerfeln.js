@@ -143,6 +143,9 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const { rollId, results } = await startRoll(template);
   const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0 };
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
+  // Wuerfelsymbole (Feedback 4) nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate).
+  // Vorbelegung vor dem try: scheitert die Auswertung, zeigt der Wuerfelkasten nichts statt der Platzhalter "0 0".
+  if (anzahl > 0) Object.assign(ergebnis, { wuerfel_erfolg: regeln.LEER_ZEICHEN, wuerfel_rest: regeln.LEER_ZEICHEN });
   try {
     const wuerfel = (((results || {}).erfolge || {}).dice) || [];
     // Erfolg-Mods einzeln uebergeben: negative gelten immer, positive nur bei gewuerfeltem Gelingen (Ruling R12)
@@ -152,12 +155,11 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
       bonusErfolge: [...erfolgMods, opt.extraErfolge], erprobt: daten_.erprobt !== false,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
-    // Wuerfelsymbole (Feedback 4) nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate).
-    // Leere Gruppe: unsichtbares Zeichen statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.
+    // Leere Gruppe: LEER_ZEICHEN statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.
     if (anzahl > 0) {
       const symbole = regeln.wuerfelSymbole(wuerfel, !!daten_.fuenfZaehlt);
-      ergebnis.wuerfel_erfolg = symbole.erfolg || '​';
-      ergebnis.wuerfel_rest = symbole.rest || '​';
+      ergebnis.wuerfel_erfolg = symbole.erfolg || regeln.LEER_ZEICHEN;
+      ergebnis.wuerfel_rest = symbole.rest || regeln.LEER_ZEICHEN;
     }
     if ('schaden' in ergebnis) {
       const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));
