@@ -1,0 +1,25 @@
+// Editierbare Felder erkennbar machen (Feedback 1d): dezente Unterlinie plus leicht hellerer Grund.
+// Als box-shadow, damit Rahmen und Layout der einzelnen Tabs unberuehrt bleiben. Steht als letztes Partial, damit es
+// bei gleicher Spezifitaet gegen die `background: transparent`-Regeln der Tabs gewinnt. Schreibgeschuetzte Felder bleiben flach.
+@mixin felder {
+  input[type='text']:not([readonly]),
+  input[type='number']:not([readonly]),
+  textarea:not([readonly]),
+  select {
+    background-color: rgba(253, 250, 241, 0.06);
+    box-shadow: inset 0 -1px 0 rgba(187, 191, 194, 0.55);
+  }
+
+  input[readonly],
+  textarea[readonly] {
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  // Overlays (Picker, Panel) haben eigene Rahmen
+  .cva-overlay-karte input,
+  .cva-overlay-karte select,
+  .cva-overlay-karte textarea {
+    box-shadow: none;
+  }
+}

@@ -1366,526 +1366,539 @@
       <div class="tabs__container tabs--cva-tabs__container tabs--cva-tabs__container--ausruestung" data-container-tab="cva-tabs" data-tab="ausruestung">
   <div class="cva-ausruestung">
     <div class="ar-links">
-      <section class="ar-block waffen">
-        <div class="wz wz-kopf">
-          <div class="wz-z wz-name">Name</div>
-          <div class="wz-z">AP</div>
-          <div class="wz-z">PA</div>
-          <div class="wz-z">GS</div>
-          <div class="wz-z">RW</div>
-          <div class="wz-z">GK</div>
-          <div class="wz-z">KX</div>
-          <div class="wz-z wz-mod">Modifikatoren</div>
-          <div class="wz-z">W</div>
-          <div class="wz-z wz-werk"></div>
-        </div>
-        <fieldset class="repeating_waffen">
-          <div class="wz-zeile">
-            <input class="wz-opt-box" name="attr_optionen" value="1" type="checkbox" title="Fertigkeit und Erprobt anzeigen" aria-label="Fertigkeit und Erprobt anzeigen"/>
-            <div class="wz-sichtbar">
-              <div class="wz wz-wert">
-                <div class="wz-z wz-name">
-                  <input name="attr_name" type="text" title="Name der Waffe" aria-label="Name der Waffe"/><span class="favorit-stern">
-                    <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_ap" type="text" title="Aktionspunkte (AP)" aria-label="Aktionspunkte (AP)"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_pa" type="text" title="Parade (PA)" aria-label="Parade (PA)"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_gs" type="text" title="Grundschaden (GS)" aria-label="Grundschaden (GS)"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_rw" type="text" title="Reichweite (RW)" aria-label="Reichweite (RW)"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_gk" type="text" title="Gewichtsklasse (GK)" aria-label="Gewichtsklasse (GK)"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_kx" type="text" title="Komplexität (KX)" aria-label="Komplexität (KX)"/>
-                </div>
-                <div class="wz-z wz-mod">
-                  <input name="attr_modifikatoren" type="text" title="Modifikatoren" aria-label="Modifikatoren"/>
-                </div>
-                <div class="wz-z">
-                  <input name="attr_w" value="0" type="number" title="W (Gesamtwert der Fertigkeit)" readonly="readonly" aria-label="W (Gesamtwert der Fertigkeit)"/>
-                </div>
-                <div class="wz-z wz-werk"><span class="wuerfel-knoepfe">
-                    <button class="wuerfel-knopf wuerfel-weiss" name="act_waffe-wuerfeln" title="Waffe würfeln" type="action" aria-label="Waffe würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
-                    </button>
-                    <button class="wuerfel-knopf wuerfel-gold" name="act_waffe-panel" title="Waffe mit Modifikatoren würfeln" type="action" aria-label="Waffe mit Modifikatoren würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
-                    </button></span><span class="wz-zahnrad"><span class="ikon ikon-gear" aria-hidden="true"></span></span>
-                </div>
-              </div>
-            </div>
-            <div class="wz-optionen">
-              <label class="wz-opt"><span>Fertigkeit</span>
-                <select name="attr_fertigkeit" title="Fertigkeit" aria-label="Fertigkeit">
-                  <option value="" selected="">Keine
-                  </option>
-                  <option value="athletik">Athletik
-                  </option>
-                  <option value="einschuechtern">Einschüchtern
-                  </option>
-                  <option value="handwerk">Handwerk
-                  </option>
-                  <option value="raufen_ringen">Raufen &amp; Ringen
-                  </option>
-                  <option value="reiten_fahren">Reiten &amp; Fahren
-                  </option>
-                  <option value="seefahrt_fischen">Seefahrt &amp; Fischen
-                  </option>
-                  <option value="wuchtwaffen">Wuchtwaffen
-                  </option>
-                  <option value="wurfwaffen">Wurfwaffen
-                  </option>
-                  <option value="zaehigkeit">Zähigkeit
-                  </option>
-                  <option value="akrobatik">Akrobatik
-                  </option>
-                  <option value="fingerfertigkeit">Fingerfertigkeit
-                  </option>
-                  <option value="geschickwaffen">Geschickwaffen
-                  </option>
-                  <option value="heimlichkeit">Heimlichkeit
-                  </option>
-                  <option value="kochen_brauen">Kochen &amp; Brauen
-                  </option>
-                  <option value="kunsthandwerk">Kunsthandwerk
-                  </option>
-                  <option value="reflexe">Reflexe
-                  </option>
-                  <option value="schusswaffen">Schusswaffen
-                  </option>
-                  <option value="spiel_spektakel">Spiel &amp; Spektakel
-                  </option>
-                  <option value="arkanes_wissen">Arkanes Wissen
-                  </option>
-                  <option value="beschwoerung">Beschwörung
-                  </option>
-                  <option value="chronik_kultur">Chronik &amp; Kultur
-                  </option>
-                  <option value="laenderkunde">Länderkunde
-                  </option>
-                  <option value="logik_kodex">Logik &amp; Kodex
-                  </option>
-                  <option value="medizin">Medizin
-                  </option>
-                  <option value="naturkunde">Naturkunde
-                  </option>
-                  <option value="religion">Religion
-                  </option>
-                  <option value="zauberei">Zauberei
-                  </option>
-                  <option value="charme">Charme
-                  </option>
-                  <option value="gebet">Gebet
-                  </option>
-                  <option value="intuition">Intuition
-                  </option>
-                  <option value="musik">Musik
-                  </option>
-                  <option value="ritus">Ritus
-                  </option>
-                  <option value="tierfuehrung">Tierführung
-                  </option>
-                  <option value="wahrnehmung">Wahrnehmung
-                  </option>
-                  <option value="wildniserfahrung">Wildniserfahrung
-                  </option>
-                  <option value="willenskraft">Willenskraft
-                  </option>
-                </select>
-              </label>
-              <label class="wz-opt">
-                <input name="attr_erprobt" value="1" type="checkbox" title="Erprobt" aria-label="Erprobt"/><span>Erprobt</span>
-              </label>
-            </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Waffen:</div>
+        <section class="ar-block waffen">
+          <div class="wz wz-kopf">
+            <div class="wz-z wz-name">Name</div>
+            <div class="wz-z">AP</div>
+            <div class="wz-z">PA</div>
+            <div class="wz-z">GS</div>
+            <div class="wz-z">RW</div>
+            <div class="wz-z">GK</div>
+            <div class="wz-z">KX</div>
+            <div class="wz-z wz-mod">Modifikatoren</div>
+            <div class="wz-z">W</div>
+            <div class="wz-z wz-werk"></div>
           </div>
-        </fieldset>
-      </section>
-      <section class="ar-block ruestung">
-        <div class="rz rz-kopf">
-          <div class="rz-z rz-zone">Zone</div>
-          <div class="rz-z rz-wurf">Wurf</div>
-          <div class="rz-z rz-name">Name</div>
-          <div class="rz-z rz-kl">SR</div>
-          <div class="rz-z rz-kl">GK</div>
-          <div class="rz-z rz-kat">Kategorie</div>
-          <div class="rz-z rz-pfeil"></div>
-        </div>
-        <div class="rz-zeile">
-          <input class="rz-offen" name="attr_ruestung_kopf_offen" value="1" type="checkbox" title="Beschreibung Kopf aufklappen" aria-label="Beschreibung Kopf aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
-          <div class="rz">
-            <div class="rz-z rz-zone">Kopf</div>
-            <div class="rz-z rz-wurf">6</div>
-            <div class="rz-z rz-name">
-              <input name="attr_ruestung_kopf_name" type="text" title="Rüstung Kopf" aria-label="Rüstung Kopf"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_kopf_sr" value="0" type="number" title="Schutzrating Kopf" aria-label="Schutzrating Kopf"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_kopf_gk" value="0" type="number" title="Gewichtsklasse Kopf" aria-label="Gewichtsklasse Kopf"/>
-            </div>
-            <div class="rz-z rz-kat">
-              <select name="attr_ruestung_kopf_kategorie" title="Kategorie Kopf" aria-label="Kategorie Kopf">
-                <option value="leicht" selected="">Leicht
-                </option>
-                <option value="mittel">Mittel
-                </option>
-                <option value="schwer">Schwer
-                </option>
-              </select>
-            </div>
-            <div class="rz-z rz-pfeil"></div>
-          </div>
-          <div class="rz-beschr">
-            <input name="attr_ruestung_kopf_beschreibung" type="text" title="Beschreibung Kopf" aria-label="Beschreibung Kopf" placeholder="Beschreibung"/>
-          </div>
-        </div>
-        <div class="rz-zeile">
-          <input class="rz-offen" name="attr_ruestung_torso_offen" value="1" type="checkbox" title="Beschreibung Torso aufklappen" aria-label="Beschreibung Torso aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
-          <div class="rz">
-            <div class="rz-z rz-zone">Torso</div>
-            <div class="rz-z rz-wurf">4-5</div>
-            <div class="rz-z rz-name">
-              <input name="attr_ruestung_torso_name" type="text" title="Rüstung Torso" aria-label="Rüstung Torso"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_torso_sr" value="0" type="number" title="Schutzrating Torso" aria-label="Schutzrating Torso"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_torso_gk" value="0" type="number" title="Gewichtsklasse Torso" aria-label="Gewichtsklasse Torso"/>
-            </div>
-            <div class="rz-z rz-kat">
-              <select name="attr_ruestung_torso_kategorie" title="Kategorie Torso" aria-label="Kategorie Torso">
-                <option value="leicht" selected="">Leicht
-                </option>
-                <option value="mittel">Mittel
-                </option>
-                <option value="schwer">Schwer
-                </option>
-              </select>
-            </div>
-            <div class="rz-z rz-pfeil"></div>
-          </div>
-          <div class="rz-beschr">
-            <input name="attr_ruestung_torso_beschreibung" type="text" title="Beschreibung Torso" aria-label="Beschreibung Torso" placeholder="Beschreibung"/>
-          </div>
-        </div>
-        <div class="rz-zeile">
-          <input class="rz-offen" name="attr_ruestung_arme_offen" value="1" type="checkbox" title="Beschreibung Arme aufklappen" aria-label="Beschreibung Arme aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
-          <div class="rz">
-            <div class="rz-z rz-zone">Arme</div>
-            <div class="rz-z rz-wurf">2-3</div>
-            <div class="rz-z rz-name">
-              <input name="attr_ruestung_arme_name" type="text" title="Rüstung Arme" aria-label="Rüstung Arme"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_arme_sr" value="0" type="number" title="Schutzrating Arme" aria-label="Schutzrating Arme"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_arme_gk" value="0" type="number" title="Gewichtsklasse Arme" aria-label="Gewichtsklasse Arme"/>
-            </div>
-            <div class="rz-z rz-kat">
-              <select name="attr_ruestung_arme_kategorie" title="Kategorie Arme" aria-label="Kategorie Arme">
-                <option value="leicht" selected="">Leicht
-                </option>
-                <option value="mittel">Mittel
-                </option>
-                <option value="schwer">Schwer
-                </option>
-              </select>
-            </div>
-            <div class="rz-z rz-pfeil"></div>
-          </div>
-          <div class="rz-beschr">
-            <input name="attr_ruestung_arme_beschreibung" type="text" title="Beschreibung Arme" aria-label="Beschreibung Arme" placeholder="Beschreibung"/>
-          </div>
-        </div>
-        <div class="rz-zeile">
-          <input class="rz-offen" name="attr_ruestung_beine_offen" value="1" type="checkbox" title="Beschreibung Beine aufklappen" aria-label="Beschreibung Beine aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
-          <div class="rz">
-            <div class="rz-z rz-zone">Beine</div>
-            <div class="rz-z rz-wurf">1</div>
-            <div class="rz-z rz-name">
-              <input name="attr_ruestung_beine_name" type="text" title="Rüstung Beine" aria-label="Rüstung Beine"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_beine_sr" value="0" type="number" title="Schutzrating Beine" aria-label="Schutzrating Beine"/>
-            </div>
-            <div class="rz-z rz-kl">
-              <input name="attr_ruestung_beine_gk" value="0" type="number" title="Gewichtsklasse Beine" aria-label="Gewichtsklasse Beine"/>
-            </div>
-            <div class="rz-z rz-kat">
-              <select name="attr_ruestung_beine_kategorie" title="Kategorie Beine" aria-label="Kategorie Beine">
-                <option value="leicht" selected="">Leicht
-                </option>
-                <option value="mittel">Mittel
-                </option>
-                <option value="schwer">Schwer
-                </option>
-              </select>
-            </div>
-            <div class="rz-z rz-pfeil"></div>
-          </div>
-          <div class="rz-beschr">
-            <input name="attr_ruestung_beine_beschreibung" type="text" title="Beschreibung Beine" aria-label="Beschreibung Beine" placeholder="Beschreibung"/>
-          </div>
-        </div>
-        <div class="rz-zeile rz-text">
-          <div class="rz-z rz-zone">Krit</div>
-          <div class="rz-z rz-breit">
-            <input name="attr_ruestung_krit" type="text" title="Kritischer Treffer der Rüstung" aria-label="Kritischer Treffer der Rüstung"/>
-          </div>
-        </div>
-        <div class="rz-zeile rz-text">
-          <div class="rz-z rz-zone">Notiz</div>
-          <div class="rz-z rz-breit">
-            <input name="attr_ruestung_notiz" type="text" title="Rüstungsnotiz" aria-label="Rüstungsnotiz"/>
-          </div>
-        </div>
-      </section>
-      <section class="ar-block magisch">
-        <fieldset class="repeating_magisch">
-          <input class="typ-wert" type="hidden" name="attr_typ" value="talisman"/>
-          <div class="mg">
-            <div class="mg-reihe">
-              <div class="mg-z mg-name">
-                <div class="mg-l">Name</div>
-                <div class="mg-namefeld">
-                  <input name="attr_name" type="text" title="Name des Gegenstands" aria-label="Name des Gegenstands"/><span class="favorit-stern">
-                    <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+          <fieldset class="repeating_waffen">
+            <div class="wz-zeile">
+              <input class="wz-opt-box" name="attr_optionen" value="1" type="checkbox" title="Fertigkeit und Erprobt anzeigen" aria-label="Fertigkeit und Erprobt anzeigen"/>
+              <div class="wz-sichtbar">
+                <div class="wz wz-wert">
+                  <div class="wz-z wz-name">
+                    <input name="attr_name" type="text" title="Name der Waffe" aria-label="Name der Waffe"/><span class="favorit-stern">
+                      <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_ap" type="text" title="Aktionspunkte (AP)" aria-label="Aktionspunkte (AP)"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_pa" type="text" title="Parade (PA)" aria-label="Parade (PA)"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_gs" type="text" title="Grundschaden (GS)" aria-label="Grundschaden (GS)"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_rw" type="text" title="Reichweite (RW)" aria-label="Reichweite (RW)"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_gk" type="text" title="Gewichtsklasse (GK)" aria-label="Gewichtsklasse (GK)"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_kx" type="text" title="Komplexität (KX)" aria-label="Komplexität (KX)"/>
+                  </div>
+                  <div class="wz-z wz-mod">
+                    <input name="attr_modifikatoren" type="text" title="Modifikatoren" aria-label="Modifikatoren"/>
+                  </div>
+                  <div class="wz-z">
+                    <input name="attr_w" value="0" type="number" title="W (Gesamtwert der Fertigkeit)" readonly="readonly" aria-label="W (Gesamtwert der Fertigkeit)"/>
+                  </div>
+                  <div class="wz-z wz-werk"><span class="wuerfel-knoepfe">
+                      <button class="wuerfel-knopf wuerfel-weiss" name="act_waffe-wuerfeln" title="Waffe würfeln" type="action" aria-label="Waffe würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
+                      </button>
+                      <button class="wuerfel-knopf wuerfel-gold" name="act_waffe-panel" title="Waffe mit Modifikatoren würfeln" type="action" aria-label="Waffe mit Modifikatoren würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
+                      </button></span><span class="wz-zahnrad"><span class="ikon ikon-gear" aria-hidden="true"></span></span>
+                  </div>
                 </div>
               </div>
-              <div class="mg-z mg-kosten t-talisman t-artefakt">
-                <div class="mg-l">Kosten</div>
-                <div class="kosten-felder">
-                  <input name="attr_kosten" value="0" type="number" title="Kosten" aria-label="Kosten"/>
-                  <select name="attr_kosten_ressource" title="Kostenart" aria-label="Kostenart">
-                    <option value="st" selected="">ST
+              <div class="wz-optionen">
+                <label class="wz-opt"><span>Fertigkeit</span>
+                  <select name="attr_fertigkeit" title="Fertigkeit" aria-label="Fertigkeit">
+                    <option value="" selected="">Keine
                     </option>
-                    <option value="fo">FO
+                    <option value="athletik">Athletik
                     </option>
-                    <option value="ma">MA
+                    <option value="einschuechtern">Einschüchtern
                     </option>
-                    <option value="my">MY
+                    <option value="handwerk">Handwerk
                     </option>
-                    <option value="rp">RP
+                    <option value="raufen_ringen">Raufen &amp; Ringen
+                    </option>
+                    <option value="reiten_fahren">Reiten &amp; Fahren
+                    </option>
+                    <option value="seefahrt_fischen">Seefahrt &amp; Fischen
+                    </option>
+                    <option value="wuchtwaffen">Wuchtwaffen
+                    </option>
+                    <option value="wurfwaffen">Wurfwaffen
+                    </option>
+                    <option value="zaehigkeit">Zähigkeit
+                    </option>
+                    <option value="akrobatik">Akrobatik
+                    </option>
+                    <option value="fingerfertigkeit">Fingerfertigkeit
+                    </option>
+                    <option value="geschickwaffen">Geschickwaffen
+                    </option>
+                    <option value="heimlichkeit">Heimlichkeit
+                    </option>
+                    <option value="kochen_brauen">Kochen &amp; Brauen
+                    </option>
+                    <option value="kunsthandwerk">Kunsthandwerk
+                    </option>
+                    <option value="reflexe">Reflexe
+                    </option>
+                    <option value="schusswaffen">Schusswaffen
+                    </option>
+                    <option value="spiel_spektakel">Spiel &amp; Spektakel
+                    </option>
+                    <option value="arkanes_wissen">Arkanes Wissen
+                    </option>
+                    <option value="beschwoerung">Beschwörung
+                    </option>
+                    <option value="chronik_kultur">Chronik &amp; Kultur
+                    </option>
+                    <option value="laenderkunde">Länderkunde
+                    </option>
+                    <option value="logik_kodex">Logik &amp; Kodex
+                    </option>
+                    <option value="medizin">Medizin
+                    </option>
+                    <option value="naturkunde">Naturkunde
+                    </option>
+                    <option value="religion">Religion
+                    </option>
+                    <option value="zauberei">Zauberei
+                    </option>
+                    <option value="charme">Charme
+                    </option>
+                    <option value="gebet">Gebet
+                    </option>
+                    <option value="intuition">Intuition
+                    </option>
+                    <option value="musik">Musik
+                    </option>
+                    <option value="ritus">Ritus
+                    </option>
+                    <option value="tierfuehrung">Tierführung
+                    </option>
+                    <option value="wahrnehmung">Wahrnehmung
+                    </option>
+                    <option value="wildniserfahrung">Wildniserfahrung
+                    </option>
+                    <option value="willenskraft">Willenskraft
                     </option>
                   </select>
-                  <input name="attr_kosten_abziehen" value="1" checked="" type="checkbox" title="Kosten automatisch abziehen" aria-label="Kosten automatisch abziehen"/>
-                </div>
+                </label>
+                <label class="wz-opt">
+                  <input name="attr_erprobt" value="1" type="checkbox" title="Erprobt" aria-label="Erprobt"/><span>Erprobt</span>
+                </label>
               </div>
-              <div class="mg-z mg-kurz t-talisman t-artefakt">
-                <div class="mg-l">AP</div>
-                <input name="attr_ap" type="text" title="Aktionspunkte (AP)" aria-label="Aktionspunkte (AP)"/>
+            </div>
+          </fieldset>
+        </section>
+      </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Rüstung:</div>
+        <section class="ar-block ruestung">
+          <div class="rz rz-kopf">
+            <div class="rz-z rz-zone">Zone</div>
+            <div class="rz-z rz-wurf">Wurf</div>
+            <div class="rz-z rz-name">Name</div>
+            <div class="rz-z rz-kl">SR</div>
+            <div class="rz-z rz-kl">GK</div>
+            <div class="rz-z rz-kat">Kategorie</div>
+            <div class="rz-z rz-pfeil"></div>
+          </div>
+          <div class="rz-zeile">
+            <input class="rz-offen" name="attr_ruestung_kopf_offen" value="1" type="checkbox" title="Beschreibung Kopf aufklappen" aria-label="Beschreibung Kopf aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
+            <div class="rz">
+              <div class="rz-z rz-zone">Kopf</div>
+              <div class="rz-z rz-wurf">6</div>
+              <div class="rz-z rz-name">
+                <input name="attr_ruestung_kopf_name" type="text" title="Rüstung Kopf" aria-label="Rüstung Kopf"/>
               </div>
-              <div class="mg-z mg-kurz t-talisman">
-                <div class="mg-l">GS</div>
-                <input name="attr_gs" type="text" title="Grundschaden (GS)" aria-label="Grundschaden (GS)"/>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_kopf_sr" value="0" type="number" title="Schutzrating Kopf" aria-label="Schutzrating Kopf"/>
               </div>
-              <div class="mg-z mg-kurz t-talisman">
-                <div class="mg-l">RW</div>
-                <input name="attr_rw" type="text" title="Reichweite (RW)" aria-label="Reichweite (RW)"/>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_kopf_gk" value="0" type="number" title="Gewichtsklasse Kopf" aria-label="Gewichtsklasse Kopf"/>
               </div>
-              <div class="mg-z mg-mittel t-talisman">
-                <div class="mg-l">Schadensart</div>
-                <input name="attr_schadensart" type="text" title="Schadensart" aria-label="Schadensart"/>
-              </div>
-              <div class="mg-z mg-mittel t-talisman">
-                <div class="mg-l">Fertigkeit</div>
-                <select name="attr_fertigkeit" title="Fertigkeit" aria-label="Fertigkeit">
-                  <option value="" selected="">Keine
+              <div class="rz-z rz-kat">
+                <select name="attr_ruestung_kopf_kategorie" title="Kategorie Kopf" aria-label="Kategorie Kopf">
+                  <option value="leicht" selected="">Leicht
                   </option>
-                  <option value="athletik">Athletik
+                  <option value="mittel">Mittel
                   </option>
-                  <option value="einschuechtern">Einschüchtern
-                  </option>
-                  <option value="handwerk">Handwerk
-                  </option>
-                  <option value="raufen_ringen">Raufen &amp; Ringen
-                  </option>
-                  <option value="reiten_fahren">Reiten &amp; Fahren
-                  </option>
-                  <option value="seefahrt_fischen">Seefahrt &amp; Fischen
-                  </option>
-                  <option value="wuchtwaffen">Wuchtwaffen
-                  </option>
-                  <option value="wurfwaffen">Wurfwaffen
-                  </option>
-                  <option value="zaehigkeit">Zähigkeit
-                  </option>
-                  <option value="akrobatik">Akrobatik
-                  </option>
-                  <option value="fingerfertigkeit">Fingerfertigkeit
-                  </option>
-                  <option value="geschickwaffen">Geschickwaffen
-                  </option>
-                  <option value="heimlichkeit">Heimlichkeit
-                  </option>
-                  <option value="kochen_brauen">Kochen &amp; Brauen
-                  </option>
-                  <option value="kunsthandwerk">Kunsthandwerk
-                  </option>
-                  <option value="reflexe">Reflexe
-                  </option>
-                  <option value="schusswaffen">Schusswaffen
-                  </option>
-                  <option value="spiel_spektakel">Spiel &amp; Spektakel
-                  </option>
-                  <option value="arkanes_wissen">Arkanes Wissen
-                  </option>
-                  <option value="beschwoerung">Beschwörung
-                  </option>
-                  <option value="chronik_kultur">Chronik &amp; Kultur
-                  </option>
-                  <option value="laenderkunde">Länderkunde
-                  </option>
-                  <option value="logik_kodex">Logik &amp; Kodex
-                  </option>
-                  <option value="medizin">Medizin
-                  </option>
-                  <option value="naturkunde">Naturkunde
-                  </option>
-                  <option value="religion">Religion
-                  </option>
-                  <option value="zauberei">Zauberei
-                  </option>
-                  <option value="charme">Charme
-                  </option>
-                  <option value="gebet">Gebet
-                  </option>
-                  <option value="intuition">Intuition
-                  </option>
-                  <option value="musik">Musik
-                  </option>
-                  <option value="ritus">Ritus
-                  </option>
-                  <option value="tierfuehrung">Tierführung
-                  </option>
-                  <option value="wahrnehmung">Wahrnehmung
-                  </option>
-                  <option value="wildniserfahrung">Wildniserfahrung
-                  </option>
-                  <option value="willenskraft">Willenskraft
+                  <option value="schwer">Schwer
                   </option>
                 </select>
               </div>
-              <div class="mg-z mg-kurz t-talisman">
-                <div class="mg-l">W</div>
-                <input name="attr_w" value="0" type="number" title="W (Gesamtwert der Fertigkeit)" readonly="readonly" aria-label="W (Gesamtwert der Fertigkeit)"/>
+              <div class="rz-z rz-pfeil"></div>
+            </div>
+            <div class="rz-beschr">
+              <input name="attr_ruestung_kopf_beschreibung" type="text" title="Beschreibung Kopf" aria-label="Beschreibung Kopf" placeholder="Beschreibung"/>
+            </div>
+          </div>
+          <div class="rz-zeile">
+            <input class="rz-offen" name="attr_ruestung_torso_offen" value="1" type="checkbox" title="Beschreibung Torso aufklappen" aria-label="Beschreibung Torso aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
+            <div class="rz">
+              <div class="rz-z rz-zone">Torso</div>
+              <div class="rz-z rz-wurf">4-5</div>
+              <div class="rz-z rz-name">
+                <input name="attr_ruestung_torso_name" type="text" title="Rüstung Torso" aria-label="Rüstung Torso"/>
               </div>
-              <div class="mg-z mg-werk t-talisman"><span class="wuerfel-knoepfe">
-                  <button class="wuerfel-knopf wuerfel-weiss" name="act_talisman-wuerfeln" title="Talisman würfeln" type="action" aria-label="Talisman würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
-                  </button>
-                  <button class="wuerfel-knopf wuerfel-gold" name="act_talisman-panel" title="Talisman mit Modifikatoren würfeln" type="action" aria-label="Talisman mit Modifikatoren würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
-                  </button></span>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_torso_sr" value="0" type="number" title="Schutzrating Torso" aria-label="Schutzrating Torso"/>
               </div>
-              <div class="mg-z buff-z t-glyphe t-relikt">
-                <input class="buff-edit" name="attr_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
-                <div class="mg-l">Buff</div>
-                <div class="buff-kurz">
-                  <input name="attr_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_torso_gk" value="0" type="number" title="Gewichtsklasse Torso" aria-label="Gewichtsklasse Torso"/>
+              </div>
+              <div class="rz-z rz-kat">
+                <select name="attr_ruestung_torso_kategorie" title="Kategorie Torso" aria-label="Kategorie Torso">
+                  <option value="leicht" selected="">Leicht
+                  </option>
+                  <option value="mittel">Mittel
+                  </option>
+                  <option value="schwer">Schwer
+                  </option>
+                </select>
+              </div>
+              <div class="rz-z rz-pfeil"></div>
+            </div>
+            <div class="rz-beschr">
+              <input name="attr_ruestung_torso_beschreibung" type="text" title="Beschreibung Torso" aria-label="Beschreibung Torso" placeholder="Beschreibung"/>
+            </div>
+          </div>
+          <div class="rz-zeile">
+            <input class="rz-offen" name="attr_ruestung_arme_offen" value="1" type="checkbox" title="Beschreibung Arme aufklappen" aria-label="Beschreibung Arme aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
+            <div class="rz">
+              <div class="rz-z rz-zone">Arme</div>
+              <div class="rz-z rz-wurf">2-3</div>
+              <div class="rz-z rz-name">
+                <input name="attr_ruestung_arme_name" type="text" title="Rüstung Arme" aria-label="Rüstung Arme"/>
+              </div>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_arme_sr" value="0" type="number" title="Schutzrating Arme" aria-label="Schutzrating Arme"/>
+              </div>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_arme_gk" value="0" type="number" title="Gewichtsklasse Arme" aria-label="Gewichtsklasse Arme"/>
+              </div>
+              <div class="rz-z rz-kat">
+                <select name="attr_ruestung_arme_kategorie" title="Kategorie Arme" aria-label="Kategorie Arme">
+                  <option value="leicht" selected="">Leicht
+                  </option>
+                  <option value="mittel">Mittel
+                  </option>
+                  <option value="schwer">Schwer
+                  </option>
+                </select>
+              </div>
+              <div class="rz-z rz-pfeil"></div>
+            </div>
+            <div class="rz-beschr">
+              <input name="attr_ruestung_arme_beschreibung" type="text" title="Beschreibung Arme" aria-label="Beschreibung Arme" placeholder="Beschreibung"/>
+            </div>
+          </div>
+          <div class="rz-zeile">
+            <input class="rz-offen" name="attr_ruestung_beine_offen" value="1" type="checkbox" title="Beschreibung Beine aufklappen" aria-label="Beschreibung Beine aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
+            <div class="rz">
+              <div class="rz-z rz-zone">Beine</div>
+              <div class="rz-z rz-wurf">1</div>
+              <div class="rz-z rz-name">
+                <input name="attr_ruestung_beine_name" type="text" title="Rüstung Beine" aria-label="Rüstung Beine"/>
+              </div>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_beine_sr" value="0" type="number" title="Schutzrating Beine" aria-label="Schutzrating Beine"/>
+              </div>
+              <div class="rz-z rz-kl">
+                <input name="attr_ruestung_beine_gk" value="0" type="number" title="Gewichtsklasse Beine" aria-label="Gewichtsklasse Beine"/>
+              </div>
+              <div class="rz-z rz-kat">
+                <select name="attr_ruestung_beine_kategorie" title="Kategorie Beine" aria-label="Kategorie Beine">
+                  <option value="leicht" selected="">Leicht
+                  </option>
+                  <option value="mittel">Mittel
+                  </option>
+                  <option value="schwer">Schwer
+                  </option>
+                </select>
+              </div>
+              <div class="rz-z rz-pfeil"></div>
+            </div>
+            <div class="rz-beschr">
+              <input name="attr_ruestung_beine_beschreibung" type="text" title="Beschreibung Beine" aria-label="Beschreibung Beine" placeholder="Beschreibung"/>
+            </div>
+          </div>
+          <div class="rz-zeile rz-text">
+            <div class="rz-z rz-zone">Krit</div>
+            <div class="rz-z rz-breit">
+              <input name="attr_ruestung_krit" type="text" title="Kritischer Treffer der Rüstung" aria-label="Kritischer Treffer der Rüstung"/>
+            </div>
+          </div>
+          <div class="rz-zeile rz-text">
+            <div class="rz-z rz-zone">Notiz</div>
+            <div class="rz-z rz-breit">
+              <input name="attr_ruestung_notiz" type="text" title="Rüstungsnotiz" aria-label="Rüstungsnotiz"/>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Magische Gegenstände:</div>
+        <section class="ar-block magisch">
+          <fieldset class="repeating_magisch">
+            <input class="typ-wert" type="hidden" name="attr_typ" value="talisman"/>
+            <div class="mg">
+              <div class="mg-reihe">
+                <div class="mg-z mg-name">
+                  <div class="mg-l">Name</div>
+                  <div class="mg-namefeld">
+                    <input name="attr_name" type="text" title="Name des Gegenstands" aria-label="Name des Gegenstands"/><span class="favorit-stern">
+                      <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+                  </div>
                 </div>
-                <div class="buff-bearbeiten">
-                  <div class="buff-wert">
-                    <select name="attr_buff_art" title="Buff-Art" aria-label="Buff-Art">
-                      <option value="wuerfel" selected="">Würfel
+                <div class="mg-z mg-kosten t-talisman t-artefakt">
+                  <div class="mg-l">Kosten</div>
+                  <div class="kosten-felder">
+                    <input name="attr_kosten" value="0" type="number" title="Kosten" aria-label="Kosten"/>
+                    <select name="attr_kosten_ressource" title="Kostenart" aria-label="Kostenart">
+                      <option value="st" selected="">ST
                       </option>
-                      <option value="erfolg">Erfolg
+                      <option value="fo">FO
                       </option>
-                      <option value="schaden">Schaden
+                      <option value="ma">MA
                       </option>
-                      <option value="sonstiges">Sonstiges
+                      <option value="my">MY
+                      </option>
+                      <option value="rp">RP
                       </option>
                     </select>
-                    <input name="attr_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
+                    <input name="attr_kosten_abziehen" value="1" checked="" type="checkbox" title="Kosten automatisch abziehen" aria-label="Kosten automatisch abziehen"/>
                   </div>
-                  <input name="attr_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
+                </div>
+                <div class="mg-z mg-kurz t-talisman t-artefakt">
+                  <div class="mg-l">AP</div>
+                  <input name="attr_ap" type="text" title="Aktionspunkte (AP)" aria-label="Aktionspunkte (AP)"/>
+                </div>
+                <div class="mg-z mg-kurz t-talisman">
+                  <div class="mg-l">GS</div>
+                  <input name="attr_gs" type="text" title="Grundschaden (GS)" aria-label="Grundschaden (GS)"/>
+                </div>
+                <div class="mg-z mg-kurz t-talisman">
+                  <div class="mg-l">RW</div>
+                  <input name="attr_rw" type="text" title="Reichweite (RW)" aria-label="Reichweite (RW)"/>
+                </div>
+                <div class="mg-z mg-mittel t-talisman">
+                  <div class="mg-l">Schadensart</div>
+                  <input name="attr_schadensart" type="text" title="Schadensart" aria-label="Schadensart"/>
+                </div>
+                <div class="mg-z mg-mittel t-talisman">
+                  <div class="mg-l">Fertigkeit</div>
+                  <select name="attr_fertigkeit" title="Fertigkeit" aria-label="Fertigkeit">
+                    <option value="" selected="">Keine
+                    </option>
+                    <option value="athletik">Athletik
+                    </option>
+                    <option value="einschuechtern">Einschüchtern
+                    </option>
+                    <option value="handwerk">Handwerk
+                    </option>
+                    <option value="raufen_ringen">Raufen &amp; Ringen
+                    </option>
+                    <option value="reiten_fahren">Reiten &amp; Fahren
+                    </option>
+                    <option value="seefahrt_fischen">Seefahrt &amp; Fischen
+                    </option>
+                    <option value="wuchtwaffen">Wuchtwaffen
+                    </option>
+                    <option value="wurfwaffen">Wurfwaffen
+                    </option>
+                    <option value="zaehigkeit">Zähigkeit
+                    </option>
+                    <option value="akrobatik">Akrobatik
+                    </option>
+                    <option value="fingerfertigkeit">Fingerfertigkeit
+                    </option>
+                    <option value="geschickwaffen">Geschickwaffen
+                    </option>
+                    <option value="heimlichkeit">Heimlichkeit
+                    </option>
+                    <option value="kochen_brauen">Kochen &amp; Brauen
+                    </option>
+                    <option value="kunsthandwerk">Kunsthandwerk
+                    </option>
+                    <option value="reflexe">Reflexe
+                    </option>
+                    <option value="schusswaffen">Schusswaffen
+                    </option>
+                    <option value="spiel_spektakel">Spiel &amp; Spektakel
+                    </option>
+                    <option value="arkanes_wissen">Arkanes Wissen
+                    </option>
+                    <option value="beschwoerung">Beschwörung
+                    </option>
+                    <option value="chronik_kultur">Chronik &amp; Kultur
+                    </option>
+                    <option value="laenderkunde">Länderkunde
+                    </option>
+                    <option value="logik_kodex">Logik &amp; Kodex
+                    </option>
+                    <option value="medizin">Medizin
+                    </option>
+                    <option value="naturkunde">Naturkunde
+                    </option>
+                    <option value="religion">Religion
+                    </option>
+                    <option value="zauberei">Zauberei
+                    </option>
+                    <option value="charme">Charme
+                    </option>
+                    <option value="gebet">Gebet
+                    </option>
+                    <option value="intuition">Intuition
+                    </option>
+                    <option value="musik">Musik
+                    </option>
+                    <option value="ritus">Ritus
+                    </option>
+                    <option value="tierfuehrung">Tierführung
+                    </option>
+                    <option value="wahrnehmung">Wahrnehmung
+                    </option>
+                    <option value="wildniserfahrung">Wildniserfahrung
+                    </option>
+                    <option value="willenskraft">Willenskraft
+                    </option>
+                  </select>
+                </div>
+                <div class="mg-z mg-kurz t-talisman">
+                  <div class="mg-l">W</div>
+                  <input name="attr_w" value="0" type="number" title="W (Gesamtwert der Fertigkeit)" readonly="readonly" aria-label="W (Gesamtwert der Fertigkeit)"/>
+                </div>
+                <div class="mg-z mg-werk t-talisman"><span class="wuerfel-knoepfe">
+                    <button class="wuerfel-knopf wuerfel-weiss" name="act_talisman-wuerfeln" title="Talisman würfeln" type="action" aria-label="Talisman würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
+                    </button>
+                    <button class="wuerfel-knopf wuerfel-gold" name="act_talisman-panel" title="Talisman mit Modifikatoren würfeln" type="action" aria-label="Talisman mit Modifikatoren würfeln"><span class="ikon ikon-dice" aria-hidden="true"></span>
+                    </button></span>
+                </div>
+                <div class="mg-z buff-z t-glyphe t-relikt">
+                  <input class="buff-edit" name="attr_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
+                  <div class="mg-l">Buff</div>
+                  <div class="buff-kurz">
+                    <input name="attr_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
+                  </div>
+                  <div class="buff-bearbeiten">
+                    <div class="buff-wert">
+                      <select name="attr_buff_art" title="Buff-Art" aria-label="Buff-Art">
+                        <option value="wuerfel" selected="">Würfel
+                        </option>
+                        <option value="erfolg">Erfolg
+                        </option>
+                        <option value="schaden">Schaden
+                        </option>
+                        <option value="sonstiges">Sonstiges
+                        </option>
+                      </select>
+                      <input name="attr_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
+                    </div>
+                    <input name="attr_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
+                  </div>
+                </div>
+                <div class="mg-z fert-z t-glyphe t-relikt">
+                  <div class="mg-l">Fertigkeit/en</div>
+                  <div class="fert-wahl">
+                    <input name="attr_fertigkeiten" type="hidden" title="@{repeating_magisch_$X_fertigkeiten}"/>
+                    <input name="attr_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
+                    <button class="picker-knopf" name="act_picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+                <div class="mg-z mg-mittel t-glyphe">
+                  <div class="mg-l">Ladekosten</div>
+                  <input name="attr_ladekosten" type="text" title="Ladekosten" aria-label="Ladekosten"/>
+                </div>
+                <div class="mg-z mg-mittel t-glyphe">
+                  <div class="mg-l">Ladezeitpunkt</div>
+                  <input name="attr_ladezeitpunkt" type="text" title="Ladezeitpunkt" aria-label="Ladezeitpunkt"/>
+                </div>
+                <div class="mg-z mg-verwendung t-artefakt">
+                  <div class="mg-l">Verwendungen</div>
+                  <div class="verw-felder">
+                    <input name="attr_verwendungen_text" type="text" title="Verwendungen (Text, z. B. 1x pro Tag)" aria-label="Verwendungen (Text, z. B. 1x pro Tag)" placeholder="1x pro Tag"/><span class="verw-zahl">
+                      <input name="attr_verwendungen" value="0" min="0" type="number" title="Verwendungen übrig" aria-label="Verwendungen übrig"/><span>/</span>
+                      <input name="attr_verwendungen_max" value="0" min="0" type="number" title="Verwendungen maximal" aria-label="Verwendungen maximal"/></span>
+                    <button class="artefakt-knopf" name="act_artefakt-benutzen" title="Artefakt benutzen" type="action" aria-label="Artefakt benutzen">Benutzen
+                    </button>
+                  </div>
                 </div>
               </div>
-              <div class="mg-z fert-z t-glyphe t-relikt">
-                <div class="mg-l">Fertigkeit/en</div>
-                <div class="fert-wahl">
-                  <input name="attr_fertigkeiten" type="hidden" title="@{repeating_magisch_$X_fertigkeiten}"/>
-                  <input name="attr_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
-                  <button class="picker-knopf" name="act_picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
-                  </button>
-                </div>
-              </div>
-              <div class="mg-z mg-mittel t-glyphe">
-                <div class="mg-l">Ladekosten</div>
-                <input name="attr_ladekosten" type="text" title="Ladekosten" aria-label="Ladekosten"/>
-              </div>
-              <div class="mg-z mg-mittel t-glyphe">
-                <div class="mg-l">Ladezeitpunkt</div>
-                <input name="attr_ladezeitpunkt" type="text" title="Ladezeitpunkt" aria-label="Ladezeitpunkt"/>
-              </div>
-              <div class="mg-z mg-verwendung t-artefakt">
-                <div class="mg-l">Verwendungen</div>
-                <div class="verw-felder">
-                  <input name="attr_verwendungen_text" type="text" title="Verwendungen (Text, z. B. 1x pro Tag)" aria-label="Verwendungen (Text, z. B. 1x pro Tag)" placeholder="1x pro Tag"/><span class="verw-zahl">
-                    <input name="attr_verwendungen" value="0" min="0" type="number" title="Verwendungen übrig" aria-label="Verwendungen übrig"/><span>/</span>
-                    <input name="attr_verwendungen_max" value="0" min="0" type="number" title="Verwendungen maximal" aria-label="Verwendungen maximal"/></span>
-                  <button class="artefakt-knopf" name="act_artefakt-benutzen" title="Artefakt benutzen" type="action" aria-label="Artefakt benutzen">Benutzen
-                  </button>
-                </div>
+              <div class="mg-beschreibung">
+                <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
+                <select name="attr_typ" title="Typ des Gegenstands" aria-label="Typ des Gegenstands">
+                  <option value="talisman" selected="">Talisman
+                  </option>
+                  <option value="glyphe">Glyphe
+                  </option>
+                  <option value="artefakt">Artefakt
+                  </option>
+                  <option value="relikt">Relikt
+                  </option>
+                </select>
               </div>
             </div>
-            <div class="mg-beschreibung">
-              <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
-              <select name="attr_typ" title="Typ des Gegenstands" aria-label="Typ des Gegenstands">
-                <option value="talisman" selected="">Talisman
-                </option>
-                <option value="glyphe">Glyphe
-                </option>
-                <option value="artefakt">Artefakt
-                </option>
-                <option value="relikt">Relikt
-                </option>
-              </select>
-            </div>
-          </div>
-        </fieldset>
-      </section>
+          </fieldset>
+        </section>
+      </div>
     </div>
     <div class="ar-mitte">
-      <section class="ar-block verbrauch">
-        <div class="vz vz-kopf">
-          <div class="vz-z vz-name">Name</div>
-          <div class="vz-z vz-anzahl">Anzahl</div>
-          <div class="vz-z vz-stern"></div>
-        </div>
-        <fieldset class="repeating_verbrauch">
-          <div class="vz-zeile">
-            <input class="vz-offen" name="attr_offen" value="1" type="checkbox" title="Beschreibung aufklappen" aria-label="Beschreibung aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
-            <div class="vz">
-              <div class="vz-z vz-name">
-                <input name="attr_name" type="text" title="Name des Verbrauchsgegenstands" aria-label="Name des Verbrauchsgegenstands"/>
-              </div>
-              <div class="vz-z vz-anzahl">
-                <input name="attr_anzahl" value="1" min="0" type="number" title="Anzahl" aria-label="Anzahl"/>
-              </div>
-              <div class="vz-z vz-stern"><span class="favorit-stern">
-                  <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
-              </div>
-            </div>
-            <div class="vz-beschr">
-              <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
-            </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Verbrauchsgegenstände:</div>
+        <section class="ar-block verbrauch">
+          <div class="vz vz-kopf">
+            <div class="vz-z vz-name">Name</div>
+            <div class="vz-z vz-anzahl">Anzahl</div>
+            <div class="vz-z vz-stern"></div>
           </div>
-        </fieldset>
-      </section>
+          <fieldset class="repeating_verbrauch">
+            <div class="vz-zeile">
+              <input class="vz-offen" name="attr_offen" value="1" type="checkbox" title="Beschreibung aufklappen" aria-label="Beschreibung aufklappen"/><span class="ikon ikon-arrow" aria-hidden="true"></span>
+              <div class="vz">
+                <div class="vz-z vz-name">
+                  <input name="attr_name" type="text" title="Name des Verbrauchsgegenstands" aria-label="Name des Verbrauchsgegenstands"/>
+                </div>
+                <div class="vz-z vz-anzahl">
+                  <input name="attr_anzahl" value="1" min="0" type="number" title="Anzahl" aria-label="Anzahl"/>
+                </div>
+                <div class="vz-z vz-stern"><span class="favorit-stern">
+                    <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+                </div>
+              </div>
+              <div class="vz-beschr">
+                <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+      </div>
       <section class="ar-block anderes">
         <div class="anderes-titel">Anderes</div>
         <textarea name="attr_anderes" title="Anderes" aria-label="Anderes"></textarea>
       </section>
     </div>
     <div class="ar-rechts">
+      <div class="kt-titel">Geld:</div>
       <div class="geld-box">
         <input name="attr_ruki" value="0" type="number" title="Ruki (Bronze)" aria-label="Ruki (Bronze)"/>
         <div class="geld-label">Ruki (Bronze)</div>
@@ -1912,74 +1925,80 @@
         <div class="gb-titel">Verbilligte Gaben</div>
         <input name="attr_verbilligte_gaben" type="text" title="Verbilligte Gaben" aria-label="Verbilligte Gaben"/>
       </section>
-      <section class="ar-block gb-volk">
-        <div class="gb-kopf">
-          <input name="attr_volksmerkmal_name" type="text" title="Volksmerkmal (Name)" aria-label="Volksmerkmal (Name)" placeholder="Volksmerkmal"/><span class="favorit-stern">
-            <input name="attr_volksmerkmal_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
-          <button class="artefakt-knopf" name="act_volksmerkmal-text-senden" title="Volksmerkmal in den Chat" type="action" aria-label="Volksmerkmal in den Chat">In den Chat
-          </button>
-        </div>
-        <textarea name="attr_volksmerkmal_beschreibung" title="Volksmerkmal (Beschreibung)" aria-label="Volksmerkmal (Beschreibung)"></textarea>
-      </section>
-      <section class="ar-block gb-gaben">
-        <fieldset class="repeating_gaben">
-          <input class="typ-wert" type="hidden" name="attr_typ" value="passiv"/>
-          <div class="mg gabe">
-            <div class="mg-reihe">
-              <div class="mg-z mg-name">
-                <div class="mg-l">Name</div>
-                <div class="mg-namefeld">
-                  <input name="attr_name" type="text" title="Name der Gabe" aria-label="Name der Gabe"/><span class="favorit-stern">
-                    <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
-                </div>
-              </div>
-              <div class="mg-z buff-z t-passiv">
-                <input class="buff-edit" name="attr_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
-                <div class="mg-l">Buff</div>
-                <div class="buff-kurz">
-                  <input name="attr_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
-                </div>
-                <div class="buff-bearbeiten">
-                  <div class="buff-wert">
-                    <select name="attr_buff_art" title="Buff-Art" aria-label="Buff-Art">
-                      <option value="wuerfel" selected="">Würfel
-                      </option>
-                      <option value="erfolg">Erfolg
-                      </option>
-                      <option value="schaden">Schaden
-                      </option>
-                      <option value="sonstiges">Sonstiges
-                      </option>
-                    </select>
-                    <input name="attr_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
-                  </div>
-                  <input name="attr_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
-                </div>
-              </div>
-              <div class="mg-z fert-z t-passiv">
-                <div class="mg-l">Fertigkeit/en</div>
-                <div class="fert-wahl">
-                  <input name="attr_fertigkeiten" type="hidden" title="@{repeating_gaben_$X_fertigkeiten}"/>
-                  <input name="attr_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
-                  <button class="picker-knopf" name="act_picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div class="mg-beschreibung">
-              <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
-              <button class="artefakt-knopf t-text" name="act_text-senden" title="Gabe in den Chat" type="action" aria-label="Gabe in den Chat">In den Chat
-              </button>
-              <select name="attr_typ" title="Typ der Gabe" aria-label="Typ der Gabe">
-                <option value="passiv" selected="">Passiv
-                </option>
-                <option value="text">Text
-                </option>
-              </select>
-            </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Volksmerkmal:</div>
+        <section class="ar-block gb-volk">
+          <div class="gb-kopf">
+            <input name="attr_volksmerkmal_name" type="text" title="Volksmerkmal (Name)" aria-label="Volksmerkmal (Name)" placeholder="Volksmerkmal"/><span class="favorit-stern">
+              <input name="attr_volksmerkmal_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+            <button class="artefakt-knopf" name="act_volksmerkmal-text-senden" title="Volksmerkmal in den Chat" type="action" aria-label="Volksmerkmal in den Chat">In den Chat
+            </button>
           </div>
-        </fieldset>
-      </section>
+          <textarea name="attr_volksmerkmal_beschreibung" title="Volksmerkmal (Beschreibung)" aria-label="Volksmerkmal (Beschreibung)"></textarea>
+        </section>
+      </div>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Gaben:</div>
+        <section class="ar-block gb-gaben">
+          <fieldset class="repeating_gaben">
+            <input class="typ-wert" type="hidden" name="attr_typ" value="passiv"/>
+            <div class="mg gabe">
+              <div class="mg-reihe">
+                <div class="mg-z mg-name">
+                  <div class="mg-l">Name</div>
+                  <div class="mg-namefeld">
+                    <input name="attr_name" type="text" title="Name der Gabe" aria-label="Name der Gabe"/><span class="favorit-stern">
+                      <input name="attr_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
+                  </div>
+                </div>
+                <div class="mg-z buff-z t-passiv">
+                  <input class="buff-edit" name="attr_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
+                  <div class="mg-l">Buff</div>
+                  <div class="buff-kurz">
+                    <input name="attr_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
+                  </div>
+                  <div class="buff-bearbeiten">
+                    <div class="buff-wert">
+                      <select name="attr_buff_art" title="Buff-Art" aria-label="Buff-Art">
+                        <option value="wuerfel" selected="">Würfel
+                        </option>
+                        <option value="erfolg">Erfolg
+                        </option>
+                        <option value="schaden">Schaden
+                        </option>
+                        <option value="sonstiges">Sonstiges
+                        </option>
+                      </select>
+                      <input name="attr_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
+                    </div>
+                    <input name="attr_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
+                  </div>
+                </div>
+                <div class="mg-z fert-z t-passiv">
+                  <div class="mg-l">Fertigkeit/en</div>
+                  <div class="fert-wahl">
+                    <input name="attr_fertigkeiten" type="hidden" title="@{repeating_gaben_$X_fertigkeiten}"/>
+                    <input name="attr_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
+                    <button class="picker-knopf" name="act_picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="mg-beschreibung">
+                <input name="attr_beschreibung" type="text" title="Beschreibung" aria-label="Beschreibung" placeholder="Beschreibung"/>
+                <button class="artefakt-knopf t-text" name="act_text-senden" title="Gabe in den Chat" type="action" aria-label="Gabe in den Chat">In den Chat
+                </button>
+                <select name="attr_typ" title="Typ der Gabe" aria-label="Typ der Gabe">
+                  <option value="passiv" selected="">Passiv
+                  </option>
+                  <option value="text">Text
+                  </option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+      </div>
     </div>
     <div class="gb-rechts">
       <section class="ar-block gb-sprachen">
@@ -1990,56 +2009,59 @@
           <input name="attr_schriften" type="text" title="Schriften" aria-label="Schriften"/>
         </label>
       </section>
-      <section class="ar-block gb-kultur">
-        <div class="mg gabe">
-          <div class="mg-reihe">
-            <div class="mg-z mg-name">
-              <div class="mg-l">Kulturmerkmal</div>
-              <div class="mg-namefeld">
-                <input name="attr_kulturmerkmal_name" type="text" title="Kulturmerkmal (Name)" aria-label="Kulturmerkmal (Name)"/><span class="favorit-stern">
-                  <input name="attr_kulturmerkmal_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
-              </div>
-            </div>
-            <div class="mg-z buff-z">
-              <input class="buff-edit" name="attr_kulturmerkmal_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
-              <div class="mg-l">Buff</div>
-              <div class="buff-kurz">
-                <input name="attr_kulturmerkmal_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
-              </div>
-              <div class="buff-bearbeiten">
-                <div class="buff-wert">
-                  <select name="attr_kulturmerkmal_buff_art" title="Buff-Art" aria-label="Buff-Art">
-                    <option value="wuerfel" selected="">Würfel
-                    </option>
-                    <option value="erfolg">Erfolg
-                    </option>
-                    <option value="schaden">Schaden
-                    </option>
-                    <option value="sonstiges">Sonstiges
-                    </option>
-                  </select>
-                  <input name="attr_kulturmerkmal_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
+      <div class="ar-gruppe">
+        <div class="kt-titel">Kulturmerkmal:</div>
+        <section class="ar-block gb-kultur">
+          <div class="mg gabe">
+            <div class="mg-reihe">
+              <div class="mg-z mg-name">
+                <div class="mg-l">Kulturmerkmal</div>
+                <div class="mg-namefeld">
+                  <input name="attr_kulturmerkmal_name" type="text" title="Kulturmerkmal (Name)" aria-label="Kulturmerkmal (Name)"/><span class="favorit-stern">
+                    <input name="attr_kulturmerkmal_favorit" value="1" type="checkbox" title="Favorit" aria-label="Favorit"/><span class="ikon ikon-star-empty" aria-hidden="true"></span><span class="ikon ikon-star" aria-hidden="true"></span></span>
                 </div>
-                <input name="attr_kulturmerkmal_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
+              </div>
+              <div class="mg-z buff-z">
+                <input class="buff-edit" name="attr_kulturmerkmal_buff_bearbeiten" value="1" type="checkbox" title="Buff bearbeiten" aria-label="Buff bearbeiten"/><span class="ikon ikon-gear buff-zahn" aria-hidden="true"></span>
+                <div class="mg-l">Buff</div>
+                <div class="buff-kurz">
+                  <input name="attr_kulturmerkmal_buff_anzeige" type="text" title="Buff" readonly="readonly" aria-label="Buff"/>
+                </div>
+                <div class="buff-bearbeiten">
+                  <div class="buff-wert">
+                    <select name="attr_kulturmerkmal_buff_art" title="Buff-Art" aria-label="Buff-Art">
+                      <option value="wuerfel" selected="">Würfel
+                      </option>
+                      <option value="erfolg">Erfolg
+                      </option>
+                      <option value="schaden">Schaden
+                      </option>
+                      <option value="sonstiges">Sonstiges
+                      </option>
+                    </select>
+                    <input name="attr_kulturmerkmal_buff_wert" value="0" type="number" title="Buff-Wert" aria-label="Buff-Wert"/>
+                  </div>
+                  <input name="attr_kulturmerkmal_buff_text" type="text" title="Buff-Text (bei Sonstiges)" aria-label="Buff-Text (bei Sonstiges)" placeholder="Text"/>
+                </div>
+              </div>
+              <div class="mg-z fert-z">
+                <div class="mg-l">Fertigkeit/en</div>
+                <div class="fert-wahl">
+                  <input name="attr_kulturmerkmal_fertigkeiten" type="hidden" title="@{kulturmerkmal_fertigkeiten}"/>
+                  <input name="attr_kulturmerkmal_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
+                  <button class="picker-knopf" name="act_kulturmerkmal-picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
+                  </button>
+                </div>
               </div>
             </div>
-            <div class="mg-z fert-z">
-              <div class="mg-l">Fertigkeit/en</div>
-              <div class="fert-wahl">
-                <input name="attr_kulturmerkmal_fertigkeiten" type="hidden" title="@{kulturmerkmal_fertigkeiten}"/>
-                <input name="attr_kulturmerkmal_fertigkeiten_anzeige" type="text" title="Gewählte Fertigkeiten" readonly="readonly" aria-label="Gewählte Fertigkeiten"/>
-                <button class="picker-knopf" name="act_kulturmerkmal-picker-oeffnen" title="Fertigkeiten auswählen" type="action" aria-label="Fertigkeiten auswählen"><span class="ikon ikon-gear" aria-hidden="true"></span>
-                </button>
-              </div>
+            <div class="mg-beschreibung">
+              <input name="attr_kulturmerkmal_beschreibung" type="text" title="Kulturmerkmal (Beschreibung)" aria-label="Kulturmerkmal (Beschreibung)" placeholder="Beschreibung"/>
+              <button class="artefakt-knopf" name="act_kulturmerkmal-text-senden" title="Kulturmerkmal in den Chat" type="action" aria-label="Kulturmerkmal in den Chat">In den Chat
+              </button>
             </div>
           </div>
-          <div class="mg-beschreibung">
-            <input name="attr_kulturmerkmal_beschreibung" type="text" title="Kulturmerkmal (Beschreibung)" aria-label="Kulturmerkmal (Beschreibung)" placeholder="Beschreibung"/>
-            <button class="artefakt-knopf" name="act_kulturmerkmal-text-senden" title="Kulturmerkmal in den Chat" type="action" aria-label="Kulturmerkmal in den Chat">In den Chat
-            </button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   </div>
       </div>

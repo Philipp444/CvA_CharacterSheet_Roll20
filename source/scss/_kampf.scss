@@ -353,6 +353,7 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
 
   .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
     outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
   }
 
   .sz-optionen {

@@ -206,6 +206,7 @@
 
   .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
     outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
   }
 
   .wz-optionen {

@@ -1056,9 +1056,44 @@
   font-family: "Inter", sans-serif;
   font-size: 16px;
   padding: 16px;
+  --checkboxBorderColor: var(--cva-surface);
+  --checkedBackColor: var(--cva-secondary);
+  --checkContent: '✓';
+  --checkColor: var(--cva-primary);
+  --checkWeight: 700;
+  --checkSize: 12px;
+  --checkLineHeight: 1;
+}
+.ui-dialog .tab-content .charsheet input[type=checkbox]:not(.collapse):not(.fill-left__radio):checked:before {
+  place-self: center;
+}
+.ui-dialog .tab-content .charsheet input[type=checkbox]:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
+}
+.ui-dialog .tab-content .charsheet label {
+  color: inherit;
+  font-family: inherit;
+}
+.ui-dialog .tab-content .charsheet th,
+.ui-dialog .tab-content .charsheet td {
+  color: inherit;
+}
+.ui-dialog .tab-content .charsheet select option,
+.ui-dialog .tab-content .charsheet option {
+  background: var(--cva-primary);
+  color: var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet input::placeholder,
+.ui-dialog .tab-content .charsheet textarea::placeholder {
+  color: var(--cva-text-light);
+  opacity: 0.7;
 }
 .ui-dialog .tab-content .charsheet .cva-kopf {
   margin-bottom: 16px;
+}
+.ui-dialog .tab-content .charsheet .ar-gruppe {
+  min-width: 0;
 }
 .ui-dialog .tab-content .charsheet .repcontainer.editmode > .repitem > :not(.itemcontrol),
 .ui-dialog .tab-content .charsheet .repcontainer.editmode > .repitem > :not(.itemcontrol) * {
@@ -1320,6 +1355,9 @@
 .ui-dialog .tab-content .charsheet .kopf-rast-knopf:hover, .ui-dialog .tab-content .charsheet .kopf-rast-knopf:focus-visible {
   color: var(--cva-secondary);
 }
+.ui-dialog .tab-content .charsheet .kopf-name {
+  margin-bottom: 14px;
+}
 .ui-dialog .tab-content .charsheet .kopf-name input {
   text-align: left;
   font-size: 40px;
@@ -1371,10 +1409,6 @@
   border-radius: 0;
   background: transparent;
   cursor: pointer;
-}
-.ui-dialog .tab-content .charsheet .kopf-kaestchen input[type=checkbox]:checked {
-  background: var(--cva-surface);
-  box-shadow: inset 0 0 0 2px var(--cva-primary);
 }
 .ui-dialog .tab-content .charsheet .kopf-kaestchen input[type=checkbox]:focus-visible {
   outline: 2px solid var(--cva-secondary);
@@ -1809,6 +1843,7 @@
 }
 .ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
   outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .wz-optionen {
   display: none;
@@ -2319,6 +2354,9 @@
   flex-direction: column;
   gap: 24px;
   min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .gb-gaben {
+  padding-top: 6px;
 }
 .ui-dialog .tab-content .charsheet .gb-titel {
   padding: 2px 6px;
@@ -3252,6 +3290,7 @@
 }
 .ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
   outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .sz-optionen {
   display: none;
@@ -3403,11 +3442,6 @@
   outline: 2px solid var(--cva-secondary);
   outline-offset: 2px;
 }
-.ui-dialog .tab-content .charsheet .cva-picker .picker-eintrag input[type=checkbox]:checked {
-  border-color: var(--cva-secondary);
-  background-color: var(--cva-secondary);
-  box-shadow: inset 0 0 0 3px var(--cva-primary);
-}
 .ui-dialog .tab-content .charsheet .picker-alle {
   font-size: 16px;
 }
@@ -3533,4 +3567,21 @@
 }
 .ui-dialog .tab-content .charsheet .panel-rp-noetig[value="1"] ~ .panel-rp {
   display: flex;
+}
+.ui-dialog .tab-content .charsheet input[type=text]:not([readonly]),
+.ui-dialog .tab-content .charsheet input[type=number]:not([readonly]),
+.ui-dialog .tab-content .charsheet textarea:not([readonly]),
+.ui-dialog .tab-content .charsheet select {
+  background-color: rgba(253, 250, 241, 0.06);
+  box-shadow: inset 0 -1px 0 rgba(187, 191, 194, 0.55);
+}
+.ui-dialog .tab-content .charsheet input[readonly],
+.ui-dialog .tab-content .charsheet textarea[readonly] {
+  background-color: transparent;
+  box-shadow: none;
+}
+.ui-dialog .tab-content .charsheet .cva-overlay-karte input,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte select,
+.ui-dialog .tab-content .charsheet .cva-overlay-karte textarea {
+  box-shadow: none;
 }

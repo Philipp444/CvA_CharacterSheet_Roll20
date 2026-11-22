@@ -57,6 +57,16 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [ ] **Buff-Zahnrad (3):** Bei einer Gabe (Typ Passiv) und beim Kulturmerkmal öffnet ein Klick auf das Zahnrad im Buff-Feld die Felder Art/Wert/Text; zweiter Klick schließt sie.
 - [ ] **Picker bei Gaben (3, Jannick):** Zahnrad "Fertigkeiten auswählen" einer Gabe öffnet den Picker; bereits gewählte Fertigkeiten sind gold gefüllt; "Übernehmen" schreibt die Auswahl in die Gabe.
 
+## Feedback-Runde 1: Gestaltung und Bedienbarkeit (Task 2)
+
+- [ ] Alle sichtbaren Checkboxen zeigen angehakt einen goldenen Grund mit dunklem Haken (AP/CP, Fertigkeits-Picker, Panel-Modifikatoren, Erprobt, Kosten abziehen, Löschen bestätigen, Freigeschaltet, Erlernt). Das Häkchen-Zeichen erscheint (nicht als Kästchen).
+- [ ] Modify-Modus: Löschknopf jeder Zeile bleibt erreichbar (Rahmen/Haken-Stil verdeckt ihn nicht).
+- [ ] Keine schwarze Schrift mehr: Sprachen, Schriften, Fertigkeitsnamen im Picker, Modifikatornamen im Panel, Select-Optionen (Dropdown-Liste hat dunklen Grund, helle Schrift), Platzhaltertexte.
+- [ ] Editierbare Textfelder zeigen eine dezente Unterlinie und leicht helleren Grund; schreibgeschützte Felder (W, GW, Kurzanzeigen) nicht.
+- [ ] Titel "Waffen:", "Rüstung:", "Magische Gegenstände:", "Verbrauchsgegenstände:", "Geld:" im Ausrüstungs-Tab sowie "Volksmerkmal:", "Gaben:", "Kulturmerkmal:" im Gaben-Tab sehen aus wie im Kampf-Tab.
+- [ ] Abstand zwischen Charaktername und der Zeile Spezies/Beruf/Kultur ist größer; Gaben-Liste hat oben Abstand zum Rand, der obere Rand ist geschlossen (Jannick). Falls die Stelle falsch geraten ist, melden.
+- [ ] Mit Tab durch den Bogen: jeder Icon-Schalter (Sterne, Totenkopf/Hammer/Buch, Zahnräder, Pfeile) zeigt einen goldenen Fokusrahmen. Das Zahnrad der Standardzauber (Kampf-Tab) ist per Tab erreichbar, Leertaste klappt Fertigkeit/Beschreibung auf.
+
 ## Allgemein (vor allem anderen)
 
 - [x] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.

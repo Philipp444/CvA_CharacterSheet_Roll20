@@ -11,6 +11,7 @@
 @use 'scss/bio';
 @use 'scss/kampf';
 @use 'scss/panel';
+@use 'scss/felder';
 @use 'scss/rolltemplate';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
 
@@ -28,4 +29,5 @@
   @include bio.bio;
   @include kampf.kampf;
   @include panel.panel;
+  @include felder.felder;
 }

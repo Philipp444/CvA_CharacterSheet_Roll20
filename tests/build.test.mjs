@@ -1047,3 +1047,116 @@ describe('Buff-Zahnrad und Picker bei Gaben/Kulturmerkmal (Feedback 3)', () => {
     expect(farbe(an)).not.toMatch(/^(|transparent|rgba\(0, 0, 0, 0\))$/);
   });
 });
+
+// Gestaltung und Bedienbarkeit (Feedback-Runde 1, Task 2)
+describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
+  const css = () => lies('cva.css');
+  const html = () => lies('cva.html');
+  const farbe = (v) => String(v).replace(/\s/g, '').toLowerCase();
+
+  test('K-Scaffold-Checkbox-Variablen sind definiert (angehakt = gold mit Haken, Rand Surface)', () => {
+    const c = css();
+    for (const v of ['--checkboxBorderColor', '--checkedBackColor', '--checkContent', '--checkColor', '--checkSize'])
+      expect(c, v).toMatch(new RegExp(`${v}:[ ]*[^ ]`));
+    expect(c).toMatch(/--checkedBackColor:\s*var\(--cva-secondary\)/);
+    expect(c).toMatch(/--checkboxBorderColor:\s*var\(--cva-surface\)/);
+    // Breite/Hoehe bleiben undefiniert, sonst wuerde min-width die Overlay-Checkboxen verbreitern
+    expect(c).not.toMatch(/--checkboxWidth:/);
+  });
+
+  test('angehakte sichtbare Checkboxen haben einen nicht transparenten Hintergrund (AP/CP, Picker, Panel, Erprobt, ...)', () => {
+    const { window, document } = roll20Dom();
+    const sel = ['.kopf-kaestchen input[type="checkbox"]', '.picker-eintrag input[type="checkbox"]', '.panel-mod input[type="checkbox"]',
+      '.wz-opt input[type="checkbox"]', '.kosten-felder input[type="checkbox"]', '.tl-loeschen-box'];
+    for (const s of sel) {
+      const cb = document.querySelector(s);
+      expect(cb, s).not.toBeNull();
+      cb.checked = true;
+      const bg = window.getComputedStyle(cb).backgroundColor;
+      expect(farbe(bg), s).not.toMatch(/^(|transparent|rgba\(0,0,0,0\))$/);
+    }
+  });
+
+  test('Select, Option, Label und Tabellenzellen erben helle Schrift (kein Schwarz auf Dunkel)', () => {
+    const { window, document } = roll20Dom();
+    const hell = ['rgb(253, 250, 241)', 'rgb(187, 191, 194)', 'rgb(214, 154, 24)'].map(farbe);
+    const pruefe = (s, el) => {
+      expect(el, s).not.toBeNull();
+      const c = farbe(window.getComputedStyle(el).color);
+      expect(c, `${s}: ${c}`).not.toMatch(/^(rgb\(0,0,0\)|black|)$/);
+      expect(hell, `${s}: ${c}`).toContain(c);
+    };
+    for (const s of ['.gb-zeile', '.gb-zeile span', '.picker-eintrag', '.panel-mod', '.panel-mod-name', '.wz-opt', '.wz-opt span',
+      '.kopf-ruestung th', 'select', 'select option'])
+      pruefe(s, document.querySelector(s));
+    const o = window.getComputedStyle(document.querySelector('select option'));
+    expect(farbe(o.backgroundColor)).toBe('rgb(7,28,44)');
+  });
+
+  test('editierbare Felder haben Unterlinie, schreibgeschützte nicht', () => {
+    const { window, document } = roll20Dom();
+    const frei = document.querySelector('.kopf-name input');
+    const nur = document.querySelector('.kopf-ruestung input[readonly]');
+    expect(window.getComputedStyle(frei).boxShadow).toMatch(/inset/);
+    expect(window.getComputedStyle(nur).boxShadow).not.toMatch(/inset/);
+    const gaben = document.querySelector('.gb-volk textarea');
+    expect(window.getComputedStyle(gaben).boxShadow).toMatch(/inset/);
+  });
+
+  test('Tabellentitel (.kt-titel) in Ausrüstung und Gaben', () => {
+    const { document } = roll20Dom();
+    const titel = (tab) => [...document.querySelectorAll(`.${tab} .kt-titel`)].map((e) => e.textContent.trim());
+    expect(titel('cva-ausruestung')).toEqual(['Waffen:', 'Rüstung:', 'Magische Gegenstände:', 'Verbrauchsgegenstände:', 'Geld:']);
+    expect(titel('cva-gaben')).toEqual(['Volksmerkmal:', 'Gaben:', 'Kulturmerkmal:']);
+    // jeder Titel steht direkt vor seinem Block
+    for (const g of document.querySelectorAll('.ar-gruppe'))
+      expect(g.firstElementChild.className).toBe('kt-titel');
+  });
+
+  test('Abstand zwischen Charaktername und der Zeile darunter', () => {
+    const { window, document } = roll20Dom();
+    const m = parseFloat(window.getComputedStyle(document.querySelector('.kopf-name')).marginBottom);
+    expect(m).toBeGreaterThanOrEqual(12);
+  });
+
+  // Jeder Icon-Schalter: Checkbox ist fokussierbar und eine :focus-visible-Regel setzt einen goldenen Rahmen
+  test('jede Checkbox ist fokussierbar (nie display:none/visibility:hidden) und hat eine :focus-visible-Regel', () => {
+    const { window, document } = roll20Dom();
+    const c = css();
+    const klassen = new Set();
+    for (const cb of document.querySelectorAll('input[type="checkbox"]')) {
+      const cs = window.getComputedStyle(cb);
+      const name = cb.getAttribute('name');
+      expect(cs.display, name).not.toBe('none');
+      expect(cs.visibility, name).not.toBe('hidden');
+      // sichtbare Checkboxen bekommen den Ring aus _basis.scss; unsichtbare Overlays brauchen eine Regel fuer ihr Icon
+      if (cs.opacity === '0') for (const k of cb.classList) klassen.add(k);
+    }
+    // jede Icon-Checkbox mit eigener Klasse hat eine eigene :focus-visible-Regel
+    expect([...klassen]).toEqual(expect.arrayContaining(['sz-opt-box', 'wz-opt-box', 'buff-edit', 'fb-anm']));
+    for (const k of klassen) {
+      if (['rz-offen', 'vz-offen'].includes(k)) continue; // Pfeile: Regel ueber `.rz-zeile > input:focus-visible + .ikon`
+      expect(c, k).toMatch(new RegExp(`[.]${k}:focus-visible`));
+    }
+    // Sterne, Totenkopf/Hammer/Buch, Pfeile: Regel ueber das benachbarte Icon
+    expect(c).toMatch(/\.favorit-stern input:focus-visible ~ \.ikon-star-empty/);
+    expect(c).toMatch(/\.ikon-schalter input\[type=checkbox\]:focus-visible \+ \.ikon/);
+    expect(c).toMatch(/\.rz-zeile > input:focus-visible \+ \.ikon/);
+    expect(c).toMatch(/\.vz-zeile > input:focus-visible \+ \.ikon/);
+    expect(c).toMatch(/\.fb-anm:focus-visible \+ \.ikon/);
+  });
+
+  test('Standardzauber-Zahnrad ist per Tab erreichbar', () => {
+    const { window, document } = roll20Dom();
+    const cb = document.querySelector('.sz-opt-box');
+    expect(cb).not.toBeNull();
+    const cs = window.getComputedStyle(cb);
+    expect(cs.display).not.toBe('none');
+    expect(cs.visibility).not.toBe('hidden');
+    expect(cb.hasAttribute('disabled')).toBe(false);
+    expect(cb.getAttribute('tabindex')).not.toBe('-1');
+    expect(parseFloat(cs.width)).toBeGreaterThanOrEqual(14);
+    expect(parseFloat(cs.height)).toBeGreaterThanOrEqual(14);
+    expect(css()).toMatch(/\.sz-opt-box:focus-visible/);
+  });
+});

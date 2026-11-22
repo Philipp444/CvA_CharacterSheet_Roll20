@@ -8,8 +8,56 @@
   font-size: 16px;
   padding: 16px;
 
+  // K-Scaffolds Checkbox-Grundstil (appearance:none) liest diese Variablen; ohne Definition sah angehakt wie leer aus
+  // (Feedback 1a). Breite/Hoehe bleiben bewusst undefiniert: jede Checkbox setzt ihre Klickflaeche selbst (Overlays!).
+  --checkboxBorderColor: var(--cva-surface);
+  --checkedBackColor: var(--cva-secondary);
+  --checkContent: '✓';
+  --checkColor: var(--cva-primary);
+  --checkWeight: 700;
+  --checkSize: 12px;
+  --checkLineHeight: 1;
+
+  // Haken mittig (K-Scaffold: start center); gleiche Spezifitaet wie dessen Regel, steht spaeter -> gewinnt
+  input[type='checkbox']:not(.collapse):not(.fill-left__radio):checked:before {
+    place-self: center;
+  }
+
+  // Jede Checkbox ist per Tastatur erkennbar; Icon-Schalter setzen zusaetzlich einen Ring um ihr Icon
+  input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
+  }
+
+  // K-Scaffold setzt `all: initial` auf label (-> schwarz, Serifenschrift); Auswahllisten bekommen dunklen Grund
+  label {
+    color: inherit;
+    font-family: inherit;
+  }
+
+  th,
+  td {
+    color: inherit;
+  }
+
+  select option,
+  option {
+    background: var(--cva-primary);
+    color: var(--cva-surface);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--cva-text-light);
+    opacity: 0.7;
+  }
+
   .cva-kopf {
     margin-bottom: 16px;
+  }
+
+  .ar-gruppe {
+    min-width: 0;
   }
 
   // Roll20 "Modify" (Feedback 14): Roll20 setzt am .repcontainer die Klasse editmode und blendet in jeder Zeile

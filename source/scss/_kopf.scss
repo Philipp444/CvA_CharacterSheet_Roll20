@@ -225,6 +225,10 @@
     }
   }
 
+  .kopf-name {
+    margin-bottom: 14px;
+  }
+
   .kopf-name input {
     text-align: left;
     font-size: 40px;
@@ -283,11 +287,6 @@
       border-radius: 0;
       background: transparent;
       cursor: pointer;
-
-      &:checked {
-        background: var(--cva-surface);
-        box-shadow: inset 0 0 0 2px var(--cva-primary);
-      }
 
       &:focus-visible {
         outline: 2px solid var(--cva-secondary);
