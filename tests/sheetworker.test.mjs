@@ -8,8 +8,16 @@ import vm from 'node:vm';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('../build/cva.html', import.meta.url), 'utf8');
 const skript = html.match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+// K-Scaffold-Cascade aus dem Bogen (enthaelt die Standardwerte der Inputs aus dem HTML)
+const CASCADES = JSON.parse(skript.match(/const cascades = (\{.*\});\s*\n/)[1]);
+// HTML-Standardwert eines Attributs (Repeating-Namen ueber $x, ohne Gross-/Kleinschreibung); undefined = kein Input
+const standardwert = (name) => {
+  const c = CASCADES[`attr_${name.replace(/^(repeating_[^_]+_)[^_]+/, '$1$x')}`.toLowerCase()];
+  return c && c.defaultValue !== undefined && c.defaultValue !== null ? String(c.defaultValue) : undefined;
+};
 
-const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
+// standardwerte: Roll20s getAttrs liefert fuer nie gespeicherte Attribute den Standardwert aus dem HTML (value=...).
+const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1], standardwerte = true } = {}) => {
   const werte = { ...attrs };
   const handler = {};
   const log = { startRoll: [], finishRoll: [], setAttrs: [], setAttrsOptionen: [], fehler: [], reihenfolge: [], entfernt: [] };
@@ -20,7 +28,10 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
     on: (ereignis, fn) => { handler[ereignis] = fn; },
     getAttrs: (namen, cb) => {
       const r = {};
-      for (const n of namen) if (n in werte) r[n] = werte[n];
+      for (const n of namen) {
+        if (n in werte) r[n] = werte[n];
+        else if (standardwerte && standardwert(n) !== undefined) r[n] = standardwert(n);
+      }
       cb(r);
     },
     setAttrs: (obj, opt, cb) => {
@@ -59,9 +70,16 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1] } = {}) => {
   };
   const ctx = vm.createContext(roll20);
   vm.runInContext(skript, ctx);
-  return { handler, log, werte, ctx };
+  // Lesen im Test wie die Anzeige in Roll20: nie gespeichertes Attribut zeigt den HTML-Standardwert.
+  const anzeige = standardwerte
+    ? new Proxy(werte, { get: (o, n) => (typeof n === 'string' && !(n in o) ? standardwert(n) : o[n]) })
+    : werte;
+  return { handler, log, werte: anzeige, ctx };
 };
 
+// Ereignisobjekte wie Roll20 (Wiki "Sheet Worker Scripts", eventInfo): sourceAttribute ist komplett kleingeschrieben,
+// triggerName behaelt die Schreibweise (K-Scaffold sucht damit die Cascade), sourceType 'player' bei Spieleraktionen,
+// previousValue/newValue bei change-Ereignissen.
 // Roll20-Eventname fuer Knoepfe in Repeating Sections: clicked:repeating_<section>:<knopf>,
 // triggerName des Events: clicked:repeating_<section>_<rowId>_<knopf> (so wertet K-Scaffold es aus).
 const klick = async (bogen, name) => {
@@ -69,7 +87,7 @@ const klick = async (bogen, name) => {
   const ereignis = rep ? `clicked:${rep[1]}:${rep[3]}` : `clicked:${name}`;
   const fn = bogen.handler[ereignis];
   expect(fn, `Handler ${ereignis}`).toBeTypeOf('function');
-  fn({ triggerName: `clicked:${name}`, sourceAttribute: `clicked:${name}` });
+  fn({ triggerName: `clicked:${name}`, sourceAttribute: name.toLowerCase(), sourceType: 'player' });
   await new Promise((r) => setTimeout(r, 20));
 };
 
@@ -81,7 +99,7 @@ const aendern = async (bogen, name, wert) => {
   expect(fn, `Handler ${ereignis}`).toBeTypeOf('function');
   const vorher = bogen.werte[name];
   bogen.werte[name] = wert;
-  fn({ sourceAttribute: name, triggerName: name, sourceType: 'player', newValue: wert, previousValue: vorher });
+  fn({ sourceAttribute: name.toLowerCase(), triggerName: name, sourceType: 'player', newValue: wert, previousValue: vorher });
   await new Promise((r) => setTimeout(r, 20));
 };
 
@@ -91,7 +109,7 @@ const zeileLoeschen = async (bogen, zeile) => {
   for (const n of Object.keys(bogen.werte)) if (n.toLowerCase().startsWith(`${zeile.toLowerCase()}_`)) delete bogen.werte[n];
   const fn = bogen.handler[`remove:${section}`];
   expect(fn, `Handler remove:${section}`).toBeTypeOf('function');
-  fn({ sourceAttribute: zeile, triggerName: `remove:${section}`, removedInfo: {} });
+  fn({ sourceAttribute: zeile.toLowerCase(), triggerName: `remove:${section}`, sourceType: 'player', removedInfo: {} });
   await new Promise((r) => setTimeout(r, 20));
 };
 
@@ -185,7 +203,7 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.werte.picker_offen).toBe(1);
     expect(b.werte.picker_athletik).toBe(1);
     expect(b.werte.picker_zaehigkeit).toBe(1);
-    expect(b.werte.picker_musik).toBe(0);
+    expect(Number(b.werte.picker_musik)).toBe(0); // Standardwert (nicht geaendert) bleibt ungespeichert
     b.werte.picker_musik = '1';
     await klick(b, 'picker-uebernehmen');
     expect(b.log.fehler).toEqual([]);
