@@ -1578,6 +1578,22 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     expect(summe).toBeLessThanOrEqual(parseFloat(links.flexBasis));
   });
 
+  test('Umbruch nach Bogenbreite (16): Fertigkeitsblöcke, Tabs-Layouts ohne Fenster-@media', () => {
+    const css = lies('cva.css');
+    const { window, document } = roll20Dom();
+    const grid = window.getComputedStyle(document.querySelector('.cva-fertigkeiten')).gridTemplateColumns;
+    expect(grid).toMatch(/auto-fit/);
+    expect(grid).toMatch(/284px/);
+    expect(window.getComputedStyle(document.querySelector('.cva-ausruestung')).flexWrap).toBe('wrap');
+    for (const s of ['.cva-bio', '.cva-gaben', '.cva-kampf'])
+      expect(window.getComputedStyle(document.querySelector(s)).gridTemplateColumns, s).toMatch(/auto-fit/);
+    // kein Viewport-@media fuer die Layouts der Tabs (nur Overlay-Raster darf eines behalten)
+    const medien = [...css.matchAll(/@media[^{]*\{((?:[^{}]*\{[^}]*\})*)\s*\}/g)];
+    for (const m of medien) {
+      expect(m[0], m[0].slice(0, 120)).not.toMatch(/cva-fertigkeiten|cva-ausruestung|cva-bio|cva-gaben|cva-kampf|tl-gz|tl-grad-inhalt|kopf-leiste/);
+    }
+  });
+
   test('Doku (15, 17): README und Checkliste nennen den Ort der Legacy Sanitization', () => {
     const lesen = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
     for (const p of ['README.md', 'docs/roll20-testcheckliste.md']) {

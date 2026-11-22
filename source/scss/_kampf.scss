@@ -6,13 +6,9 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
 @mixin kampf {
   .cva-kampf {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(max(520px, calc(50% - 12px)), 1fr));
     gap: 24px;
     align-items: start;
-
-    @media (max-width: 1099px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
 
     input[type='text'],
     input[type='number'],

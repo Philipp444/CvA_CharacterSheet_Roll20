@@ -1621,14 +1621,9 @@
 }
 .ui-dialog .tab-content .charsheet .cva-fertigkeiten {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(max(284px, 25% - 12px), 1fr));
   gap: 16px;
   align-items: start;
-}
-@media (max-width: 1099px) {
-  .ui-dialog .tab-content .charsheet .cva-fertigkeiten {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 .ui-dialog .tab-content .charsheet .fb {
   position: relative;
@@ -1781,24 +1776,19 @@
   outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 160px;
+  display: flex;
+  flex-wrap: wrap;
   gap: 24px;
-  align-items: start;
+  align-items: flex-start;
 }
-@media (max-width: 1099px) {
-  .ui-dialog .tab-content .charsheet .cva-ausruestung {
-    grid-template-columns: minmax(0, 1fr) 160px;
-  }
-  .ui-dialog .tab-content .charsheet .cva-ausruestung .ar-mitte {
-    grid-column: 1/-1;
-    grid-row: 2;
-  }
+.ui-dialog .tab-content .charsheet .cva-ausruestung > .ar-links {
+  flex: 3 1 560px;
 }
-@media (max-width: 699px) {
-  .ui-dialog .tab-content .charsheet .cva-ausruestung {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.ui-dialog .tab-content .charsheet .cva-ausruestung > .ar-mitte {
+  flex: 2 1 300px;
+}
+.ui-dialog .tab-content .charsheet .cva-ausruestung > .ar-rechts {
+  flex: 0 0 160px;
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung input[type=text],
 .ui-dialog .tab-content .charsheet .cva-ausruestung input[type=number],
@@ -2401,14 +2391,9 @@
 }
 .ui-dialog .tab-content .charsheet .cva-gaben {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(400px, 50% - 12px), 1fr));
   gap: 24px;
   align-items: start;
-}
-@media (max-width: 899px) {
-  .ui-dialog .tab-content .charsheet .cva-gaben {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ui-dialog .tab-content .charsheet .cva-gaben input[type=text],
 .ui-dialog .tab-content .charsheet .cva-gaben input[type=number],
@@ -2676,14 +2661,9 @@
 }
 .ui-dialog .tab-content .charsheet .tl-gz .repcontainer {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(400px, 50% - 12px), 1fr));
   gap: 24px;
   margin: 0;
-}
-@media (max-width: 899px) {
-  .ui-dialog .tab-content .charsheet .tl-gz .repcontainer {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ui-dialog .tab-content .charsheet .tl-gz .repcontrol_add {
   display: none !important;
@@ -2889,15 +2869,10 @@
 }
 .ui-dialog .tab-content .charsheet .tl-grad-inhalt {
   display: none;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(380px, 50% - 12px), 1fr));
   gap: 16px 24px;
   align-items: start;
   margin-top: 4px;
-}
-@media (max-width: 899px) {
-  .ui-dialog .tab-content .charsheet .tl-grad-inhalt {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ui-dialog .tab-content .charsheet .tl-grad-offen:checked ~ .tl-grad-inhalt {
   display: grid;
@@ -2986,14 +2961,9 @@
 }
 .ui-dialog .tab-content .charsheet .cva-bio {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(400px, 50% - 12px), 1fr));
   gap: 24px;
   align-items: start;
-}
-@media (max-width: 899px) {
-  .ui-dialog .tab-content .charsheet .cva-bio {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ui-dialog .tab-content .charsheet .cva-bio input[type=text],
 .ui-dialog .tab-content .charsheet .cva-bio textarea {
@@ -3088,14 +3058,9 @@
 }
 .ui-dialog .tab-content .charsheet .cva-kampf {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(520px, 50% - 12px), 1fr));
   gap: 24px;
   align-items: start;
-}
-@media (max-width: 1099px) {
-  .ui-dialog .tab-content .charsheet .cva-kampf {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 .ui-dialog .tab-content .charsheet .cva-kampf input[type=text],
 .ui-dialog .tab-content .charsheet .cva-kampf input[type=number],

@@ -1,22 +1,23 @@
 // Ausruestung-Tab nach docs/design/AusruestungTab.png (dunkel, helle 1px-Linien).
 @mixin ausruestung {
   .cva-ausruestung {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 160px;
+    // Umbruch nach Bogenbreite: links 560 + Mitte 300 + rechts 160 + Luecken = 1068px in einer Zeile, darunter wandern
+    // Mitte und rechts in die naechste Zeile (kein Fenster-@media).
+    display: flex;
+    flex-wrap: wrap;
     gap: 24px;
-    align-items: start;
+    align-items: flex-start;
 
-    @media (max-width: 1099px) {
-      grid-template-columns: minmax(0, 1fr) 160px;
-
-      .ar-mitte {
-        grid-column: 1 / -1;
-        grid-row: 2;
-      }
+    > .ar-links {
+      flex: 3 1 560px;
     }
 
-    @media (max-width: 699px) {
-      grid-template-columns: minmax(0, 1fr);
+    > .ar-mitte {
+      flex: 2 1 300px;
+    }
+
+    > .ar-rechts {
+      flex: 0 0 160px;
     }
 
     // Eingabefelder transparent wie in den anderen Tabs

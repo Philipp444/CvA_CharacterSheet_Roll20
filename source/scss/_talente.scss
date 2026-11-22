@@ -172,13 +172,9 @@
 
   .tl-gz .repcontainer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(max(400px, calc(50% - 12px)), 1fr));
     gap: 24px;
     margin: 0;
-
-    @media (max-width: 899px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   // Hinzufuegen ueber den eigenen Knopf; "Modify" (Loeschen/Sortieren) bleibt
@@ -431,14 +427,10 @@
 
   .tl-grad-inhalt {
     display: none;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(max(380px, calc(50% - 12px)), 1fr));
     gap: 16px 24px;
     align-items: start;
     margin-top: 4px;
-
-    @media (max-width: 899px) {
-      grid-template-columns: minmax(0, 1fr);
-    }
   }
 
   .tl-grad-offen:checked ~ .tl-grad-inhalt {
