@@ -1,0 +1,104 @@
+Mein Feedback:
+
+1. Design:
+	- Bei Checkboxen sieht man nicht was angewählt ist (z.B. AP, CP, Fertigkeitsauswahl beim talent., Modifikatoren beim würfeln, erprobt bei waffen, Ressourcen von talismanen)
+	- Schwarze Schrift ist schlecht zu lesen: (z.B. Sprachen, Schriften, Fertigkeiten bei der Fertigkeiten Wahl, namen der Modifikatoren beim würfeln)
+	- Abstand Name zu reihe darunter
+	- Markierung wo Textfelder sind
+	- Titel für viele Tabellen hinzufügen (z.B. verbrauchsgegenstände, gaben...)
+
+2. Standardeinstellungen:
+	- min. 5 von (ST, FO, MA, MY)
+	- min. 15 LP
+	- min. 1 FW
+	- min. 25 EP
+	- max. 2 Attribut
+
+3. Gaben & Kulturmerkmal Buff Feld kann nicht bearbeitet werden (Beim Zahnrad klick passiert nichts), Bei gaben funktioniert auch das Fertigkeiten Feld nicht
+
+4. Würfel sind nur Text im Chat kein richtiges Feld mit Design etc.
+
+5. Kapitel = die erreichte Heldenchronik
+
+6. AP und CP müssen variable Checkboxen haben. (AP = standardmäßig 5; CP min. 1)
+
+7. PA bei Waffen kann auch negativ sein und muss als modifikator fürs parieren auswählbar sein wenn der wert nicht 0 ist
+
+8. Rüstungstabelle im Ausrüstungstab kann ausgeklappt werden aber durch das ausklappen sollte für jede Trefferzone Krit und Notiz angezeigt werden.
+
+9. Die GW der Fertigkeiten werden nicht neu berechnet wenn der Attributswert verändert wird
+
+10. Das Logo in der oberen rechten ecke wird nicht geladen.
+
+11. Wie funktioniert das Charakterbild teil in der Bio? Wenn ich dem eine URL gebe passiert nichts. Geht das überhaupt- wenn nicht nimm es einfach raus.
+
+12. Es soll angepasst werden können, dass man z.B. schon bei 3 Erfolgen einen ausgezeichneten Erfolg hat
+
+13. Bei Fertigkeiten wird die Fertigkeit doppelt angezeigt, als sache für die man Würfelt (wo sonst die Waffe steht) und als Fertigkeit selbst
+
+14. Listendinge (z.B. Waffen, Grundzauber) können nicht gelöscht werden. Es wird das Zahnrad angewählt. Bei Gaben nur manchmal
+
+15. Keine Ahnung wo man legacy sanitaization eingestellt wird
+
+16. Charakterbogen kann nicht auf Vollbild geschaltet werden
+
+17.Test: "Panel auf einer Spiegelzeile im Kampf-Tab: öffnet das Panel der Quelle. Quelle löschen, während das Panel offen ist: Hinweis statt Wurf." konnte nicht getestet werden da es nicht möglich war mit offenem Panel die Quelle zu löschen
+
+18. Screen-Reader liest nicht die werte der Ressourcen vor bei Maus Hover
+
+19. Anmerkungen der Fertigkeiten individuell ausklappen lassen (über einen Pfeil, oder den namen
+
+20. Fertigkeit & Beschreibungen Knopf bei Standardzaubern wird nicht mit Tabulator angewählt
+
+21. wenn man über Tastatur (Tabulator) würfeln mit Modifikatoren öffnet, springt der tabulator nicht in das PopUp
+
+
+
+
+Feedback von Jannick:
+
+Test Checklist
+
+Löschen von Grundzauber
+Haken beim Löschen von Checkbox nicht sichtbar
+Änderung des Attributs stößt keine Aktualisierung der GW der Fertigkeiten an
+Icon haben keine Umradung wenn man mit Tastatur drinnen ist
+Buff in Gaben nicht anwählbar
+Kein Highlighting in Fertigkeitselektion von Gaben
+Kapitel Status wird nicht automatisch in Kopfbereich aktualisiert dort Textfeld
+Abstand zwischen Gaben und Gaben Border Oben geschlossen
+Console Errors
+Verify stylesheet URLs
+
+
+This page failed to load a stylesheet from a URL.
+
+
+
+8 requests1.
+2    
+p.css?s=1&k=stt6zye&ht=tk&f=137.138.139.140.169.170.171.172.173.174.175.176.5474.5475.25136.25137.141.143.144.145.146.147.148.149.150.151.152.153.154.25138.25139.155.156.157.158.159.160.161.162.163.164.165.166.167.168.25140.25141&a=84346654&app=typekit&e=css
+3    
+p.css?s=1&k=zvt1yww&ht=tk&f=139.140.175.176&a=84346485&app=typekit&e=css
+4    
+p.css?s=1&k=fdn1nsr&ht=tk&f=137.138.139.140.169.170.173.174.175.176.25136.25137.141.142.143.144.147.148.149.150.153.154.25138.25139.15811.15812.37499.37500.37501.37502.41767.41768.41769.41770.41771.55601&a=84346654&app=typekit&e=css
+5    
+p.css?s=1&k=zvt1yww&ht=tk&f=139.140.175.176&a=84346485&app=typekit&e=css
+6    
+p.css?s=1&k=fdn1nsr&ht=tk&f=137.138.139.140.169.170.173.174.175.176.25136.25137.141.142.143.144.147.148.149.150.153.154.25138.25139.15811.15812.37499.37500.37501.37502.41767.41768.41769.41770.41771.55601&a=84346654&app=typekit&e=css
+7    
+p.css?s=1&k=stt6zye&ht=tk&f=137.138.139.140.169.170.171.172.173.174.175.176.5474.5475.25136.25137.141.143.144.145.146.147.148.149.150.151.152.153.154.25138.25139.155.156.157.158.159.160.161.162.163.164.165.166.167.168.25140.25141&a=84346654&app=typekit&e=css
+8    
+p.css?s=1&k=zvt1yww&ht=tk&f=139.140.175.176&a=84346485&app=typekit&e=css
+9    
+p.css?s=1&k=fdn1nsr&ht=tk&f=137.138.139.140.169.170.173.174.175.176.25136.25137.141.142.143.144.147.148.149.150.153.154.25138.25139.15811.15812.37499.37500.37501.37502.41767.41768.41769.41770.41771.55601&a=84346654&app=typekit&e=css
+    2    
+5 sources
+            
+
+
+2    stt6zye.css:62
+3    vtt.15f315d….css:6637
+4    fdn1nsr.css:51
+5    vtt.15f315d….css:2
+6    editor/?viewas=:0
