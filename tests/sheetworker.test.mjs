@@ -35,6 +35,11 @@ const bogenLaden = ({ attrs = {}, wuerfel = [6, 5, 1], standardwerte = true } = 
       cb(r);
     },
     setAttrs: (obj, opt, cb) => {
+      // Aufruftiefe beim Schreiben: K-Scaffold arbeitet die Cascade-Warteschlange rekursiv ab (set -> processChange -> set).
+      const grenze = Error.stackTraceLimit;
+      Error.stackTraceLimit = Infinity;
+      log.tiefe = Math.max(log.tiefe || 0, new Error().stack.split('\n').length);
+      Error.stackTraceLimit = grenze;
       log.setAttrs.push(obj);
       log.setAttrsOptionen.push(typeof opt === 'object' && opt ? opt : {});
       log.reihenfolge.push('setAttrs');
@@ -1195,5 +1200,103 @@ describe('Gaben und Kulturmerkmal: Buff-Zahnrad und Picker (Feedback 3)', () => 
     expect(b.werte[`${G}buff_wert`]).toBe('1');
     expect(b.werte[`${G}buff_bearbeiten`]).toBe('1');
     expect(b.werte.kulturmerkmal_buff_bearbeiten).toBe('1');
+  });
+});
+
+// Feedback 9 (Philipp, Jannick): GW wurden nach Attribut-Aenderung in Roll20 nicht neu berechnet. Ursache: Jeder GW hing
+// per Cascade an den W-Feldern ALLER Eintraege; K-Scaffold arbeitet die Warteschlange rekursiv ab. Eine Attribut-Aenderung
+// (9 GW) erzeugte so je nach Zeilenzahl > 3500 Stack-Frames -> "Maximum call stack size exceeded" im Sheetworker,
+// nichts wurde gespeichert. Jetzt: Attribut-triggeredFuncs setzt GW und W direkt, GW-Cascade nur noch Initiative/Traglast.
+describe('Attribut -> GW (Feedback 9)', () => {
+  const ID = (p, i) => `-M${p}AbC${i}xY`;
+  const grosserCharakter = (extra = {}) => {
+    const attrs = { athletik_fw: '2', zaehigkeit_fw: '1', reflexe_fw: '1', wahrnehmung_fw: '1', ...extra };
+    for (let i = 0; i < 10; i++) Object.assign(attrs, { [`repeating_waffen_${ID('w', i)}_name`]: `W${i}`, [`repeating_waffen_${ID('w', i)}_fertigkeit`]: 'athletik' });
+    for (let i = 0; i < 5; i++) Object.assign(attrs, { [`repeating_magisch_${ID('m', i)}_name`]: `M${i}`, [`repeating_magisch_${ID('m', i)}_fertigkeit`]: 'wuchtwaffen' });
+    for (let i = 0; i < 10; i++) Object.assign(attrs, { [`repeating_talentbaeume_${ID('t', i)}_name`]: `T${i}`, [`repeating_talentbaeume_${ID('t', i)}_g1_t1_fertigkeit`]: 'athletik' });
+    for (let i = 0; i < 3; i++) Object.assign(attrs, { [`repeating_grundzauber_${ID('g', i)}_name`]: `G${i}`, [`repeating_grundzauber_${ID('g', i)}_fertigkeit`]: 'zaehigkeit' });
+    Object.assign(attrs, { [`repeating_standardzauber_${ID('s', 0)}_name`]: 'S', [`repeating_standardzauber_${ID('s', 0)}_fertigkeit`]: 'athletik' });
+    return attrs;
+  };
+  const start = async (attrs) => {
+    const b = bogenLaden({ attrs });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+
+  test('Stärke ändern (Roll20-Ereignis): alle 9 GW, Traglast und W aller betroffenen Einträge', async () => {
+    const b = await start(grosserCharakter());
+    await aendern(b, 'staerke', '4');
+    expect(b.log.fehler).toEqual([]);
+    for (const f of [/* 9 Staerke-Fertigkeiten */ 'athletik', 'einschuechtern', 'handwerk', 'raufen_ringen', 'reiten_fahren',
+      'seefahrt_fischen', 'wuchtwaffen', 'wurfwaffen', 'zaehigkeit']) {
+      const fw = Number(b.werte[`${f}_fw`]) || 0;
+      expect(Number(b.werte[`${f}_gw`]), f).toBe(fw + 4);
+    }
+    expect(Number(b.werte.traglast)).toBe(6 + 5 + 4);
+    expect(Number(b.werte[`repeating_waffen_${ID('w', 3)}_w`])).toBe(6);
+    expect(Number(b.werte[`repeating_magisch_${ID('m', 1)}_w`])).toBe(4);
+    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 9)}_g1_t1_w`])).toBe(6);
+    expect(Number(b.werte[`repeating_grundzauber_${ID('g', 2)}_w`])).toBe(5);
+    expect(Number(b.werte[`repeating_standardzauber_${ID('s', 0)}_w`])).toBe(6);
+    // Geschick-Block bleibt unberuehrt
+    expect(b.werte.reflexe_gw).toBe('1');
+  });
+
+  test('Geschick ändern: Initiative zieht nach', async () => {
+    const b = await start(grosserCharakter());
+    await aendern(b, 'geschick', '3');
+    expect(Number(b.werte.reflexe_gw)).toBe(4);
+    expect(Number(b.werte.initiative)).toBe(4 + Number(b.werte.wahrnehmung_gw));
+  });
+
+  test('Aufruftiefe bleibt bei vielen Einträgen klein (Attribut und FW)', async () => {
+    const b = await start(grosserCharakter());
+    b.log.tiefe = 0;
+    await aendern(b, 'staerke', '4');
+    const tiefeAttribut = b.log.tiefe;
+    b.log.tiefe = 0;
+    await aendern(b, 'athletik_fw', '5');
+    const tiefeFw = b.log.tiefe;
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte[`repeating_waffen_${ID('w', 0)}_w`])).toBe(9);
+    expect(tiefeAttribut, 'Attribut').toBeLessThan(300);
+    expect(tiefeFw, 'FW').toBeLessThan(300);
+  });
+
+  test('FW ändern: GW, W aller Einträge mit der Fertigkeit und Leitfertigkeits-FW', async () => {
+    const b = await start(grosserCharakter({ [`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit`]: 'athletik' }));
+    await oeffnen(b); // Bogen ist offen, bevor der Spieler tippt (Opener gleicht GW/Traglast an)
+    await aendern(b, 'athletik_fw', '3');
+    expect(Number(b.werte.athletik_gw)).toBe(4);
+    expect(Number(b.werte.traglast)).toBe(4 + 2 + 4);
+    expect(Number(b.werte[`repeating_waffen_${ID('w', 7)}_w`])).toBe(4);
+    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 4)}_g1_t1_w`])).toBe(4);
+    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit_fw`])).toBe(3);
+    expect(Number(b.werte[`repeating_magisch_${ID('m', 0)}_w`])).toBe(1); // wuchtwaffen unveraendert (FW 0 + Staerke 1)
+  });
+
+  test('Öffnen berechnet veraltete GW, W, Initiative und Traglast neu (bestehende Charaktere)', async () => {
+    const W = `repeating_waffen_${ID('w', 0)}_`;
+    const b = await start({
+      athletik_fw: '2', staerke: '3', athletik_gw: '1', zaehigkeit_gw: '1', traglast: '0',
+      reflexe_fw: '1', geschick: '2', reflexe_gw: '1', initiative: '0',
+      [`${W}name`]: 'Axt', [`${W}fertigkeit`]: 'athletik', [`${W}w`]: '1',
+    });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte.athletik_gw)).toBe(5);
+    expect(Number(b.werte.zaehigkeit_gw)).toBe(3);
+    expect(Number(b.werte.traglast)).toBe(5 + 3 + 4);
+    expect(Number(b.werte.reflexe_gw)).toBe(3);
+    expect(Number(b.werte.initiative)).toBe(3 + 1); // Wahrnehmung: FW 0 + Geist 1 (Standard)
+    expect(Number(b.werte[`${W}w`])).toBe(5);
+  });
+
+  test('Öffnen schreibt nichts, wenn alle Werte stimmen (keine Geisterattribute)', async () => {
+    const b = await start({});
+    await oeffnen(b);
+    const geschrieben = Object.assign({}, ...b.log.setAttrs);
+    expect(Object.keys(geschrieben).filter((n) => /_gw$|^initiative$|^traglast$|_w$/.test(n))).toEqual([]);
   });
 });

@@ -1,10 +1,14 @@
 /* Berechnete Werte (Spec 5.2). Alle Rechnungen laufen ueber regeln.* (leere Felder = 0).
    Verdrahtung in Pug per K-Scaffold-Trigger:
-   - <key>_fw und Attribut (staerke, ...) -> affects: <key>_gw
-   - <key>_gw hat calculation: 'berechneGw'
+   - <key>_fw -> affects: <key>_gw (calculation: 'berechneGw'; triggeredFuncs 'wNachGw' setzt W aller Eintraege)
+   - Attribut (staerke, ...) -> triggeredFuncs 'attributGwBerechnen': setzt die 9 GW des Blocks und deren W direkt
    - reflexe_gw / wahrnehmung_gw -> affects: initiative (calculation: 'berechneInitiative')
    - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast')
-   - jeder <key>_gw -> affects: W-Felder aller Eintraege (berechneW); Fertigkeits-Select -> eigenes W
+   - Fertigkeits-Select eines Eintrags -> affects: eigenes W (berechneW)
+   - Opener 'werteNeuBerechnen': alle GW, W, Initiative, Traglast (bestehende Charaktere)
+   W-Felder haengen NICHT mehr per Cascade am GW (Feedback 9): K-Scaffold arbeitet die Warteschlange rekursiv ab
+   (set -> processChange -> set); 9 GW x alle W-Felder ergaben tausende Stack-Frames und im Roll20-Worker
+   "Maximum call stack size exceeded" -> die Attribut-Aenderung wurde nie gespeichert.
    - ruestung_<zone>_sr/krit/notiz -> affects: kopf_* (spiegelRuestung)
    - ep_gesamt -> affects: heldenchronik (berechneHeldenchronik)
    - <key>_fw und Baum-Select leitfertigkeit -> affects: repeating_talentbaeume_$x_leitfertigkeit_fw (berechneLeitFw) */
@@ -28,6 +32,44 @@ const fertigkeitWerte = (key, attributes) => {
 
 // GW bzw. W (GW der gewaehlten Fertigkeit): regeln.fertigkeitW, dieselbe Funktion wie im Favoriten-Spiegel; leer/unbekannt -> 0.
 const fertigkeitGw = (key, attributes) => regeln.fertigkeitW(key, fertigkeitFlach(key, attributes));
+
+// Soll-Werte schreiben, nur bei Abweichung (der Proxy liefert fuer nie gespeicherte Zahlenfelder den HTML-Standardwert).
+// Jede Zuweisung reiht die affects des Ziels ein (GW -> Initiative/Traglast); W-Felder haben keine affects.
+const sollSchreiben = (attributes, soll) => {
+  for (const [name, wert] of Object.entries(soll)) {
+    if (String(attributes[name]) !== String(wert)) attributes[name] = wert;
+  }
+};
+
+// GW der Fertigkeiten `keys` (undefined = alle) und W aller Eintraege mit diesen Fertigkeiten direkt setzen
+// (Zeilen aus Attributnamen, R9). attributWerte steht in js/_favoriten.js (alle geladenen und ausstehenden Werte).
+const gwUndWSetzen = (keys, attributes) => {
+  const werte = attributWerte(attributes);
+  sollSchreiben(attributes, { ...regeln.gwSoll(werte, keys), ...regeln.wFelderSoll(werte, keys) });
+};
+
+// triggeredFuncs des Attributs (staerke, geschick, geist, seele): die 9 GW des Blocks + deren W.
+const attributGwBerechnen = ({ trigger, attributes }) => {
+  const attribut = String(trigger.name || '').replace(/^attr_/, '').toLowerCase();
+  const keys = daten.FERTIGKEITEN.filter((f) => f.attribut === attribut).map((f) => f.key);
+  if (keys.length) gwUndWSetzen(keys, attributes);
+};
+
+// triggeredFuncs des GW (laeuft, wenn eine FW-Aenderung den GW ueber die Cascade neu berechnet): W aller Eintraege
+// mit dieser Fertigkeit. Rechnet aus FW + Attribut, unabhaengig davon, ob der GW schon geschrieben ist.
+const wNachGw = ({ trigger, attributes }) => {
+  const key = String(trigger.name || '').replace(/^attr_/, '').replace(/_gw$/, '');
+  sollSchreiben(attributes, regeln.wFelderSoll(attributWerte(attributes), [key]));
+};
+
+// Opener: bestehende Charaktere (vor diesem Fix oder nie ausgeloeste Cascade) zeigen sonst veraltete GW/W.
+const werteNeuBerechnen = ({ attributes }) => {
+  gwUndWSetzen(undefined, attributes);
+  sollSchreiben(attributes, {
+    initiative: regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw),
+    traglast: regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw),
+  });
+};
 
 // calculation-Funktionen: Rueckgabewert wird als Wert des ausloesenden Attributs gesetzt.
 const berechneGw = ({ trigger, attributes }) => {
@@ -90,5 +132,6 @@ const heldenchronikAktualisieren = ({ attributes }) => {
   attributes.heldenchronik = regeln.heldenchronikStufe(attributes.ep_gesamt);
 };
 
-k.registerFuncs({ heldenchronikAktualisieren, buffAnzeigenAktualisieren }, { type: ['opener'] });
+k.registerFuncs({ heldenchronikAktualisieren, buffAnzeigenAktualisieren, werteNeuBerechnen }, { type: ['opener'] });
+k.registerFuncs({ attributGwBerechnen, wNachGw });
 k.registerFuncs({ berechneBuffAnzeige, berechneHeldenchronik, berechneGw, berechneInitiative, berechneTraglast, berechneW, berechneLeitFw, spiegelRuestung });

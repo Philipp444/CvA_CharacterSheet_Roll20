@@ -40,12 +40,11 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // mehrfachen Namen erzeugt. Eintraege nur mit Begruendung ergaenzen.
 const ERLAUBTE_DOPPELTE = [];
 
-// W-Felder, die jeder <key>_gw neu berechnet (Waffen, Magie, Grundzauber, Standardzauber, 18 Talent-Slots je Baum)
+// Die 18 Talent-Slots eines Baums
 const SLOTS = [];
 for (let g = 1; g <= 4; g++) for (let n = 1; n <= 4; n++) SLOTS.push(`g${g}_t${n}`);
 SLOTS.push('g5_t1', 'g5_t2');
-const W_ALLE = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w', 'repeating_standardzauber_$x_w',
-  ...SLOTS.map((s) => `repeating_talentbaeume_$x_${s}_w`)];
+
 
 describe('Build', () => {
   test('Build erzeugt Bogen-Dateien', () => {
@@ -208,12 +207,15 @@ describe('Build', () => {
       const html = lies('cva.html');
     const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
       expect(casc('athletik_fw').affects).toEqual(['athletik_gw', 'repeating_talentbaeume_$x_leitfertigkeit_fw']);
-      expect(casc('staerke').affects).toContain('athletik_gw');
+      expect(casc('staerke').triggeredFuncs).toEqual(['attributGwBerechnen']);
       expect(casc('athletik_gw').calculation).toBe('berechneGw');
-      expect(casc('athletik_gw').affects).toEqual(['traglast', ...W_ALLE]);
-      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast', ...W_ALLE]);
-      expect(casc('reflexe_gw').affects).toEqual(['initiative', ...W_ALLE]);
-      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative', ...W_ALLE]);
+      // Feedback 9: W-Felder nicht mehr per Cascade (Stack-Tiefe), sondern triggeredFuncs wNachGw
+      expect(casc('athletik_gw').triggeredFuncs).toEqual(['wNachGw']);
+      expect(casc('athletik_gw').affects).toEqual(['traglast']);
+      expect(casc('zaehigkeit_gw').affects).toEqual(['traglast']);
+      expect(casc('reflexe_gw').affects).toEqual(['initiative']);
+      expect(casc('wahrnehmung_gw').affects).toEqual(['initiative']);
+      expect(casc('musik_gw').affects).toEqual([]);
       expect(casc('initiative').calculation).toBe('berechneInitiative');
       expect(casc('traglast').calculation).toBe('berechneTraglast');
     });
@@ -375,10 +377,10 @@ describe('Ausrüstung-Tab und Picker (Task 7)', () => {
     expect(ohne).toEqual([]);
   });
 
-  test('W-Verdrahtung: jeder GW und die Fertigkeits-Auswahl lösen W aus', () => {
+  test('W-Verdrahtung: jeder GW (triggeredFuncs wNachGw) und die Fertigkeits-Auswahl lösen W aus', () => {
     const html = lies('cva.html');
     const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n.replaceAll('$', '\\$')}":(\\{[^}]*\\})`))[1]);
-    expect(casc('musik_gw').affects).toEqual(W_ALLE);
+    expect(casc('musik_gw').triggeredFuncs).toEqual(['wNachGw']);
     expect(casc('repeating_waffen_$x_fertigkeit').affects).toEqual(['repeating_waffen_$x_w']);
     expect(casc('repeating_magisch_$x_fertigkeit').affects).toEqual(['repeating_magisch_$x_w']);
     expect(casc('repeating_waffen_$x_w').calculation).toBe('berechneW');
@@ -774,7 +776,7 @@ describe('Kampf-Tab (Task 12)', () => {
     expect(fs.querySelector('button[name="act_standardzauber-panel"]')).not.toBeNull();
     expect(casc('repeating_standardzauber_$x_fertigkeit').affects).toEqual(['repeating_standardzauber_$x_w']);
     expect(casc('repeating_standardzauber_$x_w').calculation).toBe('berechneW');
-    expect(casc('athletik_gw').affects).toContain('repeating_standardzauber_$x_w');
+    // W des Standardzaubers folgt dem GW ueber wNachGw/regeln.wFelderSoll (Sheetworker-Test "Attribut -> GW")
   });
 
   test('Favoriten-Sterne aller Quellen lösen favoritUmschalten aus; Löschen von Quellzeilen favoritenAbgleichen', () => {
@@ -910,15 +912,18 @@ describe('Barrierefreiheit: Titel', () => {
   });
 });
 
-describe('Stärke/Geschick/Geist/Seele-Verdrahtung (T3)', () => {
-  test('jedes Attribut wirkt auf die GWs aller seiner Fertigkeiten', () => {
+describe('Stärke/Geschick/Geist/Seele-Verdrahtung (T3, Feedback 9)', () => {
+  test('jedes Attribut setzt die GWs seiner Fertigkeiten direkt (triggeredFuncs statt Cascade über alle W-Felder)', () => {
     const html = lies('cva.html');
     const casc = (n) => JSON.parse(html.match(new RegExp(`"attr_${n}":(\{[^}]*\})`))[1]);
     for (const a of daten.ATTRIBUTE) {
-      const gws = daten.FERTIGKEITEN.filter((f) => f.attribut === a.key).map((f) => `${f.key}_gw`);
-      expect(gws.length, a.key).toBeGreaterThan(0);
-      expect(casc(a.key).affects.slice().sort(), a.key).toEqual(gws.slice().sort());
+      expect(casc(a.key).triggeredFuncs, a.key).toEqual(['attributGwBerechnen']);
+      expect(casc(a.key).affects, a.key).toEqual([]);
+      expect(casc(a.key).listener, a.key).toBe(`change:${a.key}`);
     }
+    // registriert, der Opener rechnet bestehende Charaktere neu
+    expect(html).toContain('k.registerFuncs({ attributGwBerechnen, wNachGw });');
+    expect(html).toMatch(/werteNeuBerechnen \}, \{ type: \['opener'\] \}\)/);
     expect(daten.FERTIGKEITEN.filter((f) => f.attribut === 'staerke')).toHaveLength(9);
   });
 });

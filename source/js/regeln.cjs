@@ -222,6 +222,36 @@ const regeln = (() => {
     return w ? w.gw : 0;
   };
 
+  // ---- GW und W direkt berechnen (Feedback 9) ----
+  // Statt je W-Feld einen Cascade-Eintrag abzuarbeiten (K-Scaffold rekursiv -> Stack-Ueberlauf bei Attribut-Aenderungen),
+  // rechnen Sheetworker die Soll-Werte hier aus und schreiben nur Abweichungen.
+
+  // {<key>_gw: FW + Attribut} fuer die Fertigkeiten `keys` (Standard: alle 36); unbekannte Keys fallen weg.
+  const gwSoll = (werte = {}, keys) => {
+    const soll = {};
+    for (const f of D.FERTIGKEITEN) {
+      if (!keys || keys.includes(f.key)) soll[`${f.key}_gw`] = fertigkeitW(f.key, werte);
+    }
+    return soll;
+  };
+
+  // W-Felder wuerfelbarer Eintraege: <prefix>w = GW der in <prefix>fertigkeit gewaehlten Fertigkeit.
+  // Zeilen kommen aus den Attributnamen (Ruling R9), die Schreibweise der Row-ID bleibt erhalten.
+  // Spiegelzeilen (fav*) gleicht der Favoriten-Abgleich selbst ab.
+  const W_QUELLE_RX = /^((?:repeating_(?:waffen|magisch|grundzauber|standardzauber)_[^_]+_)|(?:repeating_talentbaeume_[^_]+_g[1-5]_t[1-4]_))fertigkeit$/i;
+  // keys: nur Eintraege mit diesen Fertigkeiten (Standard: alle Eintraege, auch ohne Fertigkeit -> W 0).
+  const wFelderSoll = (werte = {}, keys) => {
+    const soll = {};
+    for (const name of Object.keys(werte)) {
+      const m = name.match(W_QUELLE_RX);
+      if (!m) continue;
+      const key = txt(werte[name]).trim().toLowerCase();
+      if (keys && !keys.includes(key)) continue;
+      soll[`${m[1]}w`] = fertigkeitW(key, werte);
+    }
+    return soll;
+  };
+
   // Picker: Komma-Liste <-> Checkbox-Map {picker_<key>: 0|1, picker_alle: 0|1}
   const pickerAusListe = (liste) => {
     const keys = keysAusListe(liste);
@@ -711,7 +741,7 @@ const regeln = (() => {
     auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, ergebnisFlags, gsGesetzt, istAn,
-    fertigkeitW, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
+    fertigkeitW, gwSoll, wFelderSoll, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
   };
 })();

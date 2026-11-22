@@ -34,10 +34,8 @@ mixin ikonSchalter(name, ikon, titel)
 
 //- ---- Task 7: wiederverwendbare Bausteine (Ausruestung, spaeter Gaben/Talente/Kampf) ----
 
-//- Felder, deren W sich aendert, wenn sich ein GW aendert (K-Scaffold: affects ueber Sections hinweg
-//- berechnet jede Zeile neu). Spaetere Tasks haengen weitere W-Felder hier an.
-//- (kleingeschrieben, weil K-Scaffold affects ohnehin lowercased; sonst entstehen Duplikate)
-- var W_FELDER = ['repeating_waffen_$x_w', 'repeating_magisch_$x_w', 'repeating_grundzauber_$x_w', 'repeating_standardzauber_$x_w'].concat(regeln.talentSlots().map((s) => 'repeating_talentbaeume_$x_' + s.prefix + 'w'));
+//- W-Felder haengen nicht per Cascade am GW (Feedback 9): regeln.wFelderSoll + js/_berechnungen.js (wNachGw,
+//- attributGwBerechnen, Opener werteNeuBerechnen). Neue W-Felder dort in W_QUELLE_RX eintragen.
 //- Leitfertigkeits-FW jedes Talentbaums haengt am FW der gewaehlten Fertigkeit (Task 9)
 - var LEIT_FW = 'repeating_talentbaeume_$x_leitfertigkeit_fw';
 

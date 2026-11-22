@@ -1047,3 +1047,46 @@ describe('slotTypErlaubt (Fix-Runde 1)', () => {
     expect(s.kulturmerkmal_buff_anzeige).toBe('+2 Erfolge');
   });
 });
+
+// Feedback 9: GW/W direkt berechnen (Attribut-Aenderung, Opener) statt ueber die K-Scaffold-Cascade je W-Feld.
+describe('gwSoll / wFelderSoll (Feedback 9)', () => {
+  const { gwSoll, wFelderSoll } = regeln;
+
+  test('gwSoll: GW = FW + Attribut für die angefragten Fertigkeiten', () => {
+    const werte = { athletik_fw: '2', staerke: '3', zaehigkeit_fw: '', musik_fw: '4', seele: '1' };
+    expect(gwSoll(werte, ['athletik', 'zaehigkeit'])).toEqual({ athletik_gw: 5, zaehigkeit_gw: 3 });
+    const alle = gwSoll(werte);
+    expect(Object.keys(alle)).toHaveLength(daten.FERTIGKEITEN.length);
+    expect(alle.musik_gw).toBe(5);
+    expect(gwSoll(werte, ['gibtsnicht'])).toEqual({});
+  });
+
+  test('wFelderSoll: W aller Einträge, deren Fertigkeit betroffen ist (Zeilen aus Attributnamen, Schreibweise bleibt)', () => {
+    const werte = {
+      athletik_fw: '2', staerke: '3', musik_fw: '1', seele: '1',
+      'repeating_waffen_-MwAbC1_fertigkeit': 'athletik', 'repeating_waffen_-MwAbC1_w': '0',
+      'repeating_waffen_-MwAbC2_fertigkeit': 'musik',
+      'repeating_magisch_-MmX_fertigkeit': 'athletik',
+      'repeating_grundzauber_-MgX_fertigkeit': 'athletik',
+      'repeating_standardzauber_-MsX_fertigkeit': 'athletik',
+      'repeating_talentbaeume_-MtX_g3_t1_fertigkeit': 'athletik',
+      'repeating_talentbaeume_-MtX_leitfertigkeit': 'athletik', // kein W-Feld
+      'repeating_gaben_-MgabeX_fertigkeiten': 'athletik', // Liste, kein W
+      'repeating_favwaffen_-MfX_fertigkeit': 'athletik', // Spiegel: eigener Abgleich
+      'repeating_waffen_-MwLeer_fertigkeit': '',
+    };
+    expect(wFelderSoll(werte, ['athletik'])).toEqual({
+      'repeating_waffen_-MwAbC1_w': 5,
+      'repeating_magisch_-MmX_w': 5,
+      'repeating_grundzauber_-MgX_w': 5,
+      'repeating_standardzauber_-MsX_w': 5,
+      'repeating_talentbaeume_-MtX_g3_t1_w': 5,
+    });
+    expect(wFelderSoll(werte)).toEqual({
+      'repeating_waffen_-MwAbC1_w': 5, 'repeating_waffen_-MwAbC2_w': 2,
+      'repeating_magisch_-MmX_w': 5, 'repeating_grundzauber_-MgX_w': 5,
+      'repeating_standardzauber_-MsX_w': 5, 'repeating_talentbaeume_-MtX_g3_t1_w': 5,
+      'repeating_waffen_-MwLeer_w': 0,
+    });
+  });
+});

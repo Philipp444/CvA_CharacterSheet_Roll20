@@ -46,6 +46,17 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 - [x] Reihenfolge der Spiegel = Reihenfolge der Quellen (nach Umsortieren an der Quelle und erneutem Öffnen des Bogens).
 - [x] Standardzauber: "+" legt eine Zeile an; Zahnrad zeigt Fertigkeit und Beschreibung; W folgt der Fertigkeit; Würfeln ohne Kosten, Schaden bei GS.
 
+## Feedback-Runde 1: Roll20-Laufzeitfehler (Task 1)
+
+Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüfbar.
+
+- [ ] **Logo (10):** oben links neben "Chroniken von Arvenis" erscheint das Logo (kein leerer Platz, kein Bildsymbol).
+- [ ] **Löschen über "Modify" (14):** In Waffen, Grundzauber, Gaben, Verbrauchsgegenstände, Magische Gegenstände und Standardzauber "Modify" klicken, dann den roten Löschknopf einer Zeile: Die Zeile wird gelöscht; kein Zahnrad, Stern oder Buff-Zahnrad schaltet dabei um. Verschieben (≡) funktioniert. Nach "Done" sind Zahnräder und Sterne wieder klickbar.
+- [ ] **Attribut → GW (9):** Bei einem großen Charakter (mindestens 5 Talentbäume, 10 Waffen) Stärke ändern: alle 9 GW des Blocks, Traglast und das W aller Waffen/Talente/Zauber mit diesen Fertigkeiten ziehen sofort nach; Geschick ändern: Initiative zieht nach. Browser-Konsole (Sheet Sandbox) zeigt kein "Maximum call stack size exceeded".
+- [ ] **Bestehender Charakter (9):** Einen vor diesem Update angelegten Charakter öffnen: GW, W, Initiative und Traglast stimmen (der Bogen rechnet sie beim Öffnen neu).
+- [ ] **Buff-Zahnrad (3):** Bei einer Gabe (Typ Passiv) und beim Kulturmerkmal öffnet ein Klick auf das Zahnrad im Buff-Feld die Felder Art/Wert/Text; zweiter Klick schließt sie.
+- [ ] **Picker bei Gaben (3, Jannick):** Zahnrad "Fertigkeiten auswählen" einer Gabe öffnet den Picker; bereits gewählte Fertigkeiten sind gold gefüllt; "Übernehmen" schreibt die Auswahl in die Gabe.
+
 ## Allgemein (vor allem anderen)
 
 - [x] `build/cva.html`, `build/cva.css`, `build/translation.json` als Bogen in einem Roll20-Spiel hochladen (Pro-Konto, Spieleinstellungen, Charakterbogen "Benutzerdefiniert"). Bogen öffnet ohne Fehler; Browser-Konsole (Sheet Sandbox) zeigt keine Fehlermeldung.
@@ -62,13 +73,13 @@ Manuelle Prüfung im Roll20-Sandbox (Bogen aus `build/` hochladen, Chat öffnen)
 - [x] Rüstungstabelle im Kopf zeigt SR, Krit und Notiz aus dem Ausrüstungs-Tab (nicht editierbar); Änderung im Ausrüstungs-Tab zieht sofort nach.
 - [x] Rast-Knopf: ST/FO/LP/MA/MY steigen um den Rastwert, gedeckelt auf das Maximum; Chat zeigt die Meldung.
 - [x] Name, Spezies, Beruf, Kultur, Kapitel, EP (aktuell/gesamt) eintragbar; 5 AP- und 12 CP-Kästchen lassen sich abhaken und bleiben gespeichert.
-- [ ] Logo wird angezeigt (eingebettetes Bild).
+- [ ] Logo wird oben links angezeigt (jetzt als CSS-Hintergrund statt `<img>`, Feedback 10).
 - [x] Haupt-Tab-Leiste: sechs gleich breite Reiter, Beschriftungen zentriert, aktiver Reiter gold; nur der Inhalt des aktiven Tabs sichtbar. Reiter lassen sich per Tastatur (Tab/Enter) bedienen.
 
 ## Fertigkeiten-Tab
 
 - [x] Vier Blöcke (Stärke, Geschick, Geist, Seele) mit je 9 Zeilen; Blockkopf "Geschick" und alle Namen (auch "Seefahrt & Fischen", "Wildniserfahrung") stehen bei 1280 px einzeilig.
-- [x] GW = FW + Attributwert des Blocks; Änderung des Attributs (Blockkopf) oder des FW aktualisiert sofort den GW (schreibgeschützt).
+- [ ] GW = FW + Attributwert des Blocks; Änderung des Attributs (Blockkopf) oder des FW aktualisiert sofort den GW (schreibgeschützt). (Neu prüfen: Attribut-Verdrahtung geändert, siehe Feedback-Runde 1.)
 - [x] Schalter Sterbewert (Totenkopf), Ausbildung (Hammer), Prägung (Buch): Klick schaltet an/aus (Icon wird hell), per Tastatur bedienbar.
 - [x] Weißer Würfel: würfelt GW ohne Modifikatoren, Chat zeigt das Template. Goldener Würfel: öffnet das Wurf-Panel (siehe dort).
 - [x] Zahnrad im Blockkopf blendet die Anmerkungsfelder der Zeilen ein/aus; Anmerkungen bleiben gespeichert.
@@ -108,7 +119,7 @@ Siehe Abschnitt "Talente-Tab (Task 9)" oben. Zusätzlich:
 ## Fertigkeiten-Picker (Overlay)
 
 - [x] Zahnrad "Fertigkeiten auswählen" (Gabe, Glyphe, Relikt, Boni/Passiv-Talent, Kulturmerkmal) öffnet das Overlay mit 36 Fertigkeiten, gegliedert nach Attribut, plus "alle".
-- [ ] Bereits gewählte Fertigkeiten sind vorangehakt. "Übernehmen" schreibt die Liste in die Zeile (Anzeige "Seefahrt & Fischen, Wuchtwaffen" bzw. "alle Fertigkeiten"); "Abbrechen" ändert nichts.
+- [ ] Bereits gewählte Fertigkeiten sind vorangehakt (goldene Füllung). "Übernehmen" schreibt die Liste in die Zeile (Anzeige "Seefahrt & Fischen, Wuchtwaffen" bzw. "alle Fertigkeiten"); "Abbrechen" ändert nichts.
 - [x] Zeile löschen, während der Picker offen ist, dann "Übernehmen": keine Geisterzeile.
 - [x] Overlay deckt den Bogen ab, Schrift ist Inter.
 
