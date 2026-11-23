@@ -10,7 +10,7 @@
 
 ## Entscheidungen aus der Rückfrage (Nutzer)
 
-- **Punkt 2 Standardwerte = nur Startwerte** (keine Eingabegrenzen): ST/FO/MA/MY aktuell und Max 5, LP aktuell und Max 15, alle FW 1, EP aktuell und gesamt 25, Attribute (Stärke/Geschick/Geist/Seele) 2. Abhängige Standardwerte (GW, Initiative, Traglast, Heldenchronik) passend setzen. Bestehende Charaktere bleiben unverändert.
+- **Punkt 2 Standardwerte = nur Startwerte** (keine Eingabegrenzen): ST/FO/MA/MY aktuell und Max 5, LP aktuell und Max 15, alle FW 1, EP aktuell und gesamt 25, Attribute (Stärke/Geschick/Geist/Seele) bleiben bei 1 (Maximum 2 ist nur technisch, keine Grenze; Nutzerentscheidung 2026-11-23). Abhängige Standardwerte (GW, Initiative, Traglast, Heldenchronik) passend setzen. Bestehende Charaktere bleiben unverändert.
 - **Punkt 4 Chat:** Beides fehlt in Roll20 – das Template-Design (Kasten, Ränder, Gold) kommt nicht an, und die Einzelwürfel sollen sichtbar als Würfelsymbole erscheinen (gold = Erfolg, weiß = sonst) wie im Figma-Frame `Roll-Template-Details`.
 - **Punkt 12 „Ausgezeichnet ab“** = Feld pro Wurf im goldenen Panel (Standard 4); der weiße Würfel nutzt immer 4.
 - **Punkt 7 Parade:** Waffen-PA darf negativ sein; beim goldenen Würfel auf die Fertigkeit einer Waffe erscheint „Parade <Waffe> ±n Würfel“ als auswählbarer (nicht vorausgewählter) Modifikator, wenn PA ≠ 0.
@@ -85,7 +85,7 @@
 
 **Feedback:** 2, 5, 6, 7, 8, 11, 12.
 
-- [ ] **Startwerte (2):** siehe Entscheidungen. Build-Test auf die `value`-Defaults; GW/Initiative/Traglast-Defaults konsistent (GW 3, Initiative 6, Traglast 10).
+- [ ] **Startwerte (2):** siehe Entscheidungen. Build-Test auf die `value`-Defaults; GW/Initiative/Traglast-Defaults konsistent (GW 2, Initiative 4, Traglast 8).
 - [ ] **Kapitel = Heldenchronik (5):** `kapitel` schreibgeschützt, berechnet aus `heldenchronik` (Name der Stufe); auch per Opener. Tests.
 - [ ] **AP/CP variabel (6):** `ap_max` (5), `cp_max` (1), Kästchen `ap_1..ap_10`, `cp_1..cp_12`, CSS blendet über Maximum aus (versteckte Inputs mit Wert als CSS-Hook). Build-Test.
 - [ ] **PA (7):** Waffen-PA ohne Untergrenze (negativ erlaubt). `regeln.modKandidaten` liefert zusätzlich „Parade <Waffe>“ (art `wuerfel`, wert = PA) für Waffen mit PA ≠ 0, deren Fertigkeit gleich der Probe ist; nicht vorausgewählt. Regel- und Panel-Smoke-Test.

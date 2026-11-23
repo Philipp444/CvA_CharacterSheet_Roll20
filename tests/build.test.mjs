@@ -1303,24 +1303,24 @@ describe('Regeln und Datenfelder (Feedback 2, 5, 6, 7, 8, 11, 12)', () => {
     expect(wert(d, 'lebenspunkte_max')).toBe('15');
     expect(wert(d, 'ep')).toBe('25');
     expect(wert(d, 'ep_gesamt')).toBe('25');
-    for (const a of daten.ATTRIBUTE) expect(wert(d, a.key), a.key).toBe('2');
+    for (const a of daten.ATTRIBUTE) expect(wert(d, a.key), a.key).toBe('1');
     for (const f of daten.FERTIGKEITEN) {
       expect(wert(d, `${f.key}_fw`), `${f.key}_fw`).toBe('1');
       // GW-Standard = FW-Standard + Attribut-Standard
       expect(wert(d, `${f.key}_gw`), `${f.key}_gw`).toBe(String(regeln.gesamtwert(wert(d, `${f.key}_fw`), wert(d, f.attribut))));
     }
-    expect(wert(d, 'athletik_gw')).toBe('3');
+    expect(wert(d, 'athletik_gw')).toBe('2');
     expect(wert(d, 'initiative')).toBe(String(regeln.initiative(wert(d, 'reflexe_gw'), wert(d, 'wahrnehmung_gw'))));
-    expect(wert(d, 'initiative')).toBe('6');
+    expect(wert(d, 'initiative')).toBe('4');
     expect(wert(d, 'traglast')).toBe(String(regeln.traglast(wert(d, 'athletik_gw'), wert(d, 'zaehigkeit_gw'))));
-    expect(wert(d, 'traglast')).toBe('10');
+    expect(wert(d, 'traglast')).toBe('8');
     expect(wert(d, 'heldenchronik')).toBe(regeln.heldenchronikStufe(wert(d, 'ep_gesamt')));
     expect(wert(d, 'kapitel')).toBe('Gerücht');
     // Cascade-Standardwerte (Proxy liest sie für nie gespeicherte Zahlenfelder) stimmen mit dem Markup überein
     const c = cascades();
-    expect(String(c.attr_staerke.defaultValue)).toBe('2');
+    expect(String(c.attr_staerke.defaultValue)).toBe('1');
     expect(String(c.attr_athletik_fw.defaultValue)).toBe('1');
-    expect(String(c.attr_athletik_gw.defaultValue)).toBe('3');
+    expect(String(c.attr_athletik_gw.defaultValue)).toBe('2');
   });
 
   test('Kapitel (5): schreibgeschützt, berechnet aus ep_gesamt', () => {

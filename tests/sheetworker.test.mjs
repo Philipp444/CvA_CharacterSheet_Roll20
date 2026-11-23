@@ -1268,8 +1268,8 @@ describe('Attribut -> GW (Feedback 9)', () => {
     expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 9)}_g1_t1_w`])).toBe(6);
     expect(Number(b.werte[`repeating_grundzauber_${ID('g', 2)}_w`])).toBe(5);
     expect(Number(b.werte[`repeating_standardzauber_${ID('s', 0)}_w`])).toBe(6);
-    // Geschick-Block bleibt unberuehrt (nie gespeichert -> HTML-Standardwert 3)
-    expect(b.werte.reflexe_gw).toBe('3');
+    // Geschick-Block bleibt unberuehrt (nie gespeichert -> HTML-Standardwert 2)
+    expect(b.werte.reflexe_gw).toBe('2');
     expect(Object.keys(Object.assign({}, ...b.log.setAttrs))).not.toContain('reflexe_gw');
   });
 
@@ -1298,13 +1298,13 @@ describe('Attribut -> GW (Feedback 9)', () => {
     const b = await start(grosserCharakter({ [`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit`]: 'athletik' }));
     await oeffnen(b); // Bogen ist offen, bevor der Spieler tippt (Opener gleicht GW/Traglast an)
     await aendern(b, 'athletik_fw', '3');
-    // Staerke 2 (Standard)
-    expect(Number(b.werte.athletik_gw)).toBe(5);
-    expect(Number(b.werte.traglast)).toBe(5 + 3 + 4);
-    expect(Number(b.werte[`repeating_waffen_${ID('w', 7)}_w`])).toBe(5);
-    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 4)}_g1_t1_w`])).toBe(5);
+    // Staerke 1 (Standard)
+    expect(Number(b.werte.athletik_gw)).toBe(4);
+    expect(Number(b.werte.traglast)).toBe(4 + 2 + 4);
+    expect(Number(b.werte[`repeating_waffen_${ID('w', 7)}_w`])).toBe(4);
+    expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 4)}_g1_t1_w`])).toBe(4);
     expect(Number(b.werte[`repeating_talentbaeume_${ID('t', 0)}_leitfertigkeit_fw`])).toBe(3);
-    expect(Number(b.werte[`repeating_magisch_${ID('m', 0)}_w`])).toBe(3); // wuchtwaffen unveraendert (FW 1 + Staerke 2, Standard)
+    expect(Number(b.werte[`repeating_magisch_${ID('m', 0)}_w`])).toBe(2); // wuchtwaffen unveraendert (FW 1 + Staerke 1, Standard)
   });
 
   test('Öffnen berechnet veraltete GW, W, Initiative und Traglast neu (bestehende Charaktere)', async () => {
@@ -1320,7 +1320,7 @@ describe('Attribut -> GW (Feedback 9)', () => {
     expect(Number(b.werte.zaehigkeit_gw)).toBe(4); // FW 1 (Standard) + Staerke 3
     expect(Number(b.werte.traglast)).toBe(5 + 4 + 4);
     expect(Number(b.werte.reflexe_gw)).toBe(3);
-    expect(Number(b.werte.initiative)).toBe(3 + 3); // Wahrnehmung: FW 1 + Geist 2 (Standard)
+    expect(Number(b.werte.initiative)).toBe(3 + 2); // Wahrnehmung: FW 1 + Geist 1 (Standard)
     expect(Number(b.werte[`${W}w`])).toBe(5);
   });
 

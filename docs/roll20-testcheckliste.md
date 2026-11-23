@@ -69,7 +69,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 
 ## Feedback-Runde 1: Regeln und Datenfelder (Task 4)
 
-- [ ] **Startwerte (2):** Neuen Charakter anlegen: ST/FO/MA/MY 5/5, LP 15/15, alle FW 1, Stärke/Geschick/Geist/Seele 2, alle GW 3, Initiative 6, Traglast 10, EP 25/25, Heldenchronik und Kapitel "Gerücht", AP-Maximum 5, CP-Maximum 1.
+- [ ] **Startwerte (2):** Neuen Charakter anlegen: ST/FO/MA/MY 5/5, LP 15/15, alle FW 1, Stärke/Geschick/Geist/Seele 1, alle GW 2, Initiative 4, Traglast 8, EP 25/25, Heldenchronik und Kapitel "Gerücht", AP-Maximum 5, CP-Maximum 1.
 - [ ] **Bestehender Charakter (2):** Felder, die schon einmal gespeichert wurden, behalten ihren Wert. Hinweis (Ruling R15): Felder, die bei einem alten Charakter nie gespeichert wurden (z. B. ein nie angefasster FW), zeigt Roll20 mit dem neuen Startwert an (FW 1 statt 0); GW/Initiative/Traglast rechnen beim Öffnen entsprechend neu.
 - [ ] **Kapitel (5):** EP gesamt auf 75 setzen: Kapitel zeigt sofort "Geschichte" (Bio-Tab: Stufe Geschichte hervorgehoben); auf 20: "Gerücht". Kapitel lässt sich nicht bearbeiten. Ein alter Charakter mit Freitext im Kapitel zeigt nach dem Öffnen den Namen der Heldenchronik-Stufe.
 - [ ] **AP/CP (6):** "max." neben AP auf 8 setzen: 8 AP-Kästchen sichtbar; auf 3: 3 sichtbar (bereits angehakte Kästchen darüber verschwinden nur aus der Anzeige). CP-Maximum 12: alle 12 CP-Kästchen. Feld leeren: AP 5 bzw. CP 1 Kästchen. Risiko: Roll20 muss das `value`-Attribut des versteckten Spiegel-Inputs (`attr_ap_max`) aktualisieren, sonst bleibt die Anzahl beim Startwert.
