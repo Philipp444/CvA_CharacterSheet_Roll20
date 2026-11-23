@@ -1,6 +1,6 @@
 //- Roll-Template cva (Chat). Felder: name, fertigkeit, erfolge (Inline-Roll, computed = Gesamterfolge),
 //- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), wuerfel_erfolg/wuerfel_rest (computed Text: Wuerfelzeichen),
-//- sg, schaden (computed), mods, kosten, warnung, beschreibung, info.
+//- sg, ausgezeichnet_ab (nur wenn != 4), schaden (computed), mods, kosten, warnung, beschreibung, info.
 //- Werte aus finishRoll(rollId, computed) liest Roll20 nur ueber computed::<feld> (Anzeige und Helfer);
 //- ohne Praefix stuenden dort die Rohwuerfe ([[Nd6]] = Augensumme, [[0]]).
 //- Roll20 behandelt Roll-Templates immer nach den Legacy-Regeln (auch bei "legacy": false) und setzt im Chat vor
@@ -31,6 +31,8 @@
         span.cva-roll__wuerfel-rest {{computed::wuerfel_rest}}
     +templateConditionalDisplay('sg')
       .cva-roll__zeile Schwierigkeitsgrad: {{sg}}
+    +templateConditionalDisplay('ausgezeichnet_ab')
+      .cva-roll__zeile Ausgezeichnet ab {{ausgezeichnet_ab}} Erfolgen
     +rollGreater({values:'computed::ausgezeichnet 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__ausgezeichnet Ausgezeichneter Erfolg
     +rollGreater({values:'computed::erfolg 0'})

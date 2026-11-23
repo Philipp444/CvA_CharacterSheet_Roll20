@@ -133,6 +133,9 @@ const berechneKapitel = ({ attributes }) => regeln.heldenchronikName(attributes.
 // Beim Oeffnen neu berechnen, damit bestehende Charaktere die richtige Stufe und das Kapitel zeigen (Calculations laufen
 // nur bei Aenderungen). Schreibt nur bei Abweichung (Proxy vergleicht mit dem geladenen Wert): keine Geisterattribute.
 const heldenchronikAktualisieren = ({ attributes }) => {
+  // Freitext aus dem frueher beschreibbaren Kapitel-Feld nicht verlieren: einmalig in die Notizen
+  const notizen = regeln.kapitelRettung(attributes.kapitel, attributes.notizen);
+  if (notizen !== null) attributes.notizen = notizen;
   sollSchreiben(attributes, {
     heldenchronik: regeln.heldenchronikStufe(attributes.ep_gesamt),
     kapitel: regeln.heldenchronikName(attributes.ep_gesamt),

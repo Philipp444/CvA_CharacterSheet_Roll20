@@ -47,7 +47,7 @@
     line-height: 1.1;
   }
 
-  // Eine Reihe: Ressourcen | Ruestung | Rast/Initiative; unter 1100px duerfen die Gruppen umbrechen
+  // Eine Reihe: Ressourcen | Ruestung | Rast/Initiative; die Gruppen brechen nach der Breite des Bogens um (flex-wrap)
   .kopf-leiste {
     display: flex;
     flex-wrap: wrap;

@@ -110,7 +110,7 @@
   }
 }
 
-// Fertigkeiten-Tab: vier Bloecke nebeneinander, unter 1100px 2x2
+// Fertigkeiten-Tab: vier Bloecke, Umbruch nach Bogenbreite (auto-fit): 2x2, 3+1 oder eine Reihe
 @mixin fertigkeiten {
   .cva-fertigkeiten {
     display: grid;

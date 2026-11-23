@@ -1363,6 +1363,16 @@ describe('Regeln und Datenfelder (Feedback 5, 7, 8, 12)', () => {
     expect(Object.keys(geschrieben(neu)).filter((n) => /^(kapitel|heldenchronik)$/.test(n))).toEqual([]);
   });
 
+  test('Öffnen rettet Kapitel-Freitext einmalig in die Notizen', async () => {
+    const b = await start({ ep_gesamt: '75', kapitel: 'Kapitel 3', notizen: 'Hallo' });
+    await oeffnen(b);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.notizen).toBe('Hallo\nKapitel (alt): Kapitel 3');
+    expect(b.werte.kapitel).toBe('Geschichte');
+    await oeffnen(b);
+    expect(b.werte.notizen).toBe('Hallo\nKapitel (alt): Kapitel 3');
+  });
+
   test('Rüstung: Krit/Notiz je Zone spiegeln in den Kopf', async () => {
     const b = await start({});
     await aendern(b, 'ruestung_arme_krit', 'Armschiene 5');

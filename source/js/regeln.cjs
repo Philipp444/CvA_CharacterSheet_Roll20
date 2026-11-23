@@ -45,11 +45,11 @@ const regeln = (() => {
     schaden: summeArt(mods, 'schaden'),
   });
 
-  // Schwelle "Ausgezeichnet ab" (Feedback 12): leer/ungueltig -> 4, sonst mindestens 1.
+  // Schwelle "Ausgezeichnet ab" (Feedback 12): leer/ungueltig/<= 0 -> 4.
   const AUSGEZEICHNET_AB = 4;
   const ausgezeichnetSchwelle = (wert) => {
     const n = parseInt(wert, 10);
-    return Number.isNaN(n) ? AUSGEZEICHNET_AB : Math.max(1, n);
+    return Number.isNaN(n) || n <= 0 ? AUSGEZEICHNET_AB : n;
   };
 
   // bonusErfolge: Zahl oder Liste einzelner Erfolg-Modifikatoren (Buffs, freies Feld). Ruling R12: negative Werte
@@ -154,6 +154,16 @@ const regeln = (() => {
   const heldenchronikName = (epGesamt) => {
     const key = heldenchronikStufe(epGesamt);
     return D.HELDENCHRONIK.find((s) => s.key === key).name;
+  };
+
+  // Kapitel-Freitext retten: Steht in `kapitel` etwas, das kein Stufenname ist, wird es vor dem Ueberschreiben
+  // als "Kapitel (alt): <Text>" an die Notizen gehaengt. Liefert den neuen Notizen-Text oder null (nichts zu tun).
+  const kapitelRettung = (kapitel, notizen) => {
+    const k = txt(kapitel).trim();
+    if (!k || D.HELDENCHRONIK.some((s) => s.name === k)) return null;
+    const zeile = `Kapitel (alt): ${k}`;
+    const n = txt(notizen);
+    return n.trim() ? `${n}\n${zeile}` : zeile;
   };
 
   // Ruestung je Zone (Feedback 8): alte globale ruestung_krit/ruestung_notiz einmalig in die Zone Torso uebernehmen,
@@ -421,6 +431,9 @@ const regeln = (() => {
     if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
     const sg = Math.max(1, zahl(optionen.sg));
     if (sg !== 1) t.push(`{{sg=${sg}}}`);
+    // Schwelle "Ausgezeichnet ab" nur zeigen, wenn sie vom Standard 4 abweicht
+    const ab = ausgezeichnetSchwelle(optionen.ausgezeichnetAb);
+    if (ab !== AUSGEZEICHNET_AB) t.push(`{{ausgezeichnet_ab=${ab}}}`);
     // Panel-Mods bringen ihre Anzeige mit ("+2 Würfel", Sonstiges: nur Text); sonst Vorzeichen-Wert.
     const mods = (optionen.mods || []).filter(Boolean)
       .map((m) => [m.name, m.anzeige !== undefined && m.anzeige !== null ? String(m.anzeige) : vorzeichen(m.wert)].filter(Boolean).join(' '));
@@ -799,7 +812,7 @@ const regeln = (() => {
     favoritAusloeser, warnTemplate, kostenText,
     modKandidaten, buffAnzeige, buffKurz, buffAnzeigenSoll, slotTypErlaubt, panelVorschau, panelTitel, panelOptionen,
     zahl, gesamtwert, initiative, traglast, fuenfZaehlt, wuerfelAnzahl, modSumme,
-    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, heldenchronikName, ruestungMigration, buffGilt,
+    auswerten, schaden, rast, kostenAbziehen, kostenPlan, heldenchronikStufe, heldenchronikName, kapitelRettung, ruestungMigration, buffGilt,
     fertigkeitenAnzeige, quelleParsen, templateText, fertigkeitWerte,
     quelleAusKnopf, wurfTemplate, wuerfelSymbole, LEER_ZEICHEN, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, gwSoll, wFelderSoll, W_QUELLE_RX, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,

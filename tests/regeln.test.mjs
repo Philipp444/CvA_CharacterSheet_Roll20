@@ -1146,19 +1146,35 @@ describe('auswerten: Ausgezeichnet ab (Feedback 12)', () => {
     expect(auswerten({ wuerfel: [6, 6, 6], ausgezeichnetAb: 3, erprobt: false }).ausgezeichnet).toBe(false);
     expect(auswerten({ wuerfel: [6, 6, 2], ausgezeichnetAb: 3, bonusErfolge: 2 }).ausgezeichnet).toBe(false);
   });
-  test('leer/ungültig -> 4, Minimum 1', () => {
+  test('leer/ungültig/≤ 0 -> 4', () => {
     expect(auswerten({ wuerfel: [6, 6, 6], ausgezeichnetAb: '' }).ausgezeichnet).toBe(false);
     expect(auswerten({ wuerfel: [6, 6, 6, 6], ausgezeichnetAb: 'x' }).ausgezeichnet).toBe(true);
-    expect(auswerten({ wuerfel: [6, 2], ausgezeichnetAb: 0 }).ausgezeichnet).toBe(true);
-    expect(auswerten({ wuerfel: [6, 2], ausgezeichnetAb: -3 }).ausgezeichnet).toBe(true);
-    expect(auswerten({ wuerfel: [2, 2], ausgezeichnetAb: 0 }).ausgezeichnet).toBe(false);
+    expect(auswerten({ wuerfel: [6, 2], ausgezeichnetAb: 0 }).ausgezeichnet).toBe(false);
+    expect(auswerten({ wuerfel: [6, 6, 6, 6], ausgezeichnetAb: -3 }).ausgezeichnet).toBe(true);
+    expect(auswerten({ wuerfel: [6, 6, 6], ausgezeichnetAb: -3 }).ausgezeichnet).toBe(false);
   });
-  test('panelOptionen übernimmt ausgezeichnetAb (Standard 4, Minimum 1)', () => {
+  test('panelOptionen übernimmt ausgezeichnetAb (Standard 4, ≤ 0 -> 4)', () => {
     const { panelOptionen } = regeln;
     expect(panelOptionen([], {}).ausgezeichnetAb).toBe(4);
     expect(panelOptionen([], { ausgezeichnetAb: '3' }).ausgezeichnetAb).toBe(3);
     expect(panelOptionen([], { ausgezeichnetAb: '' }).ausgezeichnetAb).toBe(4);
-    expect(panelOptionen([], { ausgezeichnetAb: '0' }).ausgezeichnetAb).toBe(1);
+    expect(panelOptionen([], { ausgezeichnetAb: '0' }).ausgezeichnetAb).toBe(4);
+  });
+  test('wurfTemplate zeigt die Schwelle nur, wenn sie von 4 abweicht', () => {
+    const { wurfTemplate } = regeln;
+    const d = { name: 'X', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik' };
+    expect(wurfTemplate(d, { ausgezeichnetAb: 3 }, 2)).toContain('{{ausgezeichnet_ab=3}}');
+    expect(wurfTemplate(d, { ausgezeichnetAb: 4 }, 2)).not.toContain('ausgezeichnet_ab');
+    expect(wurfTemplate(d, { ausgezeichnetAb: 0 }, 2)).not.toContain('ausgezeichnet_ab');
+    expect(wurfTemplate(d, {}, 2)).not.toContain('ausgezeichnet_ab');
+  });
+  test('kapitelRettung: Freitext nur anhängen, wenn kein Stufenname', () => {
+    const { kapitelRettung } = regeln;
+    expect(kapitelRettung('Kapitel 3', '')).toBe('Kapitel (alt): Kapitel 3');
+    expect(kapitelRettung('Kapitel 3', 'Hallo')).toBe('Hallo\nKapitel (alt): Kapitel 3');
+    expect(kapitelRettung('Saga', 'Hallo')).toBeNull();
+    expect(kapitelRettung('  ', 'Hallo')).toBeNull();
+    expect(kapitelRettung(undefined, 'Hallo')).toBeNull();
   });
 });
 

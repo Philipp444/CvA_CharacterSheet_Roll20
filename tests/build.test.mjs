@@ -1414,6 +1414,12 @@ describe('Regeln und Datenfelder (Feedback 2, 5, 6, 7, 8, 11, 12)', () => {
     expect(lies('cva.css')).not.toMatch(/bio-bild/);
   });
 
+  test('Ausgezeichnet ab (12): Chat-Template zeigt die Schwelle bedingt', () => {
+    const html = lies('cva.html');
+    expect(html).toContain('{{ausgezeichnet_ab}}');
+    expect(html).toContain('Ausgezeichnet ab {{ausgezeichnet_ab}} Erfolgen');
+  });
+
   test('Ausgezeichnet ab (12): Panel-Feld mit Standard 4, Minimum 1, Beschriftung', () => {
     const d = doc();
     const feld = d.querySelector('.cva-panel input[type="number"][name="attr_panel_ausgezeichnet_ab"]');
@@ -1572,7 +1578,7 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     expect(rue.flexGrow).toBe('0');
     expect(parseFloat(rue.maxWidth)).toBeLessThanOrEqual(360);
     expect(parseFloat(rue.maxWidth)).toBeGreaterThanOrEqual(300);
-    // Summe der Leiste: 3x94 + 2x6 (Ressourcen) + Ruestung-Basis + Rast 100 + 2x16 Luecke muss in die linke Basis passen
+    // Die Leiste muss in die Basisbreite der linken Spalte passen: Ressourcen 294 px (3 x 94 + 2 x 6 Luecke) + Ruestung-Basis + Rast/Initiative 100 px + 2 x 16 px Luecke
     const links = window.getComputedStyle(document.querySelector('.kopf-links'));
     const summe = 294 + parseFloat(rue.flexBasis) + 100 + 32;
     expect(summe).toBeLessThanOrEqual(parseFloat(links.flexBasis));
