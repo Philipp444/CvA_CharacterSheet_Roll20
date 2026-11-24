@@ -225,8 +225,8 @@
     margin-bottom: 14px;
   }
 
-  // Spezifitaet muss `.cva-kopf input[type='text']` (font-size: inherit, text-align: center) schlagen
-  .kopf-name input[type='text'] {
+  // Spezifitaet: `.cva-kopf .kopf-name input` schlaegt `.cva-kopf input[type='text']` (font-size: inherit, text-align: center)
+  .cva-kopf .kopf-name input[type='text'] {
     text-align: left;
     font-size: 40px;
     line-height: 1.1;

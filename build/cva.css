@@ -1386,7 +1386,7 @@
 .ui-dialog .tab-content .charsheet .kopf-name {
   margin-bottom: 14px;
 }
-.ui-dialog .tab-content .charsheet .kopf-name input[type=text] {
+.ui-dialog .tab-content .charsheet .cva-kopf .kopf-name input[type=text] {
   text-align: left;
   font-size: 40px;
   line-height: 1.1;
