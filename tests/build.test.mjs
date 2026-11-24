@@ -1258,33 +1258,63 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
   });
 
   // Jeder Icon-Schalter: Checkbox ist fokussierbar und eine :focus-visible-Regel setzt einen goldenen Rahmen
-  test('jede Checkbox ist fokussierbar (nie display:none/visibility:hidden) und hat eine :focus-visible-Regel', () => {
+  test('keine Checkbox ist unsichtbar (opacity 0) und jede ist fokussierbar', () => {
     const { window, document } = roll20Dom();
     // AP/CP-Kaestchen ueber dem Maximum sind absichtlich weg (Feedback 6): fuer diesen Test alle einblenden
     document.querySelector('input[type="hidden"][name="attr_ap_max"]').setAttribute('value', '10');
     document.querySelector('input[type="hidden"][name="attr_cp_max"]').setAttribute('value', '12');
-    const c = css();
-    const klassen = new Set();
+    let anzahl = 0;
     for (const cb of document.querySelectorAll('input[type="checkbox"]')) {
       const cs = window.getComputedStyle(cb);
-      const name = cb.getAttribute('name');
+      const name = cb.getAttribute('name') || cb.className;
       expect(cs.display, name).not.toBe('none');
       expect(cs.visibility, name).not.toBe('hidden');
-      // sichtbare Checkboxen bekommen den Ring aus _basis.scss; unsichtbare Overlays brauchen eine Regel fuer ihr Icon
-      if (cs.opacity === '0') for (const k of cb.classList) klassen.add(k);
+      expect(cs.opacity, name).not.toBe('0');
+      anzahl++;
     }
-    // jede Icon-Checkbox mit eigener Klasse hat eine eigene :focus-visible-Regel
-    expect([...klassen]).toEqual(expect.arrayContaining(['sz-opt-box', 'wz-opt-box', 'buff-edit', 'fb-anm']));
-    for (const k of klassen) {
-      if (['rz-offen', 'vz-offen'].includes(k)) continue; // Pfeile: Regel ueber `.rz-zeile > input:focus-visible + .ikon`
-      expect(c, k).toMatch(new RegExp(`[.]${k}:focus-visible`));
+    expect(anzahl).toBeGreaterThan(20);
+    // jede Checkbox bekommt den goldenen Ring aus _basis.scss
+    expect(css()).toMatch(/input\[type=checkbox\]:focus-visible \{[^}]*outline: 2px solid var\(--cva-secondary\)/);
+  });
+
+  test('Icon-Schalter sind durchsichtig, auch angehakt', () => {
+    const { window, document } = roll20Dom();
+    const waehler = ['.favorit-stern input', '.ikon-schalter input', '.fz-notiz-box', '.fb-anm', '.wz-opt-box',
+      '.sz-opt-box', '.gz-opt-box', '.tl-opt-box', '.buff-edit', '.rz-offen', '.vz-offen', '.tl-grad-offen'];
+    for (const w of waehler) {
+      const cb = document.querySelector(w);
+      expect(cb, w).not.toBeNull();
+      cb.checked = true;
+      const cs = window.getComputedStyle(cb);
+      expect(['transparent', 'rgba(0, 0, 0, 0)'], w + ' Grund').toContain(cs.backgroundColor);
+      expect(cs.borderTopWidth === '0px' || cs.borderTopStyle === 'none', w + ' Rand').toBe(true);
+      const haken = window.getComputedStyle(cb, '::before');
+      expect(['none', 'normal', ''].includes(haken.content) || haken.display === 'none', w + ' Haken').toBe(true);
     }
-    // Sterne, Totenkopf/Hammer/Buch, Pfeile: Regel ueber das benachbarte Icon
-    expect(c).toMatch(/\.favorit-stern input:focus-visible ~ \.ikon-star-empty/);
-    expect(c).toMatch(/\.ikon-schalter input\[type=checkbox\]:focus-visible \+ \.ikon/);
-    expect(c).toMatch(/\.rz-zeile > input:focus-visible \+ \.ikon/);
-    expect(c).toMatch(/\.vz-zeile > input:focus-visible \+ \.ikon/);
-    expect(c).toMatch(/\.fb-anm:focus-visible \+ \.ikon/);
+  });
+
+  test('kein Fokusrahmen auf maskierten Icons', () => {
+    const c = css();
+    const regeln = [...c.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+    let geprueft = 0;
+    for (const [, sel, body] of regeln) {
+      const m = body.match(/outline:\s*([^;]+);/);
+      if (!m || /^(none|0)\b/.test(m[1].trim())) continue;
+      geprueft++;
+      for (const teil of sel.split(',')) {
+        expect(teil.trim(), 'Fokusrahmen auf Icon (Maske schneidet ihn ab)').not.toMatch(/\.ikon[\w-]*$/);
+      }
+    }
+    expect(geprueft).toBeGreaterThan(3);
+  });
+
+  test('Add und Modify haben einen Fokusrahmen', () => {
+    const c = css();
+    const regel = [...c.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(
+      ([, sel]) => /\.repcontrol_add:focus-visible/.test(sel) && /\.repcontrol_edit:focus-visible/.test(sel)
+    );
+    expect(regel).toBeTruthy();
+    expect(regel[2]).toMatch(/outline: 2px solid var\(--cva-secondary\)/);
   });
 
   test('Standardzauber-Zahnrad ist per Tab erreichbar', () => {
@@ -1298,7 +1328,6 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
     expect(cb.getAttribute('tabindex')).not.toBe('-1');
     expect(parseFloat(cs.width)).toBeGreaterThanOrEqual(14);
     expect(parseFloat(cs.height)).toBeGreaterThanOrEqual(14);
-    expect(css()).toMatch(/\.sz-opt-box:focus-visible/);
   });
 });
 
@@ -1496,7 +1525,7 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     const cs = window.getComputedStyle(document.querySelector('[name="attr_athletik_notiz_offen"]'));
     expect(cs.display).not.toBe('none');
     expect(cs.visibility).not.toBe('hidden');
-    expect(lies('cva.css')).toMatch(/\.fz-notiz-box:focus-visible/);
+    expect(window.getComputedStyle(document.querySelector('.fz-notiz-box')).opacity).not.toBe('0'); // Ring: generische Regel in _basis.scss
     // Klickflaeche ohne Pixelrechnung: Checkbox und Name teilen sich dieselbe Grid-Zelle, Schalter liegen in anderen Spalten
     const gs = (s) => window.getComputedStyle(document.querySelector(s));
     const cb2 = gs('.fz > .fz-notiz-box');

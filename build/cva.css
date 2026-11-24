@@ -1102,6 +1102,11 @@
   outline: 2px solid var(--cva-secondary);
   outline-offset: 2px;
 }
+.ui-dialog .tab-content .charsheet .repcontrol .repcontrol_add:focus-visible,
+.ui-dialog .tab-content .charsheet .repcontrol .repcontrol_edit:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
+}
 .ui-dialog .tab-content .charsheet label {
   color: inherit;
   font-family: inherit;
@@ -1576,7 +1581,19 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox]:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox]:before, .ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox]:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox] {
   cursor: pointer;
   z-index: 1;
 }
@@ -1588,10 +1605,6 @@
 }
 .ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox]:checked + .ikon {
   opacity: 1;
-}
-.ui-dialog .tab-content .charsheet .ikon-schalter input[type=checkbox]:focus-visible + .ikon {
-  outline: 2px solid var(--cva-secondary);
-  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .wuerfel-knoepfe {
   display: inline-flex;
@@ -1649,7 +1662,19 @@
 }
 .ui-dialog .tab-content .charsheet .fb > .fb-anm {
   z-index: 2;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .fb > .fb-anm:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .fb > .fb-anm:before, .ui-dialog .tab-content .charsheet .fb > .fb-anm:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .fb > .fb-anm {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .fb > .ikon {
@@ -1661,10 +1686,6 @@
 }
 .ui-dialog .tab-content .charsheet .fb > .fb-anm:checked + .ikon {
   opacity: 1;
-}
-.ui-dialog .tab-content .charsheet .fb > .fb-anm:focus-visible + .ikon {
-  outline: 2px solid var(--cva-secondary);
-  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .fb-kopf,
 .ui-dialog .tab-content .charsheet .fz {
@@ -1763,7 +1784,19 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .fz > .fz-notiz-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .fz > .fz-notiz-box:before, .ui-dialog .tab-content .charsheet .fz > .fz-notiz-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .fz > .fz-notiz-box {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .fz-name .ikon-arrow {
@@ -1777,10 +1810,6 @@
 .ui-dialog .tab-content .charsheet .fz > .fz-notiz-box:checked + .fz-name .ikon-arrow {
   opacity: 1;
   transform: none;
-}
-.ui-dialog .tab-content .charsheet .fz > .fz-notiz-box:focus-visible + .fz-name .ikon-arrow {
-  outline: 2px solid var(--cva-secondary);
-  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung {
   display: flex;
@@ -1951,15 +1980,23 @@
   width: 28px;
   height: 28px;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:before, .ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad .ikon {
   opacity: 1;
-}
-.ui-dialog .tab-content .charsheet .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
-  outline: 2px solid var(--cva-secondary);
-  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .wz-optionen {
   display: none;
@@ -2006,7 +2043,19 @@
   width: 100%;
   height: 100%;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input[type=checkbox]:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input[type=checkbox]:before, .ui-dialog .tab-content .charsheet .favorit-stern input[type=checkbox]:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .favorit-stern input[type=checkbox] {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .favorit-stern .ikon {
@@ -2024,10 +2073,6 @@
 .ui-dialog .tab-content .charsheet .favorit-stern input:checked ~ .ikon-star {
   display: block;
   color: var(--cva-secondary);
-}
-.ui-dialog .tab-content .charsheet .favorit-stern input:focus-visible ~ .ikon-star-empty,
-.ui-dialog .tab-content .charsheet .favorit-stern input:focus-visible ~ .ikon-star {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .rz {
   display: grid;
@@ -2088,7 +2133,23 @@
   width: 24px;
   height: 24px;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox]:checked,
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox]:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox]:before, .ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox]:checked:before,
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox]:before,
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox]:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox],
+.ui-dialog .tab-content .charsheet .vz-zeile > input[type=checkbox] {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .rz-zeile > input[type=checkbox] {
@@ -2123,10 +2184,6 @@
 .ui-dialog .tab-content .charsheet .rz-zeile > input:checked ~ .rz-beschr,
 .ui-dialog .tab-content .charsheet .vz-zeile > input:checked ~ .vz-beschr {
   display: block;
-}
-.ui-dialog .tab-content .charsheet .rz-zeile > input:focus-visible + .ikon,
-.ui-dialog .tab-content .charsheet .vz-zeile > input:focus-visible + .ikon {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .magisch .mg {
   border-bottom: 1px solid var(--cva-surface);
@@ -2218,7 +2275,19 @@
 }
 .ui-dialog .tab-content .charsheet .buff-z > .buff-edit {
   z-index: 2;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:before, .ui-dialog .tab-content .charsheet .buff-z > .buff-edit:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .buff-z > .buff-edit {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .buff-z > .buff-zahn {
@@ -2228,9 +2297,6 @@
 }
 .ui-dialog .tab-content .charsheet .buff-z > .buff-edit:checked + .buff-zahn {
   opacity: 1;
-}
-.ui-dialog .tab-content .charsheet .buff-z > .buff-edit:focus-visible + .buff-zahn {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .buff-bearbeiten {
   display: none;
@@ -2711,7 +2777,19 @@
   z-index: 1;
   width: 56px !important;
   height: 22px !important;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box:before, .ui-dialog .tab-content .charsheet .gz-opt-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .gz-opt-box {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .gz-zahnrad {
@@ -2723,9 +2801,6 @@
   width: 16px;
   height: 16px;
   margin: 2px auto 4px;
-}
-.ui-dialog .tab-content .charsheet .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad .ikon {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .gz-opt-box:checked ~ .gz-karte .gz-zahnrad {
   color: var(--cva-secondary);
@@ -2794,14 +2869,23 @@
   z-index: 1;
   width: 28px !important;
   height: 28px !important;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box:before, .ui-dialog .tab-content .charsheet .tl-opt-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .tl-opt-box {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad {
   color: var(--cva-secondary);
-}
-.ui-dialog .tab-content .charsheet .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad .ikon {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .tl-optionen {
   display: none;
@@ -2851,7 +2935,19 @@
   z-index: 1;
   width: 110px !important;
   height: 30px !important;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen:before, .ui-dialog .tab-content .charsheet .tl-grad-offen:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .tl-grad-offen {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .tl-grad-titel {
@@ -2870,9 +2966,6 @@
 }
 .ui-dialog .tab-content .charsheet .tl-grad-offen:checked ~ .tl-grad-titel .ikon {
   transform: none;
-}
-.ui-dialog .tab-content .charsheet .tl-grad-offen:focus-visible ~ .tl-grad-titel {
-  outline: 2px solid var(--cva-secondary);
 }
 .ui-dialog .tab-content .charsheet .tl-grad-inhalt {
   display: none;
@@ -3346,15 +3439,23 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  opacity: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:before, .ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box {
   cursor: pointer;
 }
 .ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:checked ~ .sz-wert .sz-zahnrad .ikon {
   opacity: 1;
-}
-.ui-dialog .tab-content .charsheet .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
-  outline: 2px solid var(--cva-secondary);
-  outline-offset: 2px;
 }
 .ui-dialog .tab-content .charsheet .sz-optionen {
   display: none;

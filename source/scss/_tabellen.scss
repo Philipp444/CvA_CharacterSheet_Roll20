@@ -1,3 +1,4 @@
+@use 'basis' as b;
 // Allgemeine Tabellen-/Zeilenstile, auch fuer spaetere Tabs nutzbar
 // (Eingabefelder transparent, Icon-Schalter, Wuerfel-Knoepfe).
 @mixin tabellen {
@@ -46,7 +47,7 @@
       width: 100%;
       height: 100%;
       margin: 0;
-      opacity: 0;
+      @include b.durchsichtiger-schalter;
       cursor: pointer;
       z-index: 1;
     }
@@ -60,11 +61,6 @@
 
     input[type='checkbox']:checked + .ikon {
       opacity: 1;
-    }
-
-    input[type='checkbox']:focus-visible + .ikon {
-      outline: 2px solid var(--cva-secondary);
-      outline-offset: 2px;
     }
   }
 
@@ -141,7 +137,7 @@
 
     > .fb-anm {
       z-index: 2;
-      opacity: 0;
+      @include b.durchsichtiger-schalter;
       cursor: pointer;
     }
 
@@ -155,11 +151,6 @@
 
     > .fb-anm:checked + .ikon {
       opacity: 1;
-    }
-
-    > .fb-anm:focus-visible + .ikon {
-      outline: 2px solid var(--cva-secondary);
-      outline-offset: 2px;
     }
   }
 
@@ -284,7 +275,7 @@
     width: 100%;
     height: 100%;
     margin: 0;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
@@ -300,10 +291,5 @@
   .fz > .fz-notiz-box:checked + .fz-name .ikon-arrow {
     opacity: 1;
     transform: none;
-  }
-
-  .fz > .fz-notiz-box:focus-visible + .fz-name .ikon-arrow {
-    outline: 2px solid var(--cva-secondary);
-    outline-offset: 2px;
   }
 }

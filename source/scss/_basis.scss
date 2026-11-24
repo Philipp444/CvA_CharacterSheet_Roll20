@@ -1,5 +1,28 @@
 @use 'variablen' as v;
 
+// Durchsichtiger Schalter: Overlay-Checkbox ueber einem Icon.
+// Sie bleibt voll sichtbar (opacity 1), zeichnet aber nichts (kein Rand, kein Grund, kein Haken, auch angehakt).
+// Grund: Icons sind CSS-Masken (mask-image); ein Fokusrahmen auf dem Icon wuerde von der Maske abgeschnitten
+// und eine Checkbox mit opacity 0 zeigt ihren Rahmen nicht. So zeigt die Basisregel
+// input[type='checkbox']:focus-visible den goldenen Rahmen direkt um die Klickflaeche.
+// !important: K-Scaffolds Regeln fuer :checked und :checked:before sind spezifischer als die Selektoren der Schalter.
+@mixin durchsichtiger-schalter {
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+
+  &:checked {
+    background: transparent !important;
+  }
+
+  &:before,
+  &:checked:before {
+    content: none !important;
+    display: none !important;
+  }
+}
+
 @mixin basis {
   @include v.variablen;
   background: var(--cva-primary);
@@ -31,8 +54,15 @@
     transform: rotate(45deg);
   }
 
-  // Jede Checkbox ist per Tastatur erkennbar; Icon-Schalter setzen zusaetzlich einen Ring um ihr Icon
+  // Jede Checkbox ist per Tastatur erkennbar; Icon-Schalter sind durchsichtig (siehe Mixin), der Ring sitzt um die Klickflaeche
   input[type='checkbox']:focus-visible {
+    outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
+  }
+
+  // Roll20-Knoepfe der Repeating-Sections
+  .repcontrol .repcontrol_add:focus-visible,
+  .repcontrol .repcontrol_edit:focus-visible {
     outline: 2px solid var(--cva-secondary);
     outline-offset: 2px;
   }

@@ -1,3 +1,4 @@
+@use 'basis' as b;
 // Ausruestung-Tab nach docs/design/AusruestungTab.png (dunkel, helle 1px-Linien).
 @mixin ausruestung {
   .cva-ausruestung {
@@ -197,17 +198,12 @@
     width: 28px;
     height: 28px;
     margin: 0;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
   .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad .ikon {
     opacity: 1;
-  }
-
-  .wz-zeile > .wz-opt-box:focus-visible ~ .wz-sichtbar .wz-zahnrad {
-    outline: 2px solid var(--cva-secondary);
-    outline-offset: 2px;
   }
 
   .wz-optionen {
@@ -261,7 +257,7 @@
       width: 100%;
       height: 100%;
       margin: 0;
-      opacity: 0;
+      @include b.durchsichtiger-schalter;
       cursor: pointer;
     }
 
@@ -284,11 +280,6 @@
     input:checked ~ .ikon-star {
       display: block;
       color: var(--cva-secondary);
-    }
-
-    input:focus-visible ~ .ikon-star-empty,
-    input:focus-visible ~ .ikon-star {
-      outline: 2px solid var(--cva-secondary);
     }
   }
 
@@ -366,7 +357,7 @@
     width: 24px;
     height: 24px;
     margin: 0;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
@@ -408,11 +399,6 @@
   .rz-zeile > input:checked ~ .rz-beschr,
   .vz-zeile > input:checked ~ .vz-beschr {
     display: block;
-  }
-
-  .rz-zeile > input:focus-visible + .ikon,
-  .vz-zeile > input:focus-visible + .ikon {
-    outline: 2px solid var(--cva-secondary);
   }
 
   // ---- Magische Gegenstaende ----
@@ -528,7 +514,7 @@
 
     > .buff-edit {
       z-index: 2;
-      opacity: 0;
+      @include b.durchsichtiger-schalter;
       cursor: pointer;
     }
 
@@ -540,10 +526,6 @@
 
     > .buff-edit:checked + .buff-zahn {
       opacity: 1;
-    }
-
-    > .buff-edit:focus-visible + .buff-zahn {
-      outline: 2px solid var(--cva-secondary);
     }
   }
 

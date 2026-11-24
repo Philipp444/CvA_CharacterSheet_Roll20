@@ -65,7 +65,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [x] Editierbare Textfelder zeigen eine dezente Unterlinie und leicht helleren Grund; schreibgeschützte Felder (W, GW, Kurzanzeigen) nicht.
 - [x] Titel "Waffen:", "Rüstung:", "Magische Gegenstände:", "Verbrauchsgegenstände:", "Geld:" im Ausrüstungs-Tab sowie "Volksmerkmal:", "Gaben:", "Kulturmerkmal:" im Gaben-Tab sehen aus wie im Kampf-Tab.
 - [ ] Abstand zwischen Charaktername und der Zeile Spezies/Beruf/Kultur ist größer; Gaben-Liste hat oben Abstand zum Rand, der obere Rand ist geschlossen (Jannick). Falls die Stelle falsch geraten ist, melden.
-- [ ] Mit Tab durch den Bogen: jeder Icon-Schalter (Sterne, Totenkopf/Hammer/Buch, Zahnräder, Pfeile) zeigt einen goldenen Fokusrahmen. Das Zahnrad der Standardzauber (Kampf-Tab) ist per Tab erreichbar, Leertaste klappt Fertigkeit/Beschreibung auf.
+- [ ] Mit Tab durch den Bogen: jeder Icon-Schalter (Stern, Totenkopf/Hammer/Buch, Zahnräder, Pfeile, Add, Modify) zeigt ein goldenes Rechteck um seine Klickfläche; angehakte Icons zeigen kein Kästchen und keinen Haken. (Ursache der Runde-2-Rückmeldung: Der Rahmen saß auf dem Icon, und die Icon-Maske schnitt ihn ab; die Checkboxen sind jetzt durchsichtig statt unsichtbar.) Das Zahnrad der Standardzauber (Kampf-Tab) ist per Tab erreichbar, Leertaste klappt Fertigkeit/Beschreibung auf.
 
 ## Feedback-Runde 1: Regeln und Datenfelder (Task 4)
 
@@ -188,7 +188,7 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 ## Barrierefreiheit
 
-- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Tabulator durch den Bogen: alle Felder, Schalter, Sterne, Zahnräder und Würfelknöpfe sind fokussierbar; der goldene Fokusrahmen ist sichtbar.
+- [ ] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Tabulator durch den Bogen: alle Felder, Schalter, Sterne, Zahnräder und Würfelknöpfe sind fokussierbar; der goldene Fokusrahmen ist sichtbar, bei Icons (Stern, Totenkopf/Hammer/Buch, Zahnräder, Pfeile, Add, Modify) als Rechteck um die Klickfläche.
 - [x] Mit Screenreader (z. B. NVDA): Eingabefelder und Knöpfe werden mit Beschriftung vorgelesen ("Athletik würfeln", "Prägung Athletik", "Fertigkeiten auswählen").
 - [x] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** Kontrast: Text auf dunklem Grund gut lesbar.
 

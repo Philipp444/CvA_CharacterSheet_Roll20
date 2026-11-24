@@ -1,3 +1,4 @@
+@use 'basis' as b;
 // Talente-Tab nach docs/design/TalenteTab-Grundzauber.png und TalenteTab-Talentbaum.png.
 // Zellen (.mg-*), Kosten-/Buff-Felder, Stern, Wuerfel- und Picker-Knopf stammen aus dem Ausruestung-Stil;
 // hier Unter-Tab-Leiste, Karten-Raster, Typ-Umschaltung und Ausgrauen nicht erlernter Talente.
@@ -226,7 +227,7 @@
     z-index: 1;
     width: 56px !important;
     height: 22px !important;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
@@ -240,10 +241,6 @@
       height: 16px;
       margin: 2px auto 4px;
     }
-  }
-
-  .gz-opt-box:focus-visible ~ .gz-karte .gz-zahnrad .ikon {
-    outline: 2px solid var(--cva-secondary);
   }
 
   .gz-opt-box:checked ~ .gz-karte .gz-zahnrad {
@@ -327,16 +324,12 @@
     z-index: 1;
     width: 28px !important;
     height: 28px !important;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
   .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad {
     color: var(--cva-secondary);
-  }
-
-  .tl-opt-box:focus-visible ~ .tl-baum-kopf .tl-zahnrad .ikon {
-    outline: 2px solid var(--cva-secondary);
   }
 
   .tl-optionen {
@@ -397,7 +390,7 @@
     z-index: 1;
     width: 110px !important;
     height: 30px !important;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
@@ -419,10 +412,6 @@
 
   .tl-grad-offen:checked ~ .tl-grad-titel .ikon {
     transform: none;
-  }
-
-  .tl-grad-offen:focus-visible ~ .tl-grad-titel {
-    outline: 2px solid var(--cva-secondary);
   }
 
   .tl-grad-inhalt {

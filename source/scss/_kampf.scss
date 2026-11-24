@@ -1,3 +1,4 @@
+@use 'basis' as b;
 // Kampf-Tab nach docs/design/KampfTab.png. Waffen- (.wz) und Verbrauchs-Raster (.vz), Bloecke (.ar-block),
 // Aufklapp-Pfeil, Artefakt-/Chat-Knopf und W-Feld stammen aus dem Ausruestung-Stil; hier Layout, Feldstil,
 // das Raster der Gaben/Talente- und Magie-Spiegel (.kt), Standardzauber (.sz) und die Spiegel-Regeln.
@@ -339,17 +340,12 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
     width: 16px;
     height: 16px;
     margin: 0;
-    opacity: 0;
+    @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
   .sz-zeile > .sz-opt-box:checked ~ .sz-wert .sz-zahnrad .ikon {
     opacity: 1;
-  }
-
-  .sz-zeile > .sz-opt-box:focus-visible ~ .sz-wert .sz-zahnrad {
-    outline: 2px solid var(--cva-secondary);
-    outline-offset: 2px;
   }
 
   .sz-optionen {
