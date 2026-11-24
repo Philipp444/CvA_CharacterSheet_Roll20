@@ -368,7 +368,7 @@ describe('Roll-Template', () => {
     expect(css).not.toMatch(/\*\*/);
     expect(css).not.toMatch(/@charset/i);
     expect(css).not.toMatch(/overscroll-behavior/i);
-    expect(css).not.toMatch(/\2713|\27[0-9a-f]{2}/i); // auch kein Escape eines hohen Zeichens
+    expect(css).not.toMatch(/\\2713|\\27[0-9a-f]{2}/i); // auch kein Escape eines hohen Zeichens
     for (const [kommentar] of css.matchAll(/\/\*[\s\S]*?\*\//g)) expect(kommentar).not.toMatch(/^\/\*\*|\*\*\//);
   });
   // Roll20-artige Grundregeln fuer Inline-Rolls (gelbe Box, farbige Raender, auch hoeher spezifisch unter .message).
