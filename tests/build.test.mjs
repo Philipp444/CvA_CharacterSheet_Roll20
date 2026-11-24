@@ -1738,12 +1738,12 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     }
   });
 
-  test('Doku (15, 17): README und Checkliste nennen den Ort der Legacy Sanitization', () => {
+  test('Doku (15, 17): README und Checkliste nennen die Legacy-Einstellung in sheet.json', () => {
     const lesen = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
     for (const p of ['README.md', 'docs/roll20-testcheckliste.md']) {
       const t = lesen(p);
       expect(t, p).toMatch(/Legacy Sanitization/);
-      expect(t, p).toMatch(/Game Settings|Spieleinstellungen/);
+      expect(t, p).toMatch(/"legacy": false/);
     }
     const check = lesen('docs/roll20-testcheckliste.md');
     expect(check).not.toMatch(/Quelle löschen, während das Panel offen ist/);

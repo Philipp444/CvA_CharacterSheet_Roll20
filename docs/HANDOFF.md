@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-11-24 · Branch `claude-test` · 352 automatische Tests grün · nichts gepusht
+Stand: 2026-11-24 (Feedback-Runde 2 umgesetzt) · Branch `claude-test` · 367 automatische Tests grün · nichts gepusht
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das **neue, noch offene Team-Feedback (Runde 2)** am Ende.
 
@@ -128,26 +128,24 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 - **Erstumsetzung** (14 Tasks), **Feedback-Runde 1** (21 Punkte) und eine Korrektur (Attribut-Startwert 1) sind fertig, jeweils mit Task- und Gesamt-Reviews. Siehe `git log` (51 Commits seit `main`).
 - **In Roll20 bestätigt** (Team-Checkliste): u. a. Würfelauswertung, 5er-Regel, Ergebnisstufen, Rast, Talentbäume und Unter-Tabs, Favoriten-Sync, Panel-Modifikatoren, Kosten, Picker, Icons, Inter-Schrift.
-- **Offen bzw. nicht bestanden** (laut aktualisierter Checkliste, siehe ungehakte Punkte): Roll-Template-Design und Würfelsymbole im Chat, Tabulator-Fokus und Tab-Reihenfolge, Panel per Tastatur, Abstände, Legacy-Sanitization-Fundort, Screenreader-Prüfungen (verschoben), Entity-Escaping im Chat.
-- **Unbestätigte Roll20-Annahmen:**
-  - ob `finishRoll` Textwerte (Würfelsymbole) annimmt,
-  - ob Roll20 Template-Klassen präfixt,
-  - ob versteckte Inputs ihr `value`-Attribut aktualisieren (Typ-Umschaltung und AP/CP-Kästchen funktionieren laut Team; das spricht dafür).
+- **Feedback-Runde 2** (Plan: `docs/superpowers/plans/2026-11-24-feedback-runde-2.md`) ist umgesetzt: Chat-Template-Ursache behoben, Fokusrahmen sichtbar, Zahnrad nach dem goldenen Würfel, Panel/Picker nach `.cva-haupt`, Namensfeld 40 px, Kapitel mit gestrichelter Linie, Doku (Legacy, Screenreader später, Pop-out).
+- **Offen bzw. noch vom Team zu bestätigen:** Roll-Template-Design im Chat (Fix dieser Runde, siehe 7), Fokusrahmen und Tab-Reihenfolge, Panel per Tastatur, Abstände, Entity-Escaping im Chat, Pop-out-Knopf (vermutlich Grenze der Sheet Sandbox; Gegenprobe steht in der Checkliste). Screenreader-Prüfungen sind verschoben („SPÄTER“ in der Checkliste). Legacy ist erledigt (`"legacy": false`).
+- **Belegt (aus einer Chat-Nachricht des Teams):** Roll20 präfixt Template-Klassen mit `sheet-` (`sheet-cva-roll`) und ergänzt `sheet-rolltemplate-darkmode` neben `sheet-rolltemplate-cva`; `finishRoll`-Textwerte (Würfelsymbole ⚀–⚅) kommen an.
+- **Unbestätigte Roll20-Annahme:** ob versteckte Inputs ihr `value`-Attribut aktualisieren (Typ-Umschaltung und AP/CP-Kästchen funktionieren laut Team; das spricht dafür).
 
 ---
 
 ## 7. Hinweise zu bekannten Ursachen (für das Feedback unten)
 
-- **Chat-Template (Feedback 5):** Das Template ist im Build korrekt auf oberster Ebene (`<rolltemplate class="sheet-rolltemplate-cva">`, Zeile ~6070 in `build/cva.html`, außerhalb aller `div`). Trotzdem kommt laut Team kein Template an. Vorgehen:
-  - Die verlinkte Wiki-Seite lesen: https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates
-  - Das Team bitten, die HTML-Struktur einer Chat-Nachricht aus den Browser-Entwicklertools zu schicken (Klassen sichtbar?), oder einen Screenshot.
-  - Mit einem minimalen Test-Template eingrenzen: statischer Text ohne Helfer, dann mit `computed::`, dann mit eigenem CSS. Mögliche Ursachen: Template-Name, Helfer-Syntax, Roll20s CSS-Filter verwirft die gesamte Datei, Sandbox-spezifisches Verhalten.
-- **Tab zum Panel (Feedback 6):** In Runde 1 wurden Panel und Picker im DOM **vor** `.cva-haupt` verschoben. Wird der fokussierte goldene Würfel unsichtbar (R17), springt der nächste Tab zum nächsten fokussierbaren Element **nach** ihm in der DOM-Reihenfolge, findet keins und landet im Browser. Vermutlich müssen die Overlays **ans Ende** (nach `.cva-haupt`).
-- **Legacy Sanitization (Feedback 4):** Das Team nutzt offenbar den **Sheet Sandbox / sheet.json-Editor**. Dort steuert `"legacy": false` in `sheet.json` die Bereinigung, das ist bereits gesetzt. README und Checkliste entsprechend korrigieren, die bisher beschriebene Fundstelle stimmt so nicht.
+- **Chat-Template (Feedback 5): Ursache gefunden.** Laut Roll20-Wiki (Roll Templates, Restrictions) entfernt schon ein einziges hohes Unicode-Zeichen im Sheet-CSS das gesamte Template-Styling (ebenso `**`, `@charset`, `overscroll-behavior`). Das einzige war der Haken `✓` (`--checkContent`, Runde 1). Behoben: Haken per CSS gezeichnet, ein Test sichert ASCII-only-CSS. Von Roll20 noch vom Team zu bestätigen.
+- **Tab zum Panel (Feedback 6): behoben** (Panel/Picker nach `.cva-haupt`). Ursache: In Runde 1 wurden Panel und Picker im DOM **vor** `.cva-haupt` verschoben. Wird der fokussierte goldene Würfel unsichtbar (R17), springt der nächste Tab zum nächsten fokussierbaren Element **nach** ihm in der DOM-Reihenfolge, findet keins und landet im Browser. Die Overlays stehen jetzt am Ende. Unsichtbare Fokusrahmen: Icons sind CSS-Masken und schneiden Outlines ab; Overlay-Kästchen sind jetzt durchsichtig statt `opacity: 0` (Mixin `durchsichtiger-schalter`).
+- **Legacy Sanitization (Feedback 4): erledigt.** Das Team nutzt den **Sheet Sandbox / sheet.json-Editor**. Dort steuert `"legacy": false` in `sheet.json` die Bereinigung, das ist gesetzt; README und Checkliste sind korrigiert.
 
 ---
 
 ## 8. Neues Team-Feedback (Runde 2) – umzusetzen
+
+Umsetzung: `docs/superpowers/plans/2026-11-24-feedback-runde-2.md`.
 
 > Wir sind die Checkliste durchgegangen und haben uns den Bogen im Detail angesehen. Die Checkliste ist aktualisiert und hier ist unser Feedback:
 >
