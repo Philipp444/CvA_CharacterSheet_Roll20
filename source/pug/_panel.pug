@@ -1,12 +1,9 @@
 //- Goldenes Wurf-Panel (Spec 8.2): Overlay ueber dem Bogen, geoeffnet vom goldenen Wuerfel jedes Eintrags.
 //- Befuellt von panelOeffnen (js/_panel.js): Titel, Basiswuerfel (W), passende Modifikatoren (repeating_panelmods,
 //- nichts vorausgewaehlt), freie Felder, SG, RP-Ressource. Vorschau = resultierende Wuerfelanzahl (panelVorschauAktualisieren).
-//- Sichtbarkeit nur ueber versteckte Inputs + CSS-Geschwister (panel_offen, panel_rp_noetig, panel_mods_anzahl).
+//- Sichtbarkeit ueber Schalter panel_offen (pug/_overlay-schalter.pug) und CSS-Geschwister; innen (panel_rp_noetig, panel_mods_anzahl).
 //- Trigger je Feld als neues Objekt (K-Scaffold ergaenzt das Objekt beim Registrieren)
 - var vorschau = () => ({triggeredFuncs:['panelVorschauAktualisieren']});
-+hidden({name:'panel_offen', value:0, class:'panel-offen'})
-+hidden({name:'panel_quelle'})
-+hidden({name:'panel_fertigkeit'})
 .cva-panel(role='dialog' aria-label='Würfeln mit Modifikatoren')
   .cva-overlay-karte.panel-karte
     h3.cva-overlay-titel.panel-titel

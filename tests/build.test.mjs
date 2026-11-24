@@ -1617,6 +1617,44 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     }
   });
 
+  test('Overlays stehen nach dem Bogeninhalt, ihre Schalter davor (Feedback-Runde 2, Punkt 6)', () => {
+    const { window, document } = roll20Dom();
+    const cva = document.querySelector('div.cva');
+    const haupt = cva.querySelector('.cva-haupt');
+    const panel = cva.querySelector('.cva-panel');
+    const picker = cva.querySelector('.cva-picker');
+    const NACH = window.Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(panel.parentNode).toBe(haupt.parentNode);
+    expect(picker.parentNode).toBe(haupt.parentNode);
+    expect(haupt.compareDocumentPosition(panel) & NACH).toBeTruthy();
+    expect(haupt.compareDocumentPosition(picker) & NACH).toBeTruthy();
+    for (const n of ['panel_offen', 'picker_offen']) {
+      const schalter = cva.querySelector(`input[name="attr_${n}"]`);
+      expect(schalter.compareDocumentPosition(haupt) & NACH, n).toBeTruthy();
+      expect(schalter.parentNode, n).toBe(haupt.parentNode);
+    }
+    // Tab-Folge: erstes fokussierbares, nicht unsichtbares Element nach dem fokussierten Element liegt im Overlay
+    const fokussierbar = 'input:not([type="hidden"]), button, select, textarea, a[href]';
+    const naechstes = (start) => [...cva.querySelectorAll(fokussierbar)]
+      .filter((e) => (start.compareDocumentPosition(e) & NACH) && !e.disabled
+        && window.getComputedStyle(e).visibility !== 'hidden'
+        // geschlossenes Overlay (display:none) ist nicht fokussierbar
+        && !(e.closest('.cva-panel, .cva-picker') && window.getComputedStyle(e.closest('.cva-panel, .cva-picker')).display === 'none')
+      )[0];
+    for (const [feld, overlay, startSel] of [
+      ['panel_offen', panel, 'button[name="act_fertigkeit-athletik-panel"]'],
+      ['picker_offen', picker, 'button[name="act_picker-oeffnen"]'],
+    ]) {
+      const start = cva.querySelector(startSel);
+      expect(start, startSel).not.toBeNull();
+      cva.querySelector(`input[name="attr_${feld}"]`).setAttribute('value', '1');
+      const ziel = naechstes(start);
+      expect(ziel, feld).toBeDefined();
+      expect(overlay.contains(ziel), feld).toBe(true);
+      cva.querySelector(`input[name="attr_${feld}"]`).setAttribute('value', '0');
+    }
+  });
+
   test('Ressourcen (18): genau eine sprechende Beschriftung, kein doppelter title', () => {
     const d = doc();
     const erwartet = {};

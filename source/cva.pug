@@ -1,16 +1,13 @@
 //- Einstieg des Charakterbogens "Chroniken von Arvenis".
-//- Reihenfolge: k-scaffold, Schrift, Kopf, Tabs, Picker, Panel, Rolltemplate, kscript ZULETZT.
+//- Reihenfolge: k-scaffold, Schalter, Kopf, Tabs, Picker, Panel, Rolltemplate, kscript ZULETZT.
 include k-scaffold
 include pug/_mixins.pug
 
 div.cva
-  //- Overlays (Picker, Panel) stehen VOR dem Bogeninhalt: ihre versteckten Schalter (picker_offen, panel_offen) blenden
-  //- per CSS-Geschwister .cva-haupt aus (visibility:hidden, Feedback 21), damit Tab im Overlay landet.
-  //- Globaler Fertigkeiten-Picker (Overlay)
-  include pug/_picker.pug
-
-  //- Goldenes Wurf-Panel (Overlay)
-  include pug/_panel.pug
+  //- Overlay-Schalter (picker_offen, panel_offen) stehen VOR dem Bogeninhalt: per CSS-Geschwister blenden sie .cva-haupt
+  //- aus (visibility:hidden, Feedback 21). Die Overlays selbst (Picker, Panel) stehen am Ende NACH .cva-haupt, damit Tab
+  //- vom fokussierten, dann unsichtbaren Wuerfel/Zahnrad direkt ins Overlay fuehrt (nicht in die Browserleiste).
+  include pug/_overlay-schalter.pug
 
   //- Bogeninhalt (Kopf und Tabs)
   .cva-haupt
@@ -32,6 +29,12 @@ div.cva
         include pug/_talente.pug
       +tab({name:'bio', button:{content:'Bio'}})
         include pug/_bio.pug
+
+  //- Globaler Fertigkeiten-Picker (Overlay)
+  include pug/_picker.pug
+
+  //- Goldenes Wurf-Panel (Overlay)
+  include pug/_panel.pug
 
 include pug/_rolltemplate.pug
 

@@ -1,7 +1,5 @@
 //- Globaler Fertigkeiten-Picker (Overlay). Wird von pickerOeffnen (js/_picker.js) befuellt und geoeffnet.
-//- Sichtbarkeit: versteckter Input picker_offen (Wert 1) + CSS-Geschwister .cva-picker.
-+hidden({name:'picker_offen', value:0, class:'picker-offen'})
-+hidden({name:'picker_ziel'})
+//- Sichtbarkeit: Schalter picker_offen (pug/_overlay-schalter.pug, steht vor .cva-haupt) + CSS-Geschwister .cva-picker.
 .cva-picker(role='dialog' aria-label='Fertigkeiten auswählen')
   .cva-overlay-karte
     h3.cva-overlay-titel Fertigkeiten auswählen

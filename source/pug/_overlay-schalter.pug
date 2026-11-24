@@ -1,0 +1,7 @@
+//- Versteckte Schalter der Overlays (Picker, Panel). Sie stehen VOR .cva-haupt, weil CSS sie als Geschwister (~) braucht:
+//- offen (Wert 1) zeigt das Overlay und blendet die bedienbaren Elemente von .cva-haupt aus (visibility:hidden).
++hidden({name:'picker_offen', value:0, class:'picker-offen'})
++hidden({name:'picker_ziel'})
++hidden({name:'panel_offen', value:0, class:'panel-offen'})
++hidden({name:'panel_quelle'})
++hidden({name:'panel_fertigkeit'})
