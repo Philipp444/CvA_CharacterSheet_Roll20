@@ -1082,7 +1082,7 @@
   padding: 16px;
   --checkboxBorderColor: var(--cva-surface);
   --checkedBackColor: var(--cva-secondary);
-  --checkContent: '✓';
+  --checkContent: '';
   --checkColor: var(--cva-primary);
   --checkWeight: 700;
   --checkSize: 12px;
@@ -1090,6 +1090,13 @@
 }
 .ui-dialog .tab-content .charsheet input[type=checkbox]:not(.collapse):not(.fill-left__radio):checked:before {
   place-self: center;
+  content: "";
+  display: block;
+  width: 4px;
+  height: 8px;
+  border: solid var(--cva-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 .ui-dialog .tab-content .charsheet input[type=checkbox]:focus-visible {
   outline: 2px solid var(--cva-secondary);

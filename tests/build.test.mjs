@@ -360,9 +360,15 @@ describe('Roll-Template', () => {
       expect(r.style.cssText, r.selectorText).not.toContain('var(');
     }
   });
-  test('CSS enthält nichts, wofür Roll20 das Template-CSS verwirft (eval, Sternchen-Kommentare)', () => {
+  test('CSS enthält nichts, wofür Roll20 das Template-CSS verwirft (eval, Sternchen, Nicht-ASCII, @charset, overscroll-behavior)', () => {
     const css = lies('cva.css');
     expect(css).not.toMatch(/eval/i);
+    const zeile = css.split('\n').findIndex((z) => /[^\x00-\x7F]/.test(z));
+    expect(zeile, `Nicht-ASCII in cva.css Zeile ${zeile + 1}`).toBe(-1);
+    expect(css).not.toMatch(/\*\*/);
+    expect(css).not.toMatch(/@charset/i);
+    expect(css).not.toMatch(/overscroll-behavior/i);
+    expect(css).not.toMatch(/\2713|\27[0-9a-f]{2}/i); // auch kein Escape eines hohen Zeichens
     for (const [kommentar] of css.matchAll(/\/\*[\s\S]*?\*\//g)) expect(kommentar).not.toMatch(/^\/\*\*|\*\*\//);
   });
   // Roll20-artige Grundregeln fuer Inline-Rolls (gelbe Box, farbige Raender, auch hoeher spezifisch unter .message).
@@ -1173,8 +1179,10 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
 
   test('K-Scaffold-Checkbox-Variablen sind definiert (angehakt = gold mit Haken, Rand Surface)', () => {
     const c = css();
-    for (const v of ['--checkboxBorderColor', '--checkedBackColor', '--checkContent', '--checkColor', '--checkSize'])
+    for (const v of ['--checkboxBorderColor', '--checkedBackColor', '--checkColor', '--checkSize'])
       expect(c, v).toMatch(new RegExp(`${v}:[ ]*[^ ]`));
+    // Haken ist per CSS gezeichnet (Roll20 verwirft das Template-CSS bei Nicht-ASCII): kein Textzeichen
+    expect(c).toMatch(/--checkContent:\s*(''|"")/);
     expect(c).toMatch(/--checkedBackColor:\s*var\(--cva-secondary\)/);
     expect(c).toMatch(/--checkboxBorderColor:\s*var\(--cva-surface\)/);
     // Breite/Hoehe bleiben undefiniert, sonst wuerde min-width die Overlay-Checkboxen verbreitern
