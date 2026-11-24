@@ -225,7 +225,8 @@
     margin-bottom: 14px;
   }
 
-  .kopf-name input {
+  // Spezifitaet muss `.cva-kopf input[type='text']` (font-size: inherit, text-align: center) schlagen
+  .kopf-name input[type='text'] {
     text-align: left;
     font-size: 40px;
     line-height: 1.1;
@@ -248,9 +249,9 @@
       border-bottom: 1px solid var(--cva-text-light);
     }
 
-    // Schreibgeschuetzte Felder (Kapitel) ohne Unterlinie, wie alle readonly-Felder (siehe _felder.scss)
-    input[readonly] {
-      border-bottom: 0;
+    // Kapitel (schreibgeschuetzt): gestrichelte helle Unterlinie, editierbare Felder haben die durchgezogene Inset-Linie (_felder.scss)
+    input[readonly][type='text'] {
+      border-bottom: 1px dashed var(--cva-text-light);
     }
   }
 

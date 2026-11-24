@@ -1381,7 +1381,7 @@
 .ui-dialog .tab-content .charsheet .kopf-name {
   margin-bottom: 14px;
 }
-.ui-dialog .tab-content .charsheet .kopf-name input {
+.ui-dialog .tab-content .charsheet .kopf-name input[type=text] {
   text-align: left;
   font-size: 40px;
   line-height: 1.1;
@@ -1401,8 +1401,8 @@
   font-size: 20px;
   border-bottom: 1px solid var(--cva-text-light);
 }
-.ui-dialog .tab-content .charsheet .kopf-feld input[readonly] {
-  border-bottom: 0;
+.ui-dialog .tab-content .charsheet .kopf-feld input[readonly][type=text] {
+  border-bottom: 1px dashed var(--cva-text-light);
 }
 .ui-dialog .tab-content .charsheet .kopf-ep-werte {
   display: flex;

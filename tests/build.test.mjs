@@ -1221,15 +1221,24 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
   test('editierbare Felder haben Unterlinie, schreibgeschützte nicht', () => {
     const { window, document } = roll20Dom();
     const frei = document.querySelector('.kopf-name input');
-    // Kapitel ist schreibgeschuetzt: weder Feldgrund noch Unterlinie (Feedback-Runde 1, Task 5)
+    // Kapitel ist schreibgeschuetzt: gestrichelte Unterlinie statt Inset-Linie (Feedback-Runde 2, Punkt 8)
     const kapitel = window.getComputedStyle(document.querySelector('[name="attr_kapitel"]'));
     expect(kapitel.boxShadow).not.toMatch(/inset/);
-    expect(kapitel.borderBottomWidth).not.toMatch(/^[1-9]/);
+    expect(kapitel.borderBottomStyle).toBe('dashed');
+    expect(kapitel.borderBottomWidth).toBe('1px');
     const nur = document.querySelector('.kopf-ruestung input[readonly]');
     expect(window.getComputedStyle(frei).boxShadow).toMatch(/inset/);
     expect(window.getComputedStyle(nur).boxShadow).not.toMatch(/inset/);
+    expect(window.getComputedStyle(nur).borderBottomWidth).not.toMatch(/^[1-9]/);
     const gaben = document.querySelector('.gb-volk textarea');
     expect(window.getComputedStyle(gaben).boxShadow).toMatch(/inset/);
+  });
+
+  test('Charaktername groß und linksbündig (Feedback-Runde 2, Punkt 3)', () => {
+    const { window, document } = roll20Dom();
+    const name = window.getComputedStyle(document.querySelector('.kopf-name input'));
+    expect(name.fontSize).toBe('40px');
+    expect(name.textAlign).toBe('left');
   });
 
   test('Tabellentitel (.kt-titel) in Ausrüstung und Gaben', () => {

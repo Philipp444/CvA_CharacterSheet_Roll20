@@ -86,7 +86,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [ ] **Screenreader Ressourcen (18):** NVDA: Tab auf ST, FO, LP, MA, MY (aktuell und Maximum), Verletzungen, VW, Rastwert, Initiative: Name und Wert werden je einmal vorgelesen (z. B. "Stamina aktuell, 5"), nicht doppelt. Hinweis: Vorlesen beim **Mausüberfahren** hängt von der Einstellung des Screenreaders ab (NVDA: "Maus verfolgen" bzw. "Mouse tracking" einschalten); die Felder lesen ihren Wert beim Fokussieren vor und haben bewusst keinen Tooltip (title) mehr.
 - [ ] **Tabellentitel:** "Waffen:", "Rüstung:" usw. werden vom Screenreader als Überschrift Ebene 3 gelesen (NVDA: Taste H). Im Gaben-Tab gibt es keinen doppelten Titel "Kulturmerkmal" mehr (die Beschriftung im Block heißt "Name"); "Anderes:" im Ausrüstungs-Tab sieht aus wie die anderen Titel.
 - [x] **Flüssiges Layout (16):** Bogen-Fenster in Roll20 maximieren bzw. aufziehen: der Bogen wächst mit. Bei ca. 900 px Breite bleibt alles benutzbar; der Kopf bricht um (Charakterdaten unter Titel und Ressourcen), nichts überlappt (auch nicht die Bio-Spalte). Prüfen bei 900, 1280 und 1700 px. Hinweis: Umbrüche richten sich nach der Breite des Bogen-Dialogs, nicht des Browserfensters; zum Prüfen den Roll20-Bogen-Dialog in der Größe ändern (ca. 900 px: Fertigkeitsblöcke 2×2, Bio unter dem Kopf; ca. 1100 px: 3+1; ab 1280 px: eine Reihe).
-- [x] **Kapitel (Carry-over):** Das schreibgeschützte Feld Kapitel hat keine Unterlinie und keinen helleren Grund, wie alle schreibgeschützten Felder.
+- [ ] **Kapitel (Feedback-Runde 2):** Das schreibgeschützte Feld Kapitel hat eine gestrichelte, helle Unterlinie (editierbare Felder: durchgezogen) und keinen helleren Grund.
 
 ## Allgemein (vor allem anderen)
 
@@ -99,6 +99,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 
 ## Kopfbereich
 
+- [ ] **Charaktername (Feedback-Runde 2):** Der Charaktername steht groß (wie im Figma `Entwurf.png`) und linksbündig, das Feld ist so hoch wie die Schrift.
 - [x] Alle fünf Ressourcen (ST, FO, LP, MA, MY) als "aktuell / Maximum" eintragbar; "Lebenspunkte (LP)" steht einzeilig in seiner Box, der Kopf überlappt nichts (Fenster 900, 1280 und maximiert prüfen).
 - [x] Verletzungen, VW (Standard 1), Rastwert (Standard 3), Initiative (berechnet, schreibgeschützt) sind sichtbar.
 - [x] Initiative = GW Reflexe + GW Wahrnehmung; ändert sich mit FW und Attribut.
