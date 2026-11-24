@@ -2,13 +2,13 @@
 
 Stand: 2026-11-24 (Feedback-Runde 2 umgesetzt) · Branch `claude-test` · 367 automatische Tests grün · nichts gepusht
 
-Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das **neue, noch offene Team-Feedback (Runde 2)** am Ende.
+Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
 ---
 
 ## 1. Auftrag und Arbeitsweise (verbindlich)
 
-- **Nächste Aufgabe:** das Feedback in Abschnitt 8 umsetzen.
+- **Nächste Aufgabe:** Das Team prüft die Checkliste in Roll20; danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
 - **Nutze das superpowers-Plugin** und arbeite mit **Subagents**:
   1. `superpowers:brainstorming` – Feedback verstehen, bei Unklarheiten **das Team fragen** (eine Frage nach der anderen bzw. gebündelt per Auswahlfragen), Annahmen ausdrücklich nennen.
   2. `superpowers:writing-plans` – Plan nach `docs/superpowers/plans/YYYY-MM-DD-feedback-runde-2.md`.
@@ -126,7 +126,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ## 6. Aktueller Stand
 
-- **Erstumsetzung** (14 Tasks), **Feedback-Runde 1** (21 Punkte) und eine Korrektur (Attribut-Startwert 1) sind fertig, jeweils mit Task- und Gesamt-Reviews. Siehe `git log` (51 Commits seit `main`).
+- **Erstumsetzung** (14 Tasks), **Feedback-Runde 1** (21 Punkte) und eine Korrektur (Attribut-Startwert 1) sind fertig, jeweils mit Task- und Gesamt-Reviews. Siehe `git log` (55 Commits seit `main`).
 - **In Roll20 bestätigt** (Team-Checkliste): u. a. Würfelauswertung, 5er-Regel, Ergebnisstufen, Rast, Talentbäume und Unter-Tabs, Favoriten-Sync, Panel-Modifikatoren, Kosten, Picker, Icons, Inter-Schrift.
 - **Feedback-Runde 2** (Plan: `docs/superpowers/plans/2026-11-24-feedback-runde-2.md`) ist umgesetzt: Chat-Template-Ursache behoben, Fokusrahmen sichtbar, Zahnrad nach dem goldenen Würfel, Panel/Picker nach `.cva-haupt`, Namensfeld 40 px, Kapitel mit gestrichelter Linie, Doku (Legacy, Screenreader später, Pop-out).
 - **Offen bzw. noch vom Team zu bestätigen:** Roll-Template-Design im Chat (Fix dieser Runde, siehe 7), Fokusrahmen und Tab-Reihenfolge, Panel per Tastatur, Abstände, Entity-Escaping im Chat, Pop-out-Knopf (vermutlich Grenze der Sheet Sandbox; Gegenprobe steht in der Checkliste). Screenreader-Prüfungen sind verschoben („SPÄTER“ in der Checkliste). Legacy ist erledigt (`"legacy": false`).
@@ -143,7 +143,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ---
 
-## 8. Neues Team-Feedback (Runde 2) – umzusetzen
+## 8. Team-Feedback (Runde 2) – umgesetzt, Roll20-Prüfung durch das Team offen
 
 Umsetzung: `docs/superpowers/plans/2026-11-24-feedback-runde-2.md`.
 
