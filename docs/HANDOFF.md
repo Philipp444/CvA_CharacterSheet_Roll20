@@ -1,0 +1,178 @@
+# Handoff: CvA Roll20-Charakterbogen
+
+Stand: 2026-11-24 · Branch `claude-test` · 352 automatische Tests grün · nichts gepusht
+
+Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das **neue, noch offene Team-Feedback (Runde 2)** am Ende.
+
+---
+
+## 1. Auftrag und Arbeitsweise (verbindlich)
+
+- **Nächste Aufgabe:** das Feedback in Abschnitt 8 umsetzen.
+- **Nutze das superpowers-Plugin** und arbeite mit **Subagents**:
+  1. `superpowers:brainstorming` – Feedback verstehen, bei Unklarheiten **das Team fragen** (eine Frage nach der anderen bzw. gebündelt per Auswahlfragen), Annahmen ausdrücklich nennen.
+  2. `superpowers:writing-plans` – Plan nach `docs/superpowers/plans/YYYY-MM-DD-feedback-runde-2.md`.
+  3. `superpowers:subagent-driven-development` – je Task ein Implementierer-Subagent, danach ein Review-Subagent (Spec + Qualität), Fix-Runden, am Ende ein Gesamt-Review des Branches.
+  4. `superpowers:verification-before-completion` vor jeder Erfolgsmeldung; `superpowers:finishing-a-development-branch` am Schluss.
+- **TDD:** erst fehlschlagender Test, dann Umsetzung (`npm run build && npm test`).
+- **Sprache:** Mit dem Team Deutsch. Commit-Nachrichten Deutsch.
+- **Git:** auf `claude-test` arbeiten. Nicht pushen, nicht nach `main` mergen, ohne dass das Team es sagt.
+- **Optik prüfen:** Subagents haben keinen Browser. Der Controller prüft Layout selbst in einer lokalen Vorschau (Abschnitt 5) und misst Elementpositionen per JavaScript.
+- **Was nur in Roll20 prüfbar ist**, kommt in `docs/roll20-testcheckliste.md`; das Team testet und hakt ab.
+
+---
+
+## 2. Das Spiel und der Bogen in Kürze
+
+*Chroniken von Arvenis* (CvA) ist ein w6-Pool-System:
+
+- Würfelanzahl = **GW** (Gesamtwert) = **FW** (Fertigkeitswert) + Attribut.
+- **6** = Erfolg; mit **Prägung**, **Ausbildung** oder **Sterbewert** der Fertigkeit zählt auch die **5**.
+- **Ausgezeichneter Erfolg:** ab 4 *gewürfelten* Erfolgen (im Panel pro Wurf einstellbar, Standard 4); bei Waffen nur, wenn **Erprobt**.
+- **Kritischer Fehlschlag:** mindestens die Hälfte der Würfel zeigt eine 1. Treffen beide zu, werden beide Ergebnisse angezeigt.
+- **SG** = benötigte Erfolge (Standard 1). Positive Bonus-Erfolge zählen nur bei Gelingen, negative immer (Minimum 0).
+- **Initiative** = GW Reflexe + GW Wahrnehmung. **Traglast** = GW Athletik + GW Zähigkeit + 4.
+- Begriffe (GS = Grundschaden, VW, RP, AP, CP …): Glossar-Zusammenfassung in der Spec, Abschnitt 5.
+
+**Bogen:** Kopfbereich (Ressourcen ST/FO/LP/MA/MY, Verletzungen, Rüstungstabelle, Rast, Initiative, Bio-Daten, AP/CP mit einstellbarem Maximum) + Tabs **Fertigkeiten, Kampf, Ausrüstung, Gaben, Talente, Bio**.
+
+- **Weißer Würfel:** würfelt direkt (Custom Roll Parsing).
+- **Goldener Würfel:** öffnet ein Panel (Overlay im Bogen) mit passenden Modifikatoren (Talente, Gaben, Glyphen, Relikte, Parade), Zusatzwürfeln, Bonus-Erfolgen, Schadensbonus, SG, „Ausgezeichnet ab“ und RP-Ressource.
+- **Kampf-Tab:** zeigt nur Favoriten (★) anderer Tabs als automatisch synchronisierte Spiegelzeilen, dazu Zustände und Standardzauber.
+- **Talente:** frei hinzufügbare Talentbäume als Unter-Tabs, je 5 Grade mit fester Slotzahl (4/4/4/4/2, Grad 3 nur Passiv).
+- **Ressourcenkosten** (ST/FO/MA/MY) werden automatisch abgezogen, RP nur über das Panel.
+
+---
+
+## 3. Wo was im Repo liegt
+
+| Pfad | Inhalt |
+|---|---|
+| `docs/superpowers/specs/2026-11-20-cva-charakterbogen-design.md` | Ursprüngliche Spec (Regeln, Aufbau aller Tabs, Barrierefreiheit). Bindende Grundlage. |
+| `docs/superpowers/plans/2026-11-20-cva-charakterbogen.md` | Erster Umsetzungsplan (14 Tasks), Global Constraints, Bezeichner-Konventionen. |
+| `docs/superpowers/plans/2026-11-22-feedback-runde-1.md` | Feedback-Runde 1: Team-Entscheidungen und Annahmen. |
+| `docs/roll20-testcheckliste.md` | Manuelle Roll20-Checkliste, vom Team ausgefüllt (Stand Runde 2), inkl. „Bewusste Abweichungen vom Figma“. |
+| `Planung/Feedback_Claude1.txt` | Rohes Feedback Runde 1. `Planung/NotizenBesprechung.txt`: frühe Besprechungsnotizen. |
+| `docs/design/*.png` | Alle Figma-Frames als PNG (Entwurf, Tabs, Roll-Templates, Designdokument). |
+| `README.md` | Entwickler-Anleitung (Node, `npm ci`, Build, Tests), Upload zu Roll20. |
+| `source/cva.pug`, `source/cva.scss` | Einstiegsdateien (K-Scaffold). |
+| `source/pug/_*.pug` | Partials je Bereich: `_kopf`, `_fertigkeiten`, `_kampf`, `_zustaende`, `_ausruestung`, `_gaben`, `_talente`, `_bio`, `_panel`, `_picker`, `_rolltemplate`, `_mixins` (eigene Mixins: Würfelknöpfe, Favoritstern, Buff-/Kostenfelder, Fertigkeitsauswahl …). |
+| `source/scss/_*.scss` | Styles je Bereich; `_basis` (Grundstil, Checkbox-Variablen, Roll20-`editmode`-Regel), `_felder` (Textfeld-Unterlinie), `_ikonen` (Icons als CSS-Masken), `_rolltemplate` (Chat). |
+| `source/js/regeln.cjs`, `daten.cjs` | **Reine, getestete Regel- und Datenfunktionen** (Würfelauswertung, Kosten, Favoriten-Soll, Modifikator-Kandidaten, Template-Bau …). Laufen im Sheetworker als Globals und in Node für Tests. |
+| `source/js/_*.js` | Sheetworker: `_berechnungen` (GW/W/Initiative/Traglast/Kapitel, Opener), `_wuerfeln` (Wurfablauf), `_panel`, `_picker`, `_favoriten` (Spiegel-Sync), `_talente`, `_rast`. |
+| `source/assets/` | SVG-Icons und Logo (aus Figma exportiert). |
+| `k.config.mjs` | K-Scaffold-Build: Pug-Locals (`daten`), Sass-Importer für Icon-/Logo-Data-URIs. |
+| `scripts/sheet-json-bereinigen.mjs` | Postbuild: entfernt `preview` aus `build/sheet.json`. |
+| `build/` | **Eingecheckter Build** (`cva.html`, `cva.css`, `translation.json`, `sheet.json`) – das, was in Roll20 hochgeladen wird. |
+| `tests/build.test.mjs` | JSDOM-Tests auf `build/cva.html` + CSS (Helfer `roll20Dom` mit echtem CSS, `chatDom` für das Roll-Template). |
+| `tests/regeln.test.mjs` | Unit-Tests der reinen Regeln. |
+| `tests/sheetworker.test.mjs` | Führt das gebaute Sheetworker-Script in einer Node-`vm` mit nachgebauten Roll20-Globals aus (`getAttrs` liefert HTML-Standardwerte, realistische Events, Messung der Aufruftiefe). |
+
+---
+
+## 4. Technik und Stolperfallen (aus zwei Runden gelernt)
+
+**K-Scaffold / Roll20-Sheetworker**
+
+- **R8:** Sheetworker nutzen den K-Scaffold-`attributes`-Proxy, den `triggeredFuncs` bekommen (`{trigger, attributes, sections, casc}`). Alles vor `await startRoll(...)` synchron; schreiben mit `attributes[x] = v; attributes.set()`. **Kein** `getAttrsAsync`/`setAttrsAsync` (gibt es nicht).
+- **R9:** Zeilenlisten **nie** aus K-Scaffolds `sections` lesen (verliert Roll20-Row-IDs mit Großbuchstaben, die nicht in `_reporder` stehen). Zeilen aus Attributnamen ableiten, Vergleiche ohne Groß-/Kleinschreibung.
+- **R11:** Repeating-Section-Namen ohne weitere Unterstriche (`repeating_favwaffen`, nicht `repeating_fav_waffen`).
+- **R14:** Kein `affects` von einem Feld auf Felder **aller Zeilen** ganzer Sections, wenn viele solcher Felder gemeinsam feuern. K-Scaffold arbeitet die Warteschlange **rekursiv** ab, was zum Stack-Überlauf führt (das war der GW-Bug). Stattdessen `triggeredFuncs` mit direkter Berechnung. Testhelfer `b.log.tiefe` misst die Aufruftiefe.
+- **Nie `title` in die Options von `+input/+number/+text/+checkbox`**: K-Scaffold macht daraus den Cascade-Namen, und Trigger brechen still. `title`/`aria-label` als Pug-Attribute: `+number({name:'x'})(title='…' aria-label='…')`.
+- **Action-Namen:** K-Scaffold macht aus `_` ein `-` (`act_fertigkeit-raufen-ringen-wuerfeln`). Zuordnung Knopf → Quelle über `regeln.quelleAusKnopf`.
+- **Kein `each` + `+option`** (Block rendert verspätet, alle Optionen gleich) → Mixin `+fertigkeitOptionen` bzw. `for (const …)`.
+- **Proxy-Lesen:** Ein leeres Zahlenfeld liefert den HTML-Standardwert, nicht 0.
+- **Proxy-Zuweisung** reiht die `affects` des Ziels ein, aber **nicht** dessen `triggeredFuncs`/`calculation`. `triggeredFuncs` laufen **vor** der eigenen `calculation`.
+- **Checkbox-Grundstil von K-Scaffold** nutzt CSS-Variablen (`--checkedBackColor` …), die jetzt in `_basis.scss` definiert sind. `--checkboxWidth/Height` bewusst **nicht** definieren, sonst bekommen die unsichtbaren Overlay-Checkboxen über Icons eine falsche Größe.
+- **Roll20 „Modify“-Modus:** `.repcontainer.editmode` – Regel in `_basis.scss` sorgt dafür, dass keine eigenen Elemente den Löschknopf verdecken.
+
+**Bilder und CSS**
+
+- `data:`-URIs in `<img src>` filtert Roll20 heraus; in CSS (`mask-image`, `background-image`) funktionieren sie. Icons sind `span.ikon.ikon-<name>` mit CSS-Masken.
+- Layout ist **containergetrieben** (`auto-fit`-Grids, `flex-wrap`), keine Viewport-`@media` für Tab-Layouts. Der Roll20-Dialog ist oft schmaler als das Fenster.
+
+**Roll-Template (Chat)**
+
+- Custom Roll Parsing: Template-String über `regeln.wurfTemplate`, `startRoll`, Auswertung mit `regeln.auswerten`, `finishRoll(rollId, computed)`.
+- Das Template **muss** berechnete Werte als `{{computed::feld}}` lesen, auch in Helfern: `rollGreater({values:'computed::erfolg 0'})`.
+- **R16:** Template-Klassen stehen ohne `sheet-` im Markup. Das CSS deckt `cva-X` **und** `sheet-cva-X` ab (Mixin `regel` in `_rolltemplate.scss`), weil unklar ist, ob Roll20 bei Templates präfixt.
+- Keine Zeichenfolge „eval“ und keine `/** … **/`-Kommentare in `cva.css` (Roll20 verwirft sonst Template-CSS) – per Test abgesichert.
+
+**Weitere getroffene Entscheidungen**
+
+- **R7:** Ergebnis-Kästen: Krit-Fehlschlag, Ausgezeichnet, Fehlschlag (nur ohne Krit), Erfolg (nur ohne Ausgezeichnet) – Doppelfälle zeigen zwei Kästen.
+- **R12/R13:** siehe Spiel-Abschnitt; Ausgezeichnet unabhängig von SG.
+- **R17:** Bei offenem Panel/Picker werden im Bogen nur Bedienelemente per `visibility:hidden` versteckt (damit Tab im Overlay landet).
+- Startwerte: ST/FO/MA/MY 5/5, LP 15/15, FW 1, **Attribute 1**, EP 25/25 (GW 2, Initiative 4, Traglast 8). Sie gelten auch für nie gespeicherte Felder bestehender Charaktere; vom Team akzeptiert, da es nur Testcharaktere gibt.
+
+---
+
+## 5. Entwicklungs-Workflow
+
+- **Voraussetzungen:** Node 22.22+ (oder 24.15+). Unter Windows liegt Node evtl. nicht im PATH der Shell: `export PATH="$PATH:/c/Program Files/nodejs"`.
+- **Befehle:** `npm ci`, `npm run build` (danach läuft automatisch `postbuild`), `npm test`. `build/` immer mit committen.
+- **Lokale Vorschau** (nicht im Repo, bei Bedarf neu anlegen): Eine HTML-Hülle braucht die Roll20-Wrapper-Klassen, sonst greift kein Bogen-CSS:
+  ```html
+  <link rel="stylesheet" href="/build/cva.css">
+  <div class="ui-dialog"><div class="tab-content"><div class="charsheet">…Inhalt von build/cva.html…</div></div></div>
+  ```
+  - `<script type="text/worker">` dabei in `text/plain` umbenennen.
+  - Über einen kleinen lokalen Static-Server ausliefern und im eingebauten Browser öffnen.
+  - Repeating-Zeilen sind im statischen HTML nur Vorlagen (`fieldset`): zum Ansehen per JS den Inhalt in ein `div.repcontainer > div.repitem` klonen.
+  - Breiten testen, indem man `.charsheet` per JS auf 900/1280/1700 px setzt und Elementpositionen misst.
+- **Figma:** Datei `CVA_Main` (Link beim Team erfragen). Im eingebauten Browser nach Login ist die Plugin-API `figma` in der Konsole nutzbar (`figma.getNodeByIdAsync`, `exportAsync`). Alle Frames liegen aber schon in `docs/design/`.
+
+---
+
+## 6. Aktueller Stand
+
+- **Erstumsetzung** (14 Tasks), **Feedback-Runde 1** (21 Punkte) und eine Korrektur (Attribut-Startwert 1) sind fertig, jeweils mit Task- und Gesamt-Reviews. Siehe `git log` (51 Commits seit `main`).
+- **In Roll20 bestätigt** (Team-Checkliste): u. a. Würfelauswertung, 5er-Regel, Ergebnisstufen, Rast, Talentbäume und Unter-Tabs, Favoriten-Sync, Panel-Modifikatoren, Kosten, Picker, Icons, Inter-Schrift.
+- **Offen bzw. nicht bestanden** (laut aktualisierter Checkliste, siehe ungehakte Punkte): Roll-Template-Design und Würfelsymbole im Chat, Tabulator-Fokus und Tab-Reihenfolge, Panel per Tastatur, Abstände, Legacy-Sanitization-Fundort, Screenreader-Prüfungen (verschoben), Entity-Escaping im Chat.
+- **Unbestätigte Roll20-Annahmen:**
+  - ob `finishRoll` Textwerte (Würfelsymbole) annimmt,
+  - ob Roll20 Template-Klassen präfixt,
+  - ob versteckte Inputs ihr `value`-Attribut aktualisieren (Typ-Umschaltung und AP/CP-Kästchen funktionieren laut Team; das spricht dafür).
+
+---
+
+## 7. Hinweise zu bekannten Ursachen (für das Feedback unten)
+
+- **Chat-Template (Feedback 5):** Das Template ist im Build korrekt auf oberster Ebene (`<rolltemplate class="sheet-rolltemplate-cva">`, Zeile ~6070 in `build/cva.html`, außerhalb aller `div`). Trotzdem kommt laut Team kein Template an. Vorgehen:
+  - Die verlinkte Wiki-Seite lesen: https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates
+  - Das Team bitten, die HTML-Struktur einer Chat-Nachricht aus den Browser-Entwicklertools zu schicken (Klassen sichtbar?), oder einen Screenshot.
+  - Mit einem minimalen Test-Template eingrenzen: statischer Text ohne Helfer, dann mit `computed::`, dann mit eigenem CSS. Mögliche Ursachen: Template-Name, Helfer-Syntax, Roll20s CSS-Filter verwirft die gesamte Datei, Sandbox-spezifisches Verhalten.
+- **Tab zum Panel (Feedback 6):** In Runde 1 wurden Panel und Picker im DOM **vor** `.cva-haupt` verschoben. Wird der fokussierte goldene Würfel unsichtbar (R17), springt der nächste Tab zum nächsten fokussierbaren Element **nach** ihm in der DOM-Reihenfolge, findet keins und landet im Browser. Vermutlich müssen die Overlays **ans Ende** (nach `.cva-haupt`).
+- **Legacy Sanitization (Feedback 4):** Das Team nutzt offenbar den **Sheet Sandbox / sheet.json-Editor**. Dort steuert `"legacy": false` in `sheet.json` die Bereinigung, das ist bereits gesetzt. README und Checkliste entsprechend korrigieren, die bisher beschriebene Fundstelle stimmt so nicht.
+
+---
+
+## 8. Neues Team-Feedback (Runde 2) – umzusetzen
+
+> Wir sind die Checkliste durchgegangen und haben uns den Bogen im Detail angesehen. Die Checkliste ist aktualisiert und hier ist unser Feedback:
+>
+> 1. Still can't Pop-out the sheet into a seperate window from roll20
+>
+> 2. Stern, Modify, Add und Pfeil bei Fertigkeiten zeigen keinen Fokusramen mit dem Tabulator, Das Zahnrad für einstellungen sollte nicht das erste ziel des tabulators in der Tabelle sein sondern nach dem goldenen Würfel kommen
+>
+> 3. Namens-Textfeld ist kleiner in der Höhe als die restlichen Felder
+>
+> 4. Legacy sanitization: ich finde die einstellungen die du beschrieben hast nicht, habe aber im sheet.json editor >"legacy:" false< stehen.
+>
+> 5. Im chat ist immernoch kein Template zu sehen. - https://wiki.roll20.net/Building_Character_Sheets/Roll_Templates
+>
+> 6. Per tab auf goldenen Würfel lande ich nicht im modifikator pop-up sondern im Browser header
+>
+> 7. Screenreader tests werden erst später wieder gemacht, der blinde hat gerade keine zeit
+>
+> 8. Kapitel Feld sollte eine Unterlinie haben um das design an die Textfelder drumherum anzupassen es aber immer noch zu unterscheiden
+
+**Anmerkungen für die Umsetzung**
+
+- **Punkt 1 (Pop-out):** Ursache unbekannt. Klären, wie das Team es versucht (Roll20-Pop-out-Symbol am Charakterdialog?). Prüfen, ob das Pop-out bei anderen Bögen im selben Spiel geht und ob der Browser Pop-ups blockiert. Prüfen, ob der Bogen selbst etwas tut, das im Pop-out-Fenster scheitert (z. B. feste Breiten, `@import`, Sheetworker-Fehler beim Öffnen in der Konsole).
+- **Punkt 2:**
+  - Fokusrahmen fehlen für den Favoritstern, die Roll20-Knöpfe „Add“ und „Modify“ (`.repcontrol_add`/`.repcontrol_edit`) und den Notiz-Pfeil bei Fertigkeiten.
+  - Tab-Reihenfolge: Das Zahnrad je Tabelle/Zeile soll **nach** dem goldenen Würfel kommen. Dafür die DOM-Reihenfolge ändern; `tabindex` ist nur Notlösung, falls Roll20 ihn zulässt.
+- **Punkt 3:** Charaktername-Feld im Kopf an die Höhe der anderen Felder angleichen.
+- **Punkt 7:** Screenreader-Punkte in der Checkliste als „später“ markieren, nicht entfernen.
+- **Punkt 8:** Das schreibgeschützte Kapitel-Feld bekommt eine Unterlinie, die sich von editierbaren Feldern unterscheidet (z. B. gestrichelt oder in Text-light-Farbe). Checkliste anpassen; dort steht bisher „schreibgeschützt ohne Unterlinie“.
