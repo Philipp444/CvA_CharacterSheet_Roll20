@@ -69,8 +69,9 @@ mixin talentSlot(s)
         +action({name:'grundzauber_hinzufuegen', title:'Grundzauber hinzufügen', class:'tl-knopf', trigger:{triggeredFuncs:['grundzauberHinzufuegen']}})(aria-label='Grundzauber hinzufügen') Grundzauber hinzufügen
       +fieldset({name:'grundzauber', trigger:favoritQuelle()})
         .gz
-          //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon) blendet die Kosten ein
-          +checkbox({name:'optionen', value:1, class:'gz-opt-box'})(title='Kosten anzeigen' aria-label='Kosten anzeigen')
+          //- Versteckter Spiegel von `optionen` vorne: CSS-Hook fuer .gz-optionen (Kosten).
+          //- Die fokussierbare Checkbox sitzt im Zahnrad hinter dem goldenen Wuerfel (Tab-Reihenfolge).
+          +hidden({name:'optionen', value:0, class:'gz-opt-wert'})
           .mg.gz-karte
             .mg-reihe
               .mg-z.mg-name
@@ -91,9 +92,10 @@ mixin talentSlot(s)
                 .mg-l W
                 +wFeld()
               .mg-z.mg-werk
-                span.gz-zahnrad
-                  span.ikon.ikon-gear(aria-hidden='true')
                 +wuerfelKnoepfe({name:'grundzauber', beschriftung:'Grundzauber'})
+                span.gz-zahnrad
+                  +checkbox({name:'optionen', value:1, class:'gz-opt-box'})(title='Kosten anzeigen' aria-label='Kosten anzeigen')
+                  span.ikon.ikon-gear(aria-hidden='true')
             .gz-optionen
               span.mg-l Kosten
               +kostenFelder()

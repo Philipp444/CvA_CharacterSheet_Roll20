@@ -211,39 +211,41 @@
     flex: 0 0 80px;
   }
 
-  // Letzte Spalte: Zahnrad oben (Kopfzeile), Wuerfel darunter
+  // Letzte Spalte: Wuerfel, rechts daneben das Zahnrad (gleiche Reihenfolge wie beim Tabben)
   .gz-karte .mg-werk {
-    flex: 0 0 56px;
-    flex-direction: column;
+    flex: 0 0 68px;
+    flex-direction: row;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 4px;
   }
 
-  // Zahnrad-Schalter liegt ueber dem Zahnrad-Icon der letzten Zelle
-  .gz-opt-box {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 1;
-    width: 56px !important;
-    height: 22px !important;
-    @include b.durchsichtiger-schalter;
-    cursor: pointer;
-  }
-
+  // Zahnrad-Schalter ueberdeckt nur das Zahnrad-Icon
   .gz-zahnrad {
-    display: block;
-    width: 100%;
+    position: relative;
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
 
     .ikon {
       display: block;
       width: 16px;
       height: 16px;
-      margin: 2px auto 4px;
     }
   }
 
-  .gz-opt-box:checked ~ .gz-karte .gz-zahnrad {
+  .gz-zahnrad > .gz-opt-box {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0;
+    @include b.durchsichtiger-schalter;
+    cursor: pointer;
+  }
+
+  .gz-zahnrad > .gz-opt-box:checked + .ikon {
     color: var(--cva-secondary);
   }
 
@@ -259,7 +261,7 @@
     }
   }
 
-  .gz-opt-box:checked ~ .gz-karte .gz-optionen {
+  .gz-opt-wert[value='1'] ~ .gz-karte .gz-optionen {
     display: flex;
   }
 

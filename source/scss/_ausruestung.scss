@@ -164,13 +164,13 @@
     border-bottom: 1px solid var(--cva-surface);
   }
 
-  // Zahnrad: Icon in der Werkzeug-Zelle; die echte Checkbox (.wz-opt-box) liegt absolut darueber
-  // feste Zeilenhoehe: Zahnrad (in der letzten Zelle, vertikal zentriert) und Checkbox-Ueberlagerung decken sich immer
+  // Zahnrad: Icon in der Werkzeug-Zelle; die echte Checkbox (.wz-opt-box) liegt absolut darueber (nur ueber dem Icon)
   .wz-wert {
     height: 28px;
   }
 
   .wz-zahnrad {
+    position: relative;
     display: inline-flex;
     width: 16px;
     height: 16px;
@@ -189,20 +189,18 @@
     padding-right: 6px;
   }
 
-  // Ueberlagerung = gesamte Hoehe der ersten Zeile am rechten Rand (deckt das Zahnrad unabhaengig von dessen Mass ab)
-  .wz-zeile > .wz-opt-box {
+  .wz-zahnrad > .wz-opt-box {
     position: absolute;
-    top: 0;
-    right: 0;
+    inset: 0;
     z-index: 2;
-    width: 28px;
-    height: 28px;
+    width: 100% !important;
+    height: 100% !important;
     margin: 0;
     @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
-  .wz-zeile > .wz-opt-box:checked ~ .wz-sichtbar .wz-zahnrad .ikon {
+  .wz-zahnrad > .wz-opt-box:checked + .ikon {
     opacity: 1;
   }
 
@@ -215,7 +213,7 @@
     font-size: 14px;
   }
 
-  .wz-zeile > .wz-opt-box:checked ~ .wz-optionen {
+  .wz-zeile > .wz-opt-wert[value='1'] ~ .wz-optionen {
     display: flex;
   }
 

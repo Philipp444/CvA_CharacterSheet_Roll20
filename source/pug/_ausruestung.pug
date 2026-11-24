@@ -19,8 +19,9 @@
           .wz-z.wz-werk
         +fieldset({name:'waffen', trigger:favoritQuelle()})
           .wz-zeile
-            //- Zahnrad-Schalter: Checkbox VOR .wz-optionen (Geschwister-Selektor ~, kein :has noetig)
-            +checkbox({name:'optionen', value:1, class:'wz-opt-box'})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
+            //- Versteckter Spiegel von `optionen` vorne: CSS-Hook fuer .wz-optionen (Geschwister-Selektor ~, kein :has noetig).
+            //- Die fokussierbare Checkbox sitzt im Zahnrad hinter dem goldenen Wuerfel (Tab-Reihenfolge); Roll20 haelt beide synchron.
+            +hidden({name:'optionen', value:0, class:'wz-opt-wert'})
             .wz-sichtbar
               .wz.wz-wert
                 .wz-z.wz-name
@@ -44,8 +45,9 @@
                   +wFeld()
                 .wz-z.wz-werk
                   +wuerfelKnoepfe({name:'waffe', beschriftung:'Waffe'})
-                  //- Zahnrad-Icon (die Checkbox liegt ueber der Zeile, siehe oben)
+                  //- Zahnrad: Checkbox direkt hinter dem goldenen Wuerfel, ueberdeckt nur das Icon
                   span.wz-zahnrad
+                    +checkbox({name:'optionen', value:1, class:'wz-opt-box'})(title='Fertigkeit und Erprobt anzeigen' aria-label='Fertigkeit und Erprobt anzeigen')
                     span.ikon.ikon-gear(aria-hidden='true')
             .wz-optionen
               label.wz-opt

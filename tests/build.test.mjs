@@ -38,7 +38,9 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt dasselbe Attribut in mehreren Inputs).
 // Eintraege stehen hier nur mit Begruendung:
 // ap_max/cp_max (Feedback 6): Zahlenfeld + versteckter Spiegel desselben Attributs als CSS-Hook fuer die Kaestchen.
-const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max'];
+// optionen (Feedback-Runde 2, Punkt 2): Waffen/Standardzauber/Grundzauber haben vorne einen versteckten Spiegel als
+// CSS-Hook (`[value='1'] ~ ...`), die fokussierbare Checkbox sitzt hinter dem goldenen Wuerfel (Tab-Reihenfolge).
+const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen'];
 
 // Die 18 Talent-Slots eines Baums
 const SLOTS = [];
@@ -1328,6 +1330,58 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
     expect(cb.getAttribute('tabindex')).not.toBe('-1');
     expect(parseFloat(cs.width)).toBeGreaterThanOrEqual(14);
     expect(parseFloat(cs.height)).toBeGreaterThanOrEqual(14);
+  });
+});
+
+describe('Zahnrad nach goldenem Würfel (Feedback-Runde 2, Punkt 2)', () => {
+  const ZEILEN = [
+    ['.wz-zeile', 'wz', '.wz-optionen'],
+    ['.sz-zeile', 'sz', '.sz-optionen'],
+    ['.gz', 'gz', '.gz-optionen'],
+  ];
+
+  for (const [zeilenSel, x, optSel] of ZEILEN) {
+    test(`${x}: Zahnrad kommt in der Tab-Reihenfolge direkt nach dem goldenen Würfel`, () => {
+      const { document } = roll20Dom();
+      const zeile = document.querySelector(`.repitem ${zeilenSel}`);
+      expect(zeile).not.toBeNull();
+      const fokus = [...zeile.querySelectorAll('input:not([type=hidden]), select, textarea, button')];
+      const gold = fokus.indexOf(zeile.querySelector('.wuerfel-gold'));
+      const zahn = fokus.indexOf(zeile.querySelector(`.${x}-opt-box`));
+      expect(gold).toBeGreaterThanOrEqual(0);
+      expect(zahn).toBe(gold + 1);
+    });
+
+    test(`${x}: versteckter Spiegel steuert die Optionen`, () => {
+      const { window, document } = roll20Dom();
+      const zeile = document.querySelector(`.repitem ${zeilenSel}`);
+      const spiegel = zeile.querySelector(`.${x}-opt-wert`);
+      expect(spiegel).not.toBeNull();
+      expect(spiegel.matches('input[type="hidden"][name="attr_optionen"]')).toBe(true);
+      expect(spiegel.getAttribute('value')).toBe('0');
+      const opt = zeile.querySelector(optSel);
+      expect(window.getComputedStyle(opt).display).toBe('none');
+      spiegel.setAttribute('value', '1');
+      expect(window.getComputedStyle(opt).display).not.toBe('none');
+    });
+
+    test(`${x}: Zahnrad-Checkbox überdeckt nur ihr Icon`, () => {
+      const { window, document } = roll20Dom();
+      const zeile = document.querySelector(`.repitem ${zeilenSel}`);
+      const cb = zeile.querySelector(`.${x}-opt-box`);
+      expect(cb.parentElement.classList.contains(`${x}-zahnrad`)).toBe(true);
+      expect(window.getComputedStyle(cb).position).toBe('absolute');
+      expect(window.getComputedStyle(cb.parentElement).position).toBe('relative');
+    });
+  }
+
+  test('angehakt färbt die Checkbox das Icon (nicht mehr über Geschwister der Zeile)', () => {
+    const c = lies('cva.css');
+    for (const x of ['wz', 'sz', 'gz']) {
+      expect(c, x).toMatch(new RegExp(String.raw`\.${x}-opt-box:checked \+ \.ikon`));
+      expect(c, x).toMatch(new RegExp(String.raw`\.${x}-opt-wert\[value=['"]?1['"]?\] ~`));
+      expect(c, x).not.toMatch(new RegExp(String.raw`\.${x}-opt-box:checked ~`));
+    }
   });
 });
 

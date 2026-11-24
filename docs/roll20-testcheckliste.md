@@ -66,6 +66,7 @@ Diese Punkte sind in den Tests nachgestellt, aber nur in Roll20 endgültig prüf
 - [x] Titel "Waffen:", "Rüstung:", "Magische Gegenstände:", "Verbrauchsgegenstände:", "Geld:" im Ausrüstungs-Tab sowie "Volksmerkmal:", "Gaben:", "Kulturmerkmal:" im Gaben-Tab sehen aus wie im Kampf-Tab.
 - [ ] Abstand zwischen Charaktername und der Zeile Spezies/Beruf/Kultur ist größer; Gaben-Liste hat oben Abstand zum Rand, der obere Rand ist geschlossen (Jannick). Falls die Stelle falsch geraten ist, melden.
 - [ ] Mit Tab durch den Bogen: jeder Icon-Schalter (Stern, Totenkopf/Hammer/Buch, Zahnräder, Pfeile, Add, Modify) zeigt ein goldenes Rechteck um seine Klickfläche; angehakte Icons zeigen kein Kästchen und keinen Haken. (Ursache der Runde-2-Rückmeldung: Der Rahmen saß auf dem Icon, und die Icon-Maske schnitt ihn ab; die Checkboxen sind jetzt durchsichtig statt unsichtbar.) Das Zahnrad der Standardzauber (Kampf-Tab) ist per Tab erreichbar, Leertaste klappt Fertigkeit/Beschreibung auf.
+- [ ] **Zahnrad nach dem goldenen Würfel (Waffen, Standardzauber, Grundzauber):** Per Tab kommt nach dem goldenen Würfel das Zahnrad (goldener Fokusrahmen); Leertaste klappt die Optionen auf und zu; nach Neuladen bleibt der Zustand. Grundzauber: Das Zahnrad steht jetzt rechts vom Würfel.
 
 ## Feedback-Runde 1: Regeln und Datenfelder (Task 4)
 

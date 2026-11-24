@@ -130,8 +130,9 @@ mixin ktWerte(beschriftung)
             span.ikon.ikon-gear(aria-hidden='true')
         +fieldset({name:'standardzauber'})
           .sz-zeile
-            //- Zahnrad-Schalter (liegt ueber dem Zahnrad-Icon) blendet Fertigkeit und Beschreibung ein
-            +checkbox({name:'optionen', value:1, class:'sz-opt-box'})(title='Fertigkeit und Beschreibung anzeigen' aria-label='Fertigkeit und Beschreibung anzeigen')
+            //- Versteckter Spiegel von `optionen` vorne: CSS-Hook fuer .sz-optionen (Fertigkeit und Beschreibung).
+            //- Die fokussierbare Checkbox sitzt im Zahnrad hinter dem goldenen Wuerfel (Tab-Reihenfolge).
+            +hidden({name:'optionen', value:0, class:'sz-opt-wert'})
             .sz.sz-wert
               .sz-z.sz-name
                 +text({name:'name'})(title='Name des Standardzaubers' aria-label='Name des Standardzaubers')
@@ -148,6 +149,7 @@ mixin ktWerte(beschriftung)
               .sz-z.sz-werk
                 +wuerfelKnoepfe({name:'standardzauber', beschriftung:'Standardzauber'})
                 span.sz-zahnrad
+                  +checkbox({name:'optionen', value:1, class:'sz-opt-box'})(title='Fertigkeit und Beschreibung anzeigen' aria-label='Fertigkeit und Beschreibung anzeigen')
                   span.ikon.ikon-gear(aria-hidden='true')
             .sz-optionen
               label.wz-opt

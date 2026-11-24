@@ -320,6 +320,7 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
 
   // Zahnrad: Icon in der Werkzeug-Zelle, die echte Checkbox liegt absolut darueber
   .sz-zahnrad {
+    position: relative;
     display: inline-flex;
     width: 16px;
     height: 16px;
@@ -332,19 +333,18 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
     }
   }
 
-  .sz-zeile > .sz-opt-box {
+  .sz-zahnrad > .sz-opt-box {
     position: absolute;
-    top: 6px;
-    right: 6px;
+    inset: 0;
     z-index: 2;
-    width: 16px;
-    height: 16px;
+    width: 100% !important;
+    height: 100% !important;
     margin: 0;
     @include b.durchsichtiger-schalter;
     cursor: pointer;
   }
 
-  .sz-zeile > .sz-opt-box:checked ~ .sz-wert .sz-zahnrad .ikon {
+  .sz-zahnrad > .sz-opt-box:checked + .ikon {
     opacity: 1;
   }
 
@@ -362,7 +362,7 @@ $spiegel: repeating_favwaffen, repeating_favtalente, repeating_favverbrauch, rep
     }
   }
 
-  .sz-zeile > .sz-opt-box:checked ~ .sz-optionen {
+  .sz-zeile > .sz-opt-wert[value='1'] ~ .sz-optionen {
     display: flex;
   }
 }
