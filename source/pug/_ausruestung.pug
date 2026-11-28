@@ -14,7 +14,7 @@
           .wz-z RW
           .wz-z GK
           .wz-z KX
-          .wz-z.wz-mod Modifikatoren
+          .wz-z.wz-mod Merkmale
           .wz-z W
           .wz-z.wz-werk
         +fieldset({name:'waffen', trigger:favoritQuelle()})
@@ -40,7 +40,7 @@
                 .wz-z
                   +text({name:'kx'})(title='Komplexität (KX)' aria-label='Komplexität (KX)')
                 .wz-z.wz-mod
-                  +text({name:'modifikatoren'})(title='Modifikatoren' aria-label='Modifikatoren')
+                  +text({name:'modifikatoren'})(title='Merkmale' aria-label='Merkmale')
                 .wz-z
                   +wFeld()
                 .wz-z.wz-werk
@@ -54,7 +54,7 @@
                 span Fertigkeit
                 +fertigkeitWahl()
               label.wz-opt
-                +checkbox({name:'erprobt', value:1})(title='Erprobt' aria-label='Erprobt')
+                +checkbox({name:'erprobt', value:1, checked:''})(title='Erprobt' aria-label='Erprobt')
                 span Erprobt
 
     //- Ruestung (fest, vier Zonen)

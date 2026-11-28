@@ -70,7 +70,7 @@ mixin ktWerte(beschriftung)
           .wz-z RW
           .wz-z GK
           .wz-z KX
-          .wz-z.wz-mod Modifikatoren
+          .wz-z.wz-mod Merkmale
           .wz-z W
           .wz-z.wz-werk
         +fieldset({name:'favwaffen'})
@@ -92,7 +92,7 @@ mixin ktWerte(beschriftung)
             .wz-z
               +spiegelFeld('kx', 'Komplexität (KX)')
             .wz-z.wz-mod
-              +spiegelFeld('modifikatoren', 'Modifikatoren')
+              +spiegelFeld('modifikatoren', 'Merkmale')
             .wz-z
               +spiegelFeld('w', 'W (Gesamtwert der Fertigkeit)')
             .wz-z.wz-werk
@@ -127,7 +127,6 @@ mixin ktWerte(beschriftung)
           .sz-z.sz-art Schadensart
           .sz-z W
           .sz-z.sz-werk
-            span.ikon.ikon-gear(aria-hidden='true')
         +fieldset({name:'standardzauber'})
           .sz-zeile
             //- Versteckter Spiegel von `optionen` vorne: CSS-Hook fuer .sz-optionen (Fertigkeit und Beschreibung).

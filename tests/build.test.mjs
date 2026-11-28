@@ -1802,3 +1802,44 @@ describe('Barrierefreiheit, Layout, Doku (Feedback 15-21)', () => {
     expect(check).toMatch(/Maus verfolgen/);
   });
 });
+
+describe('Feedback-Runde 3: kleine Bogenänderungen', () => {
+  test('Rast-Knopf mittig: Flex mit Zentrierung in beiden Achsen', () => {
+    const { window, document } = roll20Dom();
+    const knopf = document.querySelector('.kopf-rast-knopf');
+    expect(knopf).not.toBeNull();
+    const cs = window.getComputedStyle(knopf);
+    expect(cs.textAlign).toBe('center');
+    expect(cs.display).toBe('flex');
+    expect(cs.alignItems).toBe('center');
+    expect(cs.justifyContent).toBe('center');
+  });
+
+  test('Standardzauber-Kopf ohne Zahnrad, Zellenzahl unverändert', () => {
+    const { document } = roll20Dom();
+    const kopf = document.querySelector('.sz-kopf');
+    expect(kopf.querySelector('.ikon-gear')).toBeNull();
+    expect(kopf.querySelectorAll(':scope > .sz-z').length).toBe(7);
+  });
+
+  test('Waffen: Spalte heißt Merkmale (Ausrüstung und Kampf-Spiegel)', () => {
+    const { document } = roll20Dom();
+    for (const wurzel of ['.cva-ausruestung', '.cva-kampf']) {
+      const w = document.querySelector(wurzel);
+      const koepfe = [...w.querySelectorAll('.wz-z.wz-mod')].map((e) => e.textContent.trim());
+      expect(koepfe).toContain('Merkmale');
+      expect(koepfe).not.toContain('Modifikatoren');
+      const feld = w.querySelector('input[name="attr_modifikatoren"]');
+      expect(feld.getAttribute('title')).toBe('Merkmale');
+      expect(feld.getAttribute('aria-label')).toBe('Merkmale');
+    }
+    const feld = document.querySelector('fieldset.repeating_waffen input[name="attr_modifikatoren"]');
+    expect(feld.getAttribute('title')).toBe('Merkmale');
+  });
+
+  test('Waffen standardmäßig erprobt', () => {
+    const { document } = roll20Dom();
+    const box = document.querySelector('fieldset.repeating_waffen input[name="attr_erprobt"]');
+    expect(box.hasAttribute('checked')).toBe(true);
+  });
+});

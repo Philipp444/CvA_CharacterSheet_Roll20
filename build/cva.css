@@ -1383,7 +1383,10 @@
   width: 56px;
 }
 .ui-dialog .tab-content .charsheet .kopf-rast-knopf {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   width: 100%;
   padding: 4px;
   border: 0;
