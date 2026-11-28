@@ -74,6 +74,7 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
     flex-wrap: wrap;
     justify-content: center;
     margin-top: 10px;
+    row-gap: 10px;
   }
   @include regel('.cva-roll__reihe .cva-roll__box') { margin: 0 5px; }
   @include regel('.cva-roll__zahl') {

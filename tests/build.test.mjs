@@ -306,6 +306,16 @@ describe('Roll-Template', () => {
     expect(reihe.querySelector('.cva-roll__erfolge')).not.toBeNull();
     expect(reihe.querySelectorAll('.cva-roll__schaden-box').length).toBe(1);
   });
+  test('Reihe: nur innerhalb von {{#erfolge}} (keine leere Zeile bei Nachrichten ohne Wurf)', () => {
+    const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML;
+    // chatDom entfernt {{...}} und kann das nicht zeigen, daher am rohen Template
+    expect(rt.split('{{#erfolge}}').length - 1).toBe(1);
+    expect(rt.split('{{/erfolge}}').length - 1).toBe(1);
+    const aussen = rt.replace(/\{\{#erfolge\}\}[\s\S]*?\{\{\/erfolge\}\}/g, '');
+    expect(aussen).not.toContain('cva-roll__reihe');
+    const innen = rt.match(/\{\{#erfolge\}\}([\s\S]*?)\{\{\/erfolge\}\}/)[1];
+    expect(innen).toContain('cva-roll__reihe');
+  });
   test('KX heißt "Komplexität (KX)" (Ausrüstung und Kampf-Spiegel)', () => {
     const kx = [...doc().querySelectorAll('[name="attr_kx"]')];
     expect(kx.length).toBe(2);
@@ -400,6 +410,8 @@ describe('Roll-Template', () => {
   // praefix: true = Roll20 setzt vor jede Template-Klasse sheet- (Legacy), false = Klassen bleiben unveraendert.
   const ZUSATZ = { erfolge: 'fullcrit', wuerfel_erfolg: 'importantroll', wuerfel_rest: 'fullfail', schaden: '' };
   const chatDom = (werte, { praefix }) => {
+    // {{#schaden}}-Block bleibt nur, wenn das Feld gesetzt ist; sonstige {{...}} fallen weg
+    // ({{#erfolge}} wird nicht ausgewertet, die Reihe ist hier immer da: der Test dazu prueft das rohe Template)
     const roh = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML
       .replace(/\{\{#schaden\}\}[\s\S]*?\{\{\/schaden\}\}/g, (m) => ('schaden' in werte ? m : ''))
       .replace(/\{\{computed::(\w+)\}\}/g, (_, f) => `<span class="inlinerollresult showtip ${ZUSATZ[f] ?? ''}">${werte[f] ?? '1'}</span>`)

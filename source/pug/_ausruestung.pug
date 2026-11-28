@@ -71,7 +71,7 @@
           .rz-z.rz-pfeil
         each zone in [['kopf','Kopf','6'],['torso','Torso','4-5'],['arme','Arme','2-3'],['beine','Beine','1']]
           .rz-zeile
-            //- Versteckter Spiegel vorne (CSS-Hook fuer Beschreibung); die echte Checkbox sitzt als letztes Element der Zeile
+            //- Versteckter Spiegel vorne (CSS-Hook fuer Beschreibung); die echte Checkbox sitzt als letztes Element der `.rz`-Tabellenzeile (die Beschreibung folgt danach)
             //- beim Pfeil, damit der Pfeil in der Tab-Reihenfolge nach Kategorie kommt (wie das Waffen-Zahnrad)
             +hidden({name:'ruestung_' + zone[0] + '_offen', value:0, class:'rz-offen-wert'})
             .rz

@@ -49,6 +49,7 @@
   flex-wrap: wrap;
   justify-content: center;
   margin-top: 10px;
+  row-gap: 10px;
 }
 .sheet-rolltemplate-cva .cva-roll__reihe .cva-roll__box, .sheet-rolltemplate-cva .sheet-cva-roll__reihe .sheet-cva-roll__box {
   margin: 0 5px;

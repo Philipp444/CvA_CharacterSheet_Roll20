@@ -6079,18 +6079,18 @@
     <div class="cva-roll__name">{{name}}</div>{{/name}}{{#fertigkeit}}
     <div class="cva-roll__fertigkeit">{{fertigkeit}}</div>{{/fertigkeit}}{{#info}}
     <div class="cva-roll__info">{{info}}</div>{{/info}}{{#warnung}}
-    <div class="cva-roll__warnung">{{warnung}}</div>{{/warnung}}
-    <div class="cva-roll__reihe">{{#erfolge}}
+    <div class="cva-roll__warnung">{{warnung}}</div>{{/warnung}}{{#erfolge}}
+    <div class="cva-roll__reihe">
       <div class="cva-roll__box cva-roll__erfolge">
         <div class="cva-roll__zahl">{{computed::erfolge}}</div>
         <div class="cva-roll__wort">{{#rollBetween() computed::erfolge 1 1}}Erfolg{{/rollBetween() computed::erfolge 1 1}}{{#^rollBetween() computed::erfolge 1 1}}Erfolge{{/^rollBetween() computed::erfolge 1 1}}
         </div>
-      </div>{{/erfolge}}{{#schaden}}{{#rollGreater() computed::schaden 0}}
+      </div>{{#schaden}}{{#rollGreater() computed::schaden 0}}
       <div class="cva-roll__box cva-roll__schaden-box">
         <div class="cva-roll__zahl"><span class="cva-roll__schaden">{{computed::schaden}}</span></div>
         <div class="cva-roll__wort">Schaden</div>
       </div>{{/rollGreater() computed::schaden 0}}{{/schaden}}
-    </div>{{#wuerfel_erfolg}}
+    </div>{{/erfolge}}{{#wuerfel_erfolg}}
     <div class="cva-roll__box cva-roll__wuerfel"><span class="cva-roll__wuerfel-erfolg">{{computed::wuerfel_erfolg}}</span><span class="cva-roll__wuerfel-rest">{{computed::wuerfel_rest}}</span></div>{{/wuerfel_erfolg}}{{#sg}}
     <div class="cva-roll__zeile">Schwierigkeitsgrad: {{sg}}</div>{{/sg}}{{#ausgezeichnet_ab}}
     <div class="cva-roll__zeile">Ausgezeichnet ab {{ausgezeichnet_ab}} Erfolgen</div>{{/ausgezeichnet_ab}}{{#rollGreater() computed::ausgezeichnet 0}}
