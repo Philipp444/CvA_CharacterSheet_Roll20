@@ -71,8 +71,9 @@
           .rz-z.rz-pfeil
         each zone in [['kopf','Kopf','6'],['torso','Torso','4-5'],['arme','Arme','2-3'],['beine','Beine','1']]
           .rz-zeile
-            +checkbox({name:'ruestung_' + zone[0] + '_offen', value:1, class:'rz-offen'})(title='Beschreibung ' + zone[1] + ' aufklappen' aria-label='Beschreibung ' + zone[1] + ' aufklappen')
-            span.ikon.ikon-arrow(aria-hidden='true')
+            //- Versteckter Spiegel vorne (CSS-Hook fuer Beschreibung); die echte Checkbox sitzt als letztes Element der Zeile
+            //- beim Pfeil, damit der Pfeil in der Tab-Reihenfolge nach Kategorie kommt (wie das Waffen-Zahnrad)
+            +hidden({name:'ruestung_' + zone[0] + '_offen', value:0, class:'rz-offen-wert'})
             .rz
               .rz-z.rz-zone= zone[1]
               .rz-z.rz-wurf= zone[2]
@@ -88,6 +89,9 @@
                   +option({value:'mittel'}) Mittel
                   +option({value:'schwer'}) Schwer
               .rz-z.rz-pfeil
+                span.rz-pfeil-feld
+                  +checkbox({name:'ruestung_' + zone[0] + '_offen', value:1, class:'rz-offen'})(title='Beschreibung ' + zone[1] + ' aufklappen' aria-label='Beschreibung ' + zone[1] + ' aufklappen')
+                  span.ikon.ikon-arrow(aria-hidden='true')
             //- Aufgeklappt: Beschreibung + Krit und Notiz je Zone (Feedback 8), gespiegelt in die Kopf-Tabelle
             .rz-beschr
               +text({name:'ruestung_' + zone[0] + '_beschreibung'})(title='Beschreibung ' + zone[1] aria-label='Beschreibung ' + zone[1] placeholder='Beschreibung')

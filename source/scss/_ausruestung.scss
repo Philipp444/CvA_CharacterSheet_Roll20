@@ -347,11 +347,12 @@
     font-weight: 400;
   }
 
-  // Aufklapp-Pfeil: Checkbox (unsichtbar) + Icon; zu = rechts, offen = unten
-  .rz-zeile > input[type='checkbox'],
+  // Aufklapp-Pfeil Verbrauchsgegenstaende: Checkbox (unsichtbar) + Icon; zu = rechts, offen = unten
   .vz-zeile > input[type='checkbox'] {
     position: absolute;
     z-index: 2;
+    top: 2px;
+    left: 0;
     width: 24px;
     height: 24px;
     margin: 0;
@@ -359,19 +360,10 @@
     cursor: pointer;
   }
 
-  .rz-zeile > input[type='checkbox'] {
-    top: 2px;
-    right: 2px;
-  }
-
-  .vz-zeile > input[type='checkbox'] {
-    top: 2px;
-    left: 0;
-  }
-
-  .rz-zeile > .ikon,
   .vz-zeile > .ikon {
     position: absolute;
+    top: 2px;
+    left: 0;
     width: 24px;
     height: 24px;
     color: var(--cva-surface);
@@ -379,23 +371,54 @@
     transform: rotate(-90deg);
   }
 
-  .rz-zeile > .ikon {
-    top: 2px;
-    right: 2px;
-  }
-
-  .vz-zeile > .ikon {
-    top: 2px;
-    left: 0;
-  }
-
-  .rz-zeile > input:checked + .ikon,
   .vz-zeile > input:checked + .ikon {
     transform: none;
   }
 
-  .rz-zeile > input:checked ~ .rz-beschr,
   .vz-zeile > input:checked ~ .vz-beschr {
+    display: block;
+  }
+
+  // Aufklapp-Pfeil Ruestung: Icon in der Pfeil-Zelle; die echte Checkbox (.rz-offen) liegt absolut darueber und steht
+  // in der Tab-Reihenfolge hinten, der versteckte Spiegel (.rz-offen-wert) vorne steuert die Beschreibung
+  .rz-pfeil {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .rz-pfeil-feld {
+    position: relative;
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+
+    .ikon {
+      width: 24px;
+      height: 24px;
+      color: var(--cva-surface);
+      pointer-events: none;
+      transform: rotate(-90deg);
+    }
+  }
+
+  .rz-pfeil-feld > .rz-offen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0;
+    @include b.durchsichtiger-schalter;
+    cursor: pointer;
+  }
+
+  .rz-pfeil-feld > .rz-offen:checked + .ikon {
+    transform: none;
+  }
+
+  .rz-zeile > .rz-offen-wert[value='1'] ~ .rz-beschr {
     display: block;
   }
 

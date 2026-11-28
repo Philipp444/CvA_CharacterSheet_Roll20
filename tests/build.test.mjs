@@ -42,7 +42,10 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // ap_max/cp_max (Feedback 6): Zahlenfeld + versteckter Spiegel desselben Attributs als CSS-Hook fuer die Kaestchen.
 // optionen (Feedback-Runde 2, Punkt 2): Waffen/Standardzauber/Grundzauber haben vorne einen versteckten Spiegel als
 // CSS-Hook (`[value='1'] ~ ...`), die fokussierbare Checkbox sitzt hinter dem goldenen Wuerfel (Tab-Reihenfolge).
-const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen'];
+// ruestung_<zone>_offen (Feedback-Runde 3): wie optionen, globale Attribute der vier Ruestungszonen: versteckter
+// Spiegel vorne (CSS-Hook), fokussierbare Pfeil-Checkbox am Zeilenende (Tab-Reihenfolge: Pfeil nach Kategorie).
+const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen',
+  'attr_ruestung_kopf_offen', 'attr_ruestung_torso_offen', 'attr_ruestung_arme_offen', 'attr_ruestung_beine_offen'];
 
 // Die 18 Talent-Slots eines Baums
 const SLOTS = [];
@@ -1434,6 +1437,55 @@ describe('Zahnrad nach goldenem Würfel (Feedback-Runde 2, Punkt 2)', () => {
       expect(c, x).toMatch(new RegExp(String.raw`\.${x}-opt-wert\[value=['"]?1['"]?\] ~`));
       expect(c, x).not.toMatch(new RegExp(String.raw`\.${x}-opt-box:checked ~`));
     }
+  });
+});
+
+describe('Rüstungs-Pfeil zuletzt (Feedback-Runde 3)', () => {
+  for (const z of ['kopf', 'torso', 'arme', 'beine']) {
+    const zeile = (document) => [...document.querySelectorAll('.rz-zeile')]
+      .find((r) => r.querySelector('[name="attr_ruestung_' + z + '_offen"]'));
+
+    test(z + ': Pfeil kommt in der Tab-Reihenfolge zuletzt', () => {
+      const { document } = roll20Dom();
+      const r = zeile(document);
+      expect(r).toBeTruthy();
+      // Tabellenzeile (.rz): ohne den Beschreibungsbereich, der danach folgt
+      const fokus = [...r.querySelector('.rz').querySelectorAll('input:not([type=hidden]), select, textarea, button')];
+      expect(fokus.at(-1).classList.contains('rz-offen')).toBe(true);
+      expect(fokus.at(-2).tagName).toBe('SELECT');
+      const alle = [...r.querySelectorAll('input:not([type=hidden]), select, textarea, button')];
+      expect(alle.indexOf(r.querySelector('.rz-offen'))).toBeGreaterThan(alle.indexOf(r.querySelector('select')));
+    });
+
+    test(z + ': Spiegel steuert die Beschreibung', () => {
+      const { window, document } = roll20Dom();
+      const r = zeile(document);
+      const spiegel = r.querySelector('.rz-offen-wert');
+      expect(spiegel).not.toBeNull();
+      expect(spiegel.matches('input[type="hidden"][name="attr_ruestung_' + z + '_offen"]')).toBe(true);
+      expect(spiegel.getAttribute('value')).toBe('0');
+      const beschr = r.querySelector('.rz-beschr');
+      expect(window.getComputedStyle(beschr).display).toBe('none');
+      spiegel.setAttribute('value', '1');
+      expect(window.getComputedStyle(beschr).display).not.toBe('none');
+    });
+
+    test(z + ': Checkbox überlagert nur den Pfeil', () => {
+      const { window, document } = roll20Dom();
+      const r = zeile(document);
+      const cb = r.querySelector('.rz-offen');
+      expect(cb.parentElement).toBe(r.querySelector('.ikon-arrow').parentElement);
+      expect(window.getComputedStyle(cb.parentElement).position).toBe('relative');
+      expect(window.getComputedStyle(cb).position).toBe('absolute');
+    });
+  }
+
+  test('Pfeil-Zustand hängt an der Checkbox, Beschreibung am Spiegel; Verbrauchsgegenstände unverändert', () => {
+    const c = lies('cva.css');
+    expect(c).toMatch(/\.rz-offen:checked \+ \.ikon/);
+    expect(c).toMatch(/\.rz-offen-wert\[value=['"]?1['"]?\] ~ \.rz-beschr/);
+    expect(c).not.toMatch(/\.rz-zeile > input:checked/);
+    expect(c).toMatch(/\.vz-zeile > input:checked ~ \.vz-beschr/);
   });
 });
 
