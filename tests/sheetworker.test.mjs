@@ -206,6 +206,21 @@ describe('Sheetworker-Rauchtest', () => {
     expect(b.log.finishRoll[0].computed.schaden).toBe(7);
   });
 
+  test('Waffe ohne gespeichertes erprobt: gilt als erprobt (HTML-Standard), 4 Sechser sind ausgezeichnet', async () => {
+    const b = bogenLaden({
+      attrs: {
+        athletik_fw: '2', staerke: '1',
+        'repeating_waffen_-Nw1_name': 'Großschwert', 'repeating_waffen_-Nw1_fertigkeit': 'athletik',
+        'repeating_waffen_-Nw1_gs': '3',
+      },
+      wuerfel: [6, 6, 6, 6],
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    await klick(b, 'repeating_waffen_-Nw1_waffe-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 4, ausgezeichnet: 1 });
+  });
+
   test('Talisman: Kosten werden vor dem Wurf abgebucht', async () => {
     const b = bogenLaden({
       attrs: {
