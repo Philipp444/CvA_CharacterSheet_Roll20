@@ -234,7 +234,7 @@ describe('Build', () => {
       expect(ohne).toEqual([]);
     });
 
-    test('Icons sind CSS-Masken-Spans (kein Inline-SVG, kein img)', () => {
+    test('Icons sind leere Spans mit Hintergrundbild (kein Inline-SVG, kein img)', () => {
       const tab = doc().querySelector('.cva-fertigkeiten');
       expect(tab).not.toBeNull();
       expect(tab.querySelectorAll('span.ikon[aria-hidden="true"]').length).toBeGreaterThan(36 * 3);
@@ -743,18 +743,22 @@ describe('Icons als Bilddateien (Fix-Runde Task 9, Feedback-Runde 2)', () => {
     expect(stern.querySelector('.ikon-star-empty')).not.toBeNull();
     expect(stern.querySelector('.ikon-star')).not.toBeNull();
   });
-  // Feedback-Runde 2: keine Masken mit data:-URI mehr, sondern Bilddateien je Farbe (hell/gold) von BILD_BASIS
-  test('cva.css definiert jedes Icon einmal mit heller und goldener Bilddatei', () => {
+  // Feedback-Runde 2: keine Masken mit data:-URI mehr, sondern Bilddateien je Farbe (hell/gold) von BILD_BASIS.
+  // Adressen stehen direkt in background-image, nicht in CSS-Variablen (url() in Custom Properties ist in Roll20 ungeprueft).
+  test('cva.css definiert jedes Icon mit heller und goldener Bilddatei, direkt in background-image', () => {
     const css = lies('cva.css');
+    const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
     for (const n of ICONS) {
-      const regel = css.match(new RegExp(String.raw`\.ikon-${n}\s*\{[^}]*\}`));
-      expect(regel, n).not.toBeNull();
-      expect(regel[0], n).toContain(`--ikon-hell: url("${bildUrl(`${n}-hell.svg`)}")`);
-      expect(regel[0], n).toContain(`--ikon-gold: url("${bildUrl(`${n}-gold.svg`)}")`);
+      const hell = regeln.find((r) => r.sel.endsWith(`.ikon-${n}`) && !r.sel.includes(','));
+      expect(hell, n).toBeDefined();
+      expect(hell.body, n).toContain(`background-image: url("${bildUrl(`${n}-hell.svg`)}")`);
+      const gold = regeln.find((r) => r.sel.split(',').some((t) => t.trim().endsWith(`.wuerfel-gold .ikon-${n}`)));
+      expect(gold, `${n} gold`).toBeDefined();
+      expect(gold.body, `${n} gold`).toContain(`background-image: url("${bildUrl(`${n}-gold.svg`)}")`);
     }
-    expect(css).toMatch(/\.ikon\s*\{[^}]*background-image:\s*var\(--ikon-hell\)/);
     expect(css).toMatch(/\.ikon\s*\{[^}]*background-size:\s*contain/);
     expect(css).not.toMatch(/mask-image/);
+    expect(css).not.toMatch(/--ikon-/);
   });
 
   test('Bilddateien: je Icon hell und gold in build/images, ohne currentColor, in der Bogenfarbe', () => {
@@ -789,7 +793,7 @@ describe('Icons als Bilddateien (Fix-Runde Task 9, Feedback-Runde 2)', () => {
       const cs = window.getComputedStyle(i);
       const istGold = farbe(cs.color) === 'rgb(214,154,24)';
       if (istGold) gold++;
-      // JSDOM loest var(--ikon-hell/gold) auf: geprueft wird der Dateiname der geladenen Bilddatei
+      // geprueft wird der Dateiname der geladenen Bilddatei
       expect(cs.backgroundImage, `${i.className} in ${i.parentElement.className} (Farbe ${cs.color})`)
         .toMatch(istGold ? /-gold\.svg\?v=/ : /-hell\.svg\?v=/);
     }
@@ -1343,7 +1347,7 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
     }
   });
 
-  test('kein Fokusrahmen auf maskierten Icons', () => {
+  test('kein Fokusrahmen auf Icons (Rahmen gehoert an die Klickflaeche)', () => {
     const c = css();
     const regeln = [...c.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
     let geprueft = 0;
@@ -1352,7 +1356,7 @@ describe('Gestaltung: Checkboxen, Kontrast, Felder, Titel, Fokus', () => {
       if (!m || /^(none|0)\b/.test(m[1].trim())) continue;
       geprueft++;
       for (const teil of sel.split(',')) {
-        expect(teil.trim(), 'Fokusrahmen auf Icon (Maske schneidet ihn ab)').not.toMatch(/\.ikon[\w-]*$/);
+        expect(teil.trim(), 'Fokusrahmen auf Icon statt auf der Klickflaeche').not.toMatch(/\.ikon[\w-]*$/);
       }
     }
     expect(geprueft).toBeGreaterThan(3);

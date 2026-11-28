@@ -1143,7 +1143,6 @@
   flex: 0 0 auto;
   width: 16px;
   height: 16px;
-  background-image: var(--ikon-hell);
   background-repeat: no-repeat;
   background-position: center;
   background-size: contain;
@@ -1153,65 +1152,74 @@
 .ui-dialog .tab-content .charsheet .ikon-arrow {
   width: 24px;
   height: 24px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/arrow-hell.svg?v=1e575e6b");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/arrow-gold.svg?v=155b1515");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/arrow-hell.svg?v=1e575e6b");
 }
 .ui-dialog .tab-content .charsheet .ikon-book {
   width: 12px;
   height: 12px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/book-hell.svg?v=db6a19d4");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/book-gold.svg?v=d4019da2");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/book-hell.svg?v=db6a19d4");
 }
 .ui-dialog .tab-content .charsheet .ikon-dice {
   width: 13px;
   height: 13px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/dice-hell.svg?v=da69a4cb");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/dice-gold.svg?v=b856b796");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/dice-hell.svg?v=da69a4cb");
 }
 .ui-dialog .tab-content .charsheet .ikon-gear {
   width: 15px;
   height: 15px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/gear-hell.svg?v=69ed2d86");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/gear-gold.svg?v=49bc4d15");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/gear-hell.svg?v=69ed2d86");
 }
 .ui-dialog .tab-content .charsheet .ikon-hammer {
   width: 12px;
   height: 12px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/hammer-hell.svg?v=a987a534");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/hammer-gold.svg?v=981606c7");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/hammer-hell.svg?v=a987a534");
 }
 .ui-dialog .tab-content .charsheet .ikon-plus {
   width: 16px;
   height: 16px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/plus-hell.svg?v=457ac0fe");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/plus-gold.svg?v=20abe0dc");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/plus-hell.svg?v=457ac0fe");
 }
 .ui-dialog .tab-content .charsheet .ikon-skull {
   width: 12px;
   height: 12px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/skull-hell.svg?v=d93865b8");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/skull-gold.svg?v=6607f34a");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/skull-hell.svg?v=d93865b8");
 }
 .ui-dialog .tab-content .charsheet .ikon-star-empty {
   width: 16px;
   height: 16px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-empty-hell.svg?v=8beb2647");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-empty-gold.svg?v=23fde878");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-empty-hell.svg?v=8beb2647");
 }
 .ui-dialog .tab-content .charsheet .ikon-star {
   width: 16px;
   height: 16px;
-  --ikon-hell: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-hell.svg?v=6fb8026a");
-  --ikon-gold: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-gold.svg?v=9e3d8a5b");
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-hell.svg?v=6fb8026a");
 }
-.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon,
-.ui-dialog .tab-content .charsheet .favorit-stern input:checked ~ .ikon-star,
-.ui-dialog .tab-content .charsheet .fav-entfernen .ikon,
-.ui-dialog .tab-content .charsheet .picker-knopf .ikon,
-.ui-dialog .tab-content .charsheet .artefakt-knopf .ikon,
-.ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon,
-.ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon {
-  background-image: var(--ikon-gold);
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-arrow, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-arrow, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-arrow, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-arrow, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-arrow, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-arrow {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/arrow-gold.svg?v=155b1515");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-book, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-book, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-book, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-book, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-book, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-book {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/book-gold.svg?v=d4019da2");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-dice, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-dice, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-dice, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-dice, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-dice, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-dice {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/dice-gold.svg?v=b856b796");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-gear, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-gear, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-gear, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-gear, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-gear, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-gear {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/gear-gold.svg?v=49bc4d15");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-hammer, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-hammer, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-hammer, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-hammer, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-hammer, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-hammer {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/hammer-gold.svg?v=981606c7");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-plus, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-plus, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-plus, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-plus, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-plus, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-plus {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/plus-gold.svg?v=20abe0dc");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-skull, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-skull, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-skull, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-skull, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-skull, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-skull {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/skull-gold.svg?v=6607f34a");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-star-empty, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-star-empty, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-star-empty, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-star-empty, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-star-empty, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-star-empty {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-empty-gold.svg?v=23fde878");
+}
+.ui-dialog .tab-content .charsheet .wuerfel-gold .ikon-star, .ui-dialog .tab-content .charsheet .fav-entfernen .ikon-star, .ui-dialog .tab-content .charsheet .picker-knopf .ikon-star, .ui-dialog .tab-content .charsheet .artefakt-knopf .ikon-star, .ui-dialog .tab-content .charsheet .gz-zahnrad > .gz-opt-box:checked + .ikon-star, .ui-dialog .tab-content .charsheet .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon-star, .ui-dialog .tab-content .charsheet .favorit-stern input:checked ~ .ikon-star {
+  background-image: url("https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/star-gold.svg?v=9e3d8a5b");
 }
 .ui-dialog .tab-content .charsheet .cva-kopf {
   display: flex;

@@ -224,4 +224,4 @@ Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); 
 - **Charakterbild**: entfernt (Feedback 11): Roll20 erlaubt keine Bildquelle aus einem Attribut. Eine früher eingetragene Bild-URL bleibt als Attribut gespeichert, wird aber nicht mehr angezeigt.
 - **Würfelreihe im Chat**: Die Einzelwürfel stehen immer sichtbar als Würfelzeichen unter dem Erfolge-Kasten (Frame `Roll-Template-Details`), nicht aufklappbar über das Dreieck: Roll20-Chatnachrichten können nichts auf- und zuklappen. Alle Kästen und Texte sind wie in den Frames weiß; Gold tragen nur die Erfolgswürfel.
 - **Fertigkeiten-Namensspalte**: Namen sind etwas kleiner (13 px), damit alle 36 bei 1280 px einzeilig bleiben.
-- **Icons**: als CSS-Masken eingebettet (SVG aus Figma), nicht als Bildelemente.
+- **Icons**: als Hintergrundbilder (SVG aus Figma, je hell und gold, von GitHub geladen), nicht als Bildelemente.

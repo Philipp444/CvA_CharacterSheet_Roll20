@@ -1,11 +1,26 @@
 // Icons als Hintergrundbilder (Feedback-Runde 2): je Icon eine helle und eine goldene SVG-Datei in build/images/,
 // per https geladen (Adressen aus dem Sass-Import 'cva-ikonen', erzeugt in k.config.mjs / scripts/bilder.mjs).
-// Keine data:-URIs und keine Masken: Roll20 verwirft sonst das ganze Roll-Template-CSS.
+// Keine data:-URIs und keine Masken: Roll20 verwirft sonst das ganze Roll-Template-CSS. Die Adressen stehen direkt in
+// background-image (keine CSS-Variablen: url() in Custom Properties ist in Roll20 ungeprueft).
 // Im HTML stehen nur leere Spans span.ikon.ikon-<name>. Standard ist die helle Datei; ueberall, wo ein Icon per
 // `color` gold wird, waehlt die Gold-Regel unten die goldene Datei (Test: "jedes Icon nutzt die Datei seiner
 // Textfarbe"). Gedimmte Zustaende bleiben ueber opacity.
+@use 'sass:list';
 @use 'sass:map';
 @use 'cva-ikonen' as daten;
+
+// Goldene Icons: genau die Stellen, die per `color: var(--cva-secondary)` gold werden (goldener Wuerfel, angehakter
+// Favorit, Stern "Favorit entfernen" im Kampf-Tab, Picker-/Artefakt-Zahnrad, angehakte Zahnraeder Grundzauber/Talentbaum).
+// $gold-stellen: Selektor-Teil vor dem Icon (gilt fuer jedes Icon); $gold-einzeln: nur fuer ein bestimmtes Icon.
+$gold-einzeln: ('star': '.favorit-stern input:checked ~ .ikon-star');
+$gold-stellen: (
+  '.wuerfel-gold',
+  '.fav-entfernen',
+  '.picker-knopf',
+  '.artefakt-knopf',
+  '.gz-zahnrad > .gz-opt-box:checked +',
+  '.tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad'
+);
 
 @mixin ikonen {
   .ikon {
@@ -13,7 +28,6 @@
     flex: 0 0 auto;
     width: 16px;
     height: 16px;
-    background-image: var(--ikon-hell);
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -25,21 +39,20 @@
     .ikon-#{$name} {
       width: map.get($ikon, 'b');
       height: map.get($ikon, 'h');
-      --ikon-hell: url("#{map.get($ikon, 'hell')}");
-      --ikon-gold: url("#{map.get($ikon, 'gold')}");
+      background-image: url("#{map.get($ikon, 'hell')}");
     }
   }
 
-  // Goldene Icons: genau die Stellen, die per `color: var(--cva-secondary)` gold werden
-  // (goldener Wuerfel, angehakter Favorit, Stern "Favorit entfernen" im Kampf-Tab, Picker-/Artefakt-Zahnrad,
-  // angehakte Zahnraeder Grundzauber/Talentbaum).
-  .wuerfel-gold .ikon,
-  .favorit-stern input:checked ~ .ikon-star,
-  .fav-entfernen .ikon,
-  .picker-knopf .ikon,
-  .artefakt-knopf .ikon,
-  .gz-zahnrad > .gz-opt-box:checked + .ikon,
-  .tl-opt-box:checked ~ .tl-baum-kopf .tl-zahnrad .ikon {
-    background-image: var(--ikon-gold);
+  @each $name, $ikon in daten.$ikonen {
+    $selektoren: ();
+    @each $stelle in $gold-stellen {
+      $selektoren: list.append($selektoren, '#{$stelle} .ikon-#{$name}', $separator: comma);
+    }
+    @if map.has-key($gold-einzeln, $name) {
+      $selektoren: list.append($selektoren, map.get($gold-einzeln, $name), $separator: comma);
+    }
+    #{$selektoren} {
+      background-image: url("#{map.get($ikon, 'gold')}");
+    }
   }
 }

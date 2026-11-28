@@ -5,10 +5,9 @@
 // per https von BILD_BASIS. Nach dem Umzug (main, spaeter Roll20-Repo) nur BILD_BASIS aendern und neu bauen.
 //
 // Verwendung: k.config.mjs (Sass-Import 'cva-ikonen'/'cva-bilder') und tests/build.test.mjs importieren die Werte;
-// `node scripts/bilder.mjs` (postbuild) schreibt die Dateien nach build/images/.
+// scripts/bilder-schreiben.mjs (postbuild, prewatch) schreibt die Dateien nach build/images/.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 export const BILD_BASIS = 'https://raw.githubusercontent.com/Philipp444/CvA_CharacterSheet_Roll20/claude-test/build/images/';
 
@@ -26,8 +25,10 @@ export const FARBEN = { hell: farbe('surface'), gold: farbe('secondary') };
 
 const version = (inhalt) => createHash('sha1').update(inhalt).digest('hex').slice(0, 8);
 
-// Alle Bilddateien mit Inhalt: { datei: Buffer|string }
+// Alle Bilddateien mit Inhalt: { datei: Buffer|string } (einmal je Prozess gelesen)
+let cache;
 export const bilder = () => {
+  if (cache) return cache;
   const dateien = {};
   for (const name of readdirSync(ASSETS).filter((d) => d.endsWith('.svg')).sort()) {
     const svg = readFileSync(new URL(name, ASSETS), 'utf8');
@@ -36,6 +37,7 @@ export const bilder = () => {
     }
   }
   dateien['logo.png'] = readFileSync(new URL('logo.png', ASSETS));
+  cache = dateien;
   return dateien;
 };
 
@@ -58,5 +60,3 @@ export const bilderSchreiben = () => {
   mkdirSync(ZIEL, { recursive: true });
   for (const [datei, inhalt] of Object.entries(bilder())) writeFileSync(new URL(datei, ZIEL), inhalt);
 };
-
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) bilderSchreiben();

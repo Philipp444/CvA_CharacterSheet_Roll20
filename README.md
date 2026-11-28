@@ -22,7 +22,8 @@ wählen und den Inhalt von `build/cva.html` (HTML-Layout) sowie `build/cva.css`
 
 **Bilder (Icons, Logo):** Sie werden nicht hochgeladen, sondern aus `build/images/` per https von GitHub geladen
 (Adresse `BILD_BASIS` in `scripts/bilder.mjs`, derzeit der Branch `claude-test` dieses öffentlichen Repos). Der
-`postbuild` erzeugt die Dateien aus `source/assets/`. Geänderte Icons erscheinen in Roll20 erst nach dem Push. Nach dem
+`postbuild` (bzw. `prewatch` vor `npm run watch`) erzeugt die Dateien aus `source/assets/` über
+`scripts/bilder-schreiben.mjs`; neue oder geänderte SVGs übernimmt `watch` erst nach einem Neustart. Geänderte Icons erscheinen in Roll20 erst nach dem Push. Nach dem
 Merge bzw. beim Umzug ins Roll20-Repo nur `BILD_BASIS` anpassen und neu bauen. Eingebettete `data:`-Bilder im CSS sind
 tabu: Roll20 verwirft sonst das gesamte Roll-Template-CSS (der Chat zeigt nur noch Klartext).
 

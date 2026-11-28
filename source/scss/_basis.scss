@@ -2,8 +2,8 @@
 
 // Durchsichtiger Schalter: Overlay-Checkbox ueber einem Icon.
 // Sie bleibt voll sichtbar (opacity 1), zeichnet aber nichts (kein Rand, kein Grund, kein Haken, auch angehakt).
-// Grund: Icons sind CSS-Masken (mask-image); ein Fokusrahmen auf dem Icon wuerde von der Maske abgeschnitten
-// und eine Checkbox mit opacity 0 zeigt ihren Rahmen nicht. So zeigt die Basisregel
+// Grund: Eine Checkbox mit opacity 0 zeigt ihren Rahmen nicht (und solange Icons CSS-Masken waren, schnitt die Maske
+// einen Rahmen am Icon ab). So zeigt die Basisregel
 // input[type='checkbox']:focus-visible den goldenen Rahmen direkt um die Klickflaeche.
 // !important: K-Scaffolds Regeln fuer :checked und :checked:before sind spezifischer als die Selektoren der Schalter.
 @mixin durchsichtiger-schalter {
