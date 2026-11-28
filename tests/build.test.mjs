@@ -1813,6 +1813,11 @@ describe('Feedback-Runde 3: kleine Bogenänderungen', () => {
     expect(cs.display).toBe('flex');
     expect(cs.alignItems).toBe('center');
     expect(cs.justifyContent).toBe('center');
+    // Knopf passt exakt in sein Feld (kein Ueberstand durch Padding)
+    expect(cs.boxSizing).toBe('border-box');
+    expect(cs.width).toBe('100%');
+    expect(cs.marginLeft).toBe('0px');
+    expect(cs.marginRight).toBe('0px');
   });
 
   test('Standardzauber-Kopf ohne Zahnrad, Zellenzahl unverändert', () => {
