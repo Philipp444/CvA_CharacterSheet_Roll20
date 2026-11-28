@@ -16,14 +16,22 @@
       .cva-roll__info {{info}}
     +templateConditionalDisplay('warnung')
       .cva-roll__warnung {{warnung}}
-    +templateConditionalDisplay('erfolge')
-      .cva-roll__box.cva-roll__erfolge
-        .cva-roll__zahl {{computed::erfolge}}
-        .cva-roll__wort
-          +rollBetween({values:'computed::erfolge 1 1'})
-            | Erfolg
-          +rollBetween({values:'computed::erfolge 1 1', invert:true})
-            | Erfolge
+    //- Reihe: Erfolge-Kasten und (bei GS und gelungener Probe) Schaden-Kasten nebeneinander, zusammen zentriert.
+    //- Schaden nur bei GS (Feld vorhanden) und gelungener Probe (Spec 5.1.9): bei Misslingen ist der computed-Wert 0
+    .cva-roll__reihe
+      +templateConditionalDisplay('erfolge')
+        .cva-roll__box.cva-roll__erfolge
+          .cva-roll__zahl {{computed::erfolge}}
+          .cva-roll__wort
+            +rollBetween({values:'computed::erfolge 1 1'})
+              | Erfolg
+            +rollBetween({values:'computed::erfolge 1 1', invert:true})
+              | Erfolge
+      +templateConditionalDisplay('schaden')
+        +rollGreater({values:'computed::schaden 0'})
+          .cva-roll__box.cva-roll__schaden-box
+            .cva-roll__zahl #[span.cva-roll__schaden {{computed::schaden}}]
+            .cva-roll__wort Schaden
     //- Einzelwuerfel (Feedback 4): Erfolgswuerfel gold, uebrige weiss; Platzhalter nur bei mindestens einem Wuerfel
     +templateConditionalDisplay('wuerfel_erfolg')
       .cva-roll__box.cva-roll__wuerfel
@@ -41,10 +49,6 @@
       .cva-roll__box.cva-roll__ergebnis.cva-roll__fehlschlag Fehlschlag
     +rollGreater({values:'computed::kritfehlschlag 0'})
       .cva-roll__box.cva-roll__ergebnis.cva-roll__kritfehlschlag Kritischer Fehlschlag
-    //- Schaden nur bei GS (Feld vorhanden) und gelungener Probe (Spec 5.1.9): bei Misslingen ist der computed-Wert 0
-    +templateConditionalDisplay('schaden')
-      +rollGreater({values:'computed::schaden 0'})
-        .cva-roll__zeile Schaden: #[span.cva-roll__schaden {{computed::schaden}}]
     +templateConditionalDisplay('mods')
       .cva-roll__zeile Modifikatoren: {{mods}}
     +templateConditionalDisplay('kosten')

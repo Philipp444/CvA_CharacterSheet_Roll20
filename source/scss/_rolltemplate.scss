@@ -64,10 +64,18 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
     padding: 4px 10px;
     color: $weiss;
   }
-  @include regel('.cva-roll__erfolge') {
+  @include regel('.cva-roll__erfolge, .cva-roll__schaden-box') {
     min-width: 76px;
     padding: 6px 8px;
   }
+  // Reihe: Erfolge- und Schaden-Kasten nebeneinander, als Paar zentriert (allein: der Erfolge-Kasten mittig)
+  @include regel('.cva-roll__reihe') {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 10px;
+  }
+  @include regel('.cva-roll__reihe .cva-roll__box') { margin: 0 5px; }
   @include regel('.cva-roll__zahl') {
     font-size: 34px;
     line-height: 1.1;
@@ -87,7 +95,7 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
   // Die Reihenfolge von Roll20- und Bogen-CSS ist unbekannt, deshalb gewinnen wir ueber die Spezifitaet: jeder Inline-Roll
   // sitzt in einem eigenen Traeger, die Kette hat 5 Klassen (Varianten 6), mehr als Roll20s Regeln bis
   // .textchatcontainer .message.rollresult .inlinerollresult.fullcrit (5). Der Tooltip der Erfolgszahl bleibt.
-  $traeger: ('.cva-roll__box .cva-roll__zahl', '.cva-roll__zeile .cva-roll__schaden',
+  $traeger: ('.cva-roll__box .cva-roll__zahl', '.cva-roll__schaden-box .cva-roll__schaden',
     '.cva-roll__wuerfel .cva-roll__wuerfel-erfolg', '.cva-roll__wuerfel .cva-roll__wuerfel-rest');
   $rolls: ();
   $varianten: ();

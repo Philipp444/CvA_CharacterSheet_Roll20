@@ -290,12 +290,21 @@ describe('Roll-Template', () => {
       expect(rt, ausdruck).toContain(`{{/${inv}${ausdruck}}}`);
     }
   });
-  test('Schaden erscheint nur bei Schaden > 0 (misslungene Probe: keine Zeile "Schaden: 0")', () => {
+  test('Schaden: genau ein Kasten neben dem Erfolge-Kasten, nur bei Schaden > 0, keine Zeile "Schaden:" mehr', () => {
     const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML;
     const block = rt.match(/\{\{#rollGreater\(\) computed::schaden 0\}\}([\s\S]*?)\{\{\/rollGreater\(\) computed::schaden 0\}\}/);
     expect(block).not.toBeNull();
-    expect(block[1]).toContain('Schaden: <span class="cva-roll__schaden">{{computed::schaden}}</span>');
-    expect(rt.split('Schaden:').length - 1).toBe(1);
+    expect(block[1]).toContain('cva-roll__schaden-box');
+    expect(block[1]).toContain('<span class="cva-roll__schaden">{{computed::schaden}}</span>');
+    expect(block[1]).toContain('Schaden');
+    // eingebettet in {{#schaden}} und im Traeger .cva-roll__reihe (gemeinsam mit dem Erfolge-Kasten)
+    expect(rt).toMatch(/\{\{#schaden\}\}[\s\S]*\{\{#rollGreater\(\) computed::schaden 0\}\}/);
+    expect(rt.split('computed::schaden}}').length - 1).toBe(1);
+    expect(rt).not.toContain('Schaden:');
+    const reihe = doc().querySelector('rolltemplate.sheet-rolltemplate-cva .cva-roll__reihe');
+    expect(reihe).not.toBeNull();
+    expect(reihe.querySelector('.cva-roll__erfolge')).not.toBeNull();
+    expect(reihe.querySelectorAll('.cva-roll__schaden-box').length).toBe(1);
   });
   test('KX heißt "Komplexität (KX)" (Ausrüstung und Kampf-Spiegel)', () => {
     const kx = [...doc().querySelectorAll('[name="attr_kx"]')];
@@ -392,6 +401,7 @@ describe('Roll-Template', () => {
   const ZUSATZ = { erfolge: 'fullcrit', wuerfel_erfolg: 'importantroll', wuerfel_rest: 'fullfail', schaden: '' };
   const chatDom = (werte, { praefix }) => {
     const roh = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML
+      .replace(/\{\{#schaden\}\}[\s\S]*?\{\{\/schaden\}\}/g, (m) => ('schaden' in werte ? m : ''))
       .replace(/\{\{computed::(\w+)\}\}/g, (_, f) => `<span class="inlinerollresult showtip ${ZUSATZ[f] ?? ''}">${werte[f] ?? '1'}</span>`)
       .replace(/\{\{[^}]*\}\}/g, '');
     const dom = new JSDOM(`<!doctype html><html><head><style>${lies('cva.css')}</style><style>${ROLL20_CSS}</style></head><body>
@@ -436,6 +446,38 @@ describe('Roll-Template', () => {
       expect(stil(gold).pointerEvents).toBe('none');
       expect(stil(weiss).pointerEvents).toBe('none');
       expect(stil(zahl).pointerEvents).not.toBe('none');
+    });
+  }
+  for (const praefix of [true, false]) {
+    test(`Chat (${praefix ? 'mit' : 'ohne'} sheet--Präfix): Schaden-Kasten neben dem Erfolge-Kasten, beide zentriert im selben Träger`, () => {
+      const { d, k, stil } = chatDom({ schaden: 7 }, { praefix });
+      const box = d.querySelector(k('cva-roll__schaden-box'));
+      expect(box).not.toBeNull();
+      expect(box.textContent).toContain('Schaden');
+      expect(box.querySelector(k('cva-roll__wort')).textContent.trim()).toBe('Schaden');
+      expect(box.querySelector(k('cva-roll__zahl')).textContent.trim()).toBe('7');
+      const erfolge = d.querySelector(k('cva-roll__erfolge'));
+      expect(erfolge.parentElement).toBe(box.parentElement);
+      const reihe = box.parentElement;
+      expect(reihe.classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__reihe`)).toBe(true);
+      expect(stil(reihe).display).toBe('flex');
+      expect(stil(reihe).justifyContent).toBe('center');
+      expect(stil(box).borderTopStyle).toBe('solid');
+      expect(stil(box).borderTopColor).toBe('rgb(253, 250, 241)');
+      const roll = box.querySelector('.inlinerollresult');
+      expect(stil(roll).backgroundColor).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+      expect(stil(roll).borderTopStyle).toBe('none');
+      expect(stil(roll).fontWeight).not.toBe('bold');
+      expect(stil(roll).color).toBe('rgb(253, 250, 241)');
+    });
+    test(`Chat (${praefix ? 'mit' : 'ohne'} sheet--Präfix): ohne Schaden steht der Erfolge-Kasten allein im Träger`, () => {
+      const { d, k, stil } = chatDom({}, { praefix });
+      expect(d.querySelector(k('cva-roll__schaden-box'))).toBeNull();
+      const erfolge = d.querySelector(k('cva-roll__erfolge'));
+      const reihe = erfolge.parentElement;
+      expect(reihe.classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__reihe`)).toBe(true);
+      expect(reihe.children.length).toBe(1);
+      expect(stil(reihe).justifyContent).toBe('center');
     });
   }
   test('Würfelsymbole nur mit Würfeln (Platzhalter vorhanden), Erfolgszahl über dem Wort', () => {
