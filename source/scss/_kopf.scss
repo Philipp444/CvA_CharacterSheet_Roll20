@@ -29,7 +29,8 @@
     margin-bottom: 16px;
   }
 
-  // Logo als Hintergrundbild (data:-URI aus k.config.mjs, Sass-Import 'cva-bilder'); <img src="data:..."> filtert Roll20.
+  // Logo als Hintergrundbild (Datei build/images/logo.png per https, Sass-Import 'cva-bilder'); data:-URIs verwerfen
+  // in Roll20 das Template-CSS (Feedback-Runde 2), <img src="data:..."> filtert Roll20.
   .kopf-logo {
     display: block;
     flex: 0 0 64px;

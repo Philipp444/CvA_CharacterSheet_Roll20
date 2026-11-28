@@ -20,6 +20,12 @@ Ohne Node nötig: In den Spiel-Einstellungen unter "Charakterbogen" den Typ "Cus
 wählen und den Inhalt von `build/cva.html` (HTML-Layout) sowie `build/cva.css`
 (CSS-Styling) einfügen, bzw. `build/translation.json` als Übersetzung.
 
+**Bilder (Icons, Logo):** Sie werden nicht hochgeladen, sondern aus `build/images/` per https von GitHub geladen
+(Adresse `BILD_BASIS` in `scripts/bilder.mjs`, derzeit der Branch `claude-test` dieses öffentlichen Repos). Der
+`postbuild` erzeugt die Dateien aus `source/assets/`. Geänderte Icons erscheinen in Roll20 erst nach dem Push. Nach dem
+Merge bzw. beim Umzug ins Roll20-Repo nur `BILD_BASIS` anpassen und neu bauen. Eingebettete `data:`-Bilder im CSS sind
+tabu: Roll20 verwirft sonst das gesamte Roll-Template-CSS (der Chat zeigt nur noch Klartext).
+
 **Legacy-Bereinigung:** Der Bogen ist für die aktuelle Roll20-Bereinigung gebaut (CSS-Klassen ohne `sheet-`-Präfix). In der
 Sheet Sandbox steuert `"legacy": false` in `sheet.json` (sheet.json-Editor) die Bereinigung; das ist in `build/sheet.json`
 gesetzt, mehr ist nicht zu tun. Wer den Bogen später als Custom Sheet in einem normalen Spiel einträgt und dort ein Kästchen

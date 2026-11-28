@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
 
+import { BILD_BASIS, FARBEN, bildUrl } from '../scripts/bilder.mjs';
+
 const daten = createRequire(import.meta.url)('../source/js/daten.cjs');
 
 const BUILD = new URL('../build/', import.meta.url);
@@ -107,8 +109,9 @@ describe('Build', () => {
     expect(ohne).toEqual([]);
   });
 
-  // Feedback 10: Roll20 filtert data:-URIs in <img src>; als CSS-Hintergrund (wie die Icon-Masken) funktionieren sie.
-  test('Logo als CSS-Hintergrund (data-URI im CSS, kein <img> mit data:)', () => {
+  // Feedback 10: Roll20 filtert data:-URIs in <img src>. Feedback-Runde 2: data:-URIs im CSS lassen Roll20 das ganze
+  // Template-CSS verwerfen. Das Logo kommt deshalb als Hintergrundbild von BILD_BASIS (scripts/bilder.mjs).
+  test('Logo als CSS-Hintergrund von BILD_BASIS (kein <img>, keine data:-URI)', () => {
     const html = lies('cva.html');
     expect(html).not.toMatch(/<img[^>]*src="data:/);
     const { document } = new JSDOM(html).window;
@@ -117,11 +120,11 @@ describe('Build', () => {
     expect(logo.tagName).not.toBe('IMG');
     expect(logo.getAttribute('role')).toBe('img');
     expect(logo.getAttribute('aria-label')).toBe('Chroniken von Arvenis');
-    const png = readFileSync(new URL('../source/assets/logo.png', import.meta.url)).toString('base64');
     const css = lies('cva.css');
     const regel = css.match(/\.kopf-logo\s*\{[^}]*\}/);
     expect(regel, '.kopf-logo-Regel').not.toBeNull();
-    expect(regel[0]).toContain(`url("data:image/png;base64,${png}")`);
+    expect(regel[0]).toContain(`url("${bildUrl('logo.png')}")`);
+    expect(readFileSync(new URL('images/logo.png', BUILD))).toEqual(readFileSync(new URL('../source/assets/logo.png', import.meta.url)));
   });
 
   test('keine doppelten Attributnamen außerhalb von Repeating Sections', () => {
@@ -362,8 +365,10 @@ describe('Roll-Template', () => {
       expect(r.style.cssText, r.selectorText).not.toContain('var(');
     }
   });
-  test('CSS enthält nichts, wofür Roll20 das Template-CSS verwirft (eval, Sternchen, Nicht-ASCII, @charset, overscroll-behavior)', () => {
+  test('CSS enthält nichts, wofür Roll20 das Template-CSS verwirft (data:, eval, Sternchen, Nicht-ASCII, @charset, overscroll-behavior)', () => {
     const css = lies('cva.css');
+    // Feedback-Runde 2, im Sandbox-Test eingegrenzt: jede data:-URI (SVG oder PNG) verwirft das ganze Template-CSS
+    expect(css).not.toMatch(/data:/i);
     expect(css).not.toMatch(/eval/i);
     const zeile = css.split('\n').findIndex((z) => /[^\x00-\x7F]/.test(z));
     expect(zeile, `Nicht-ASCII in cva.css Zeile ${zeile + 1}`).toBe(-1);
@@ -716,7 +721,7 @@ describe('Select-Beschriftungen (Nachbesserung Task 9)', () => {
   });
 });
 
-describe('Icons als CSS-Masken (Fix-Runde Task 9)', () => {
+describe('Icons als Bilddateien (Fix-Runde Task 9, Feedback-Runde 2)', () => {
   const ICONS = ['arrow', 'book', 'dice', 'gear', 'hammer', 'plus', 'skull', 'star-empty', 'star'];
   test('kein Inline-SVG im Bogen, Icons als leere aria-hidden-Spans', () => {
     const html = lies('cva.html');
@@ -738,14 +743,57 @@ describe('Icons als CSS-Masken (Fix-Runde Task 9)', () => {
     expect(stern.querySelector('.ikon-star-empty')).not.toBeNull();
     expect(stern.querySelector('.ikon-star')).not.toBeNull();
   });
-  test('cva.css definiert jedes Icon einmal als mask-image mit data:-URI', () => {
+  // Feedback-Runde 2: keine Masken mit data:-URI mehr, sondern Bilddateien je Farbe (hell/gold) von BILD_BASIS
+  test('cva.css definiert jedes Icon einmal mit heller und goldener Bilddatei', () => {
     const css = lies('cva.css');
     for (const n of ICONS) {
-      const re = new RegExp(String.raw`\.ikon-${n}\s*\{[^}]*-webkit-mask-image:\s*url\("data:image/svg\+xml;utf8,[^"]+"\)[^}]*[^-]mask-image:\s*url\("data:image/svg\+xml;utf8,`);
-      expect(css, n).toMatch(re);
+      const regel = css.match(new RegExp(String.raw`\.ikon-${n}\s*\{[^}]*\}`));
+      expect(regel, n).not.toBeNull();
+      expect(regel[0], n).toContain(`--ikon-hell: url("${bildUrl(`${n}-hell.svg`)}")`);
+      expect(regel[0], n).toContain(`--ikon-gold: url("${bildUrl(`${n}-gold.svg`)}")`);
     }
-    expect(css).toMatch(/\.ikon\s*\{[^}]*background-color:\s*currentColor/);
-    expect(css).toMatch(/mask-size:\s*contain/);
+    expect(css).toMatch(/\.ikon\s*\{[^}]*background-image:\s*var\(--ikon-hell\)/);
+    expect(css).toMatch(/\.ikon\s*\{[^}]*background-size:\s*contain/);
+    expect(css).not.toMatch(/mask-image/);
+  });
+
+  test('Bilddateien: je Icon hell und gold in build/images, ohne currentColor, in der Bogenfarbe', () => {
+    for (const n of ICONS) {
+      for (const [farbe, wert] of [['hell', FARBEN.hell], ['gold', FARBEN.gold]]) {
+        const svg = readFileSync(new URL(`images/${n}-${farbe}.svg`, BUILD), 'utf8');
+        expect(svg, `${n}-${farbe}`).not.toMatch(/currentColor/i);
+        expect(svg, `${n}-${farbe}`).toContain(wert);
+      }
+    }
+  });
+
+  test('jede Bildadresse im CSS zeigt auf BILD_BASIS und eine vorhandene Datei', () => {
+    const css = lies('cva.css').replace(/@import url\([^)]*\);/, '');
+    const urls = [...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]);
+    expect(urls.length).toBeGreaterThan(18);
+    for (const u of urls) {
+      expect(u.startsWith(BILD_BASIS), u).toBe(true);
+      const datei = u.slice(BILD_BASIS.length).replace(/\?.*$/, '');
+      expect(existsSync(new URL(`images/${datei}`, BUILD)), u).toBe(true);
+      expect(u, 'Versionsparameter gegen veraltete Caches').toMatch(/\?v=[0-9a-f]{8}$/);
+    }
+  });
+
+  test('jedes Icon nutzt die Datei seiner Textfarbe (gold nur, wo die Farbe gold ist)', () => {
+    const { window, document } = roll20Dom();
+    // goldene Zustaende einschalten: Favorit, Grundzauber-Zahnrad, Talentbaum-Zahnrad
+    for (const s of ['.favorit-stern input', '.gz-opt-box', '.tl-opt-box']) document.querySelector(s).checked = true;
+    const farbe = (v) => String(v).replace(/\s/g, '');
+    let gold = 0;
+    for (const i of document.querySelectorAll('span.ikon')) {
+      const cs = window.getComputedStyle(i);
+      const istGold = farbe(cs.color) === 'rgb(214,154,24)';
+      if (istGold) gold++;
+      // JSDOM loest var(--ikon-hell/gold) auf: geprueft wird der Dateiname der geladenen Bilddatei
+      expect(cs.backgroundImage, `${i.className} in ${i.parentElement.className} (Farbe ${cs.color})`)
+        .toMatch(istGold ? /-gold\.svg\?v=/ : /-hell\.svg\?v=/);
+    }
+    expect(gold).toBeGreaterThan(30); // goldene Wuerfel, Picker-Zahnraeder, angehakte Zustaende
   });
 });
 

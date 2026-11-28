@@ -4,7 +4,7 @@
   "description": "Roll20-Charakterbogen Chroniken von Arvenis (K-Scaffold)",
   "scripts": {
     "build": "k-build",
-    "postbuild": "node scripts/sheet-json-bereinigen.mjs",
+    "postbuild": "node scripts/sheet-json-bereinigen.mjs && node scripts/bilder.mjs",
     "watch": "k-build --watch",
     "test": "vitest run"
   },

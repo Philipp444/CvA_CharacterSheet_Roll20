@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-11-24 (Feedback-Runde 2 umgesetzt) · Branch `claude-test` · 367 automatische Tests grün · nichts gepusht
+Stand: 2026-11-28 (Feedback-Runde 2 umgesetzt, Chat-Template-Ursache data:-URIs behoben) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 370 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
@@ -57,10 +57,10 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 | `README.md` | Entwickler-Anleitung (Node, `npm ci`, Build, Tests), Upload zu Roll20. |
 | `source/cva.pug`, `source/cva.scss` | Einstiegsdateien (K-Scaffold). |
 | `source/pug/_*.pug` | Partials je Bereich: `_kopf`, `_fertigkeiten`, `_kampf`, `_zustaende`, `_ausruestung`, `_gaben`, `_talente`, `_bio`, `_panel`, `_picker`, `_rolltemplate`, `_mixins` (eigene Mixins: Würfelknöpfe, Favoritstern, Buff-/Kostenfelder, Fertigkeitsauswahl …). |
-| `source/scss/_*.scss` | Styles je Bereich; `_basis` (Grundstil, Checkbox-Variablen, Roll20-`editmode`-Regel), `_felder` (Textfeld-Unterlinie), `_ikonen` (Icons als CSS-Masken), `_rolltemplate` (Chat). |
+| `source/scss/_*.scss` | Styles je Bereich; `_basis` (Grundstil, Checkbox-Variablen, Roll20-`editmode`-Regel), `_felder` (Textfeld-Unterlinie), `_ikonen` (Icons als Hintergrundbilder aus `build/images/`), `_rolltemplate` (Chat). |
 | `source/js/regeln.cjs`, `daten.cjs` | **Reine, getestete Regel- und Datenfunktionen** (Würfelauswertung, Kosten, Favoriten-Soll, Modifikator-Kandidaten, Template-Bau …). Laufen im Sheetworker als Globals und in Node für Tests. |
 | `source/js/_*.js` | Sheetworker: `_berechnungen` (GW/W/Initiative/Traglast/Kapitel, Opener), `_wuerfeln` (Wurfablauf), `_panel`, `_picker`, `_favoriten` (Spiegel-Sync), `_talente`, `_rast`. |
-| `source/assets/` | SVG-Icons und Logo (aus Figma exportiert). |
+| `source/assets/` | SVG-Icons und Logo (aus Figma exportiert), Quelle für `build/images/` (`scripts/bilder.mjs`). |
 | `k.config.mjs` | K-Scaffold-Build: Pug-Locals (`daten`), Sass-Importer für Icon-/Logo-Data-URIs. |
 | `scripts/sheet-json-bereinigen.mjs` | Postbuild: entfernt `preview` aus `build/sheet.json`. |
 | `build/` | **Eingecheckter Build** (`cva.html`, `cva.css`, `translation.json`, `sheet.json`) – das, was in Roll20 hochgeladen wird. |
@@ -88,7 +88,9 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 **Bilder und CSS**
 
-- `data:`-URIs in `<img src>` filtert Roll20 heraus; in CSS (`mask-image`, `background-image`) funktionieren sie. Icons sind `span.ikon.ikon-<name>` mit CSS-Masken.
+- **Keine `data:`-URIs, nirgends.** In `<img src>` filtert Roll20 sie heraus. Im CSS funktionieren sie zwar im Bogen, aber Roll20 verwirft dann das **gesamte Roll-Template-CSS** (Runde 2, im Sandbox-Test eingegrenzt; per Test abgesichert). Inline-`<svg>` entfernt Roll20 aus dem HTML.
+- Icons und Logo liegen als Dateien in `build/images/` (erzeugt von `scripts/bilder.mjs` im `postbuild`, je Icon `<name>-hell.svg` und `<name>-gold.svg`) und werden per https von `BILD_BASIS` (in `scripts/bilder.mjs`) geladen, derzeit `raw.githubusercontent.com/…/claude-test/build/images/`. Nach dem Merge bzw. Umzug ins Roll20-Repo nur `BILD_BASIS` ändern und neu bauen. Neue oder geänderte Icons erscheinen in Roll20 erst nach dem Push.
+- Icons sind `span.ikon.ikon-<name>` mit Hintergrundbild (`--ikon-hell`/`--ikon-gold`). Wird ein Icon per `color` gold, muss es in die Gold-Regel in `_ikonen.scss` (Test „jedes Icon nutzt die Datei seiner Textfarbe“).
 - Layout ist **containergetrieben** (`auto-fit`-Grids, `flex-wrap`), keine Viewport-`@media` für Tab-Layouts. Der Roll20-Dialog ist oft schmaler als das Fenster.
 
 **Roll-Template (Chat)**
@@ -139,7 +141,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ## 7. Hinweise zu bekannten Ursachen (für das Feedback unten)
 
-- **Chat-Template (Feedback 5): Ursache gefunden.** Laut Roll20-Wiki (Roll Templates, Restrictions) entfernt schon ein einziges hohes Unicode-Zeichen im Sheet-CSS das gesamte Template-Styling (ebenso `**`, `@charset`, `overscroll-behavior`). Das einzige war der Haken `✓` (`--checkContent`, Runde 1). Behoben: Haken per CSS gezeichnet, ein Test sichert ASCII-only-CSS. Noch vom Team in Roll20 zu bestätigen.
+- **Chat-Template (Feedback 5): Ursache gefunden.** Laut Roll20-Wiki (Roll Templates, Restrictions) entfernt schon ein einziges hohes Unicode-Zeichen im Sheet-CSS das gesamte Template-Styling (ebenso `**`, `@charset`, `overscroll-behavior`); das betraf den Haken `✓` (behoben). Die eigentliche Ursache fand erst ein Sandbox-Test mit CSS-Varianten: **jede `data:`-URI im CSS** (Icon-Masken, Logo) lässt Roll20 nur den `@import` in den Chat übernehmen und alle Template-Regeln verwerfen. Behoben: Icons und Logo als Dateien von GitHub (siehe Abschnitt 4). Diagnose-Weg für später: im Chat-Fenster `[...document.querySelectorAll('style')].some(s => s.textContent.includes('rolltemplate-cva'))`. Noch vom Team in Roll20 zu bestätigen.
 - **Tab zum Panel (Feedback 6): behoben** (Panel/Picker nach `.cva-haupt`). Ursache: In Runde 1 wurden Panel und Picker im DOM **vor** `.cva-haupt` verschoben. Wird der fokussierte goldene Würfel unsichtbar (R17), springt der nächste Tab zum nächsten fokussierbaren Element **nach** ihm in der DOM-Reihenfolge, findet keins und landet im Browser. Die Overlays stehen jetzt am Ende. Unsichtbare Fokusrahmen: Icons sind CSS-Masken und schneiden Outlines ab; Overlay-Kästchen sind jetzt durchsichtig statt `opacity: 0` (Mixin `durchsichtiger-schalter`).
 - **Legacy Sanitization (Feedback 4): erledigt.** Das Team nutzt den **Sheet Sandbox / sheet.json-Editor**. Dort steuert `"legacy": false` in `sheet.json` die Bereinigung, das ist gesetzt; README und Checkliste sind korrigiert.
 
