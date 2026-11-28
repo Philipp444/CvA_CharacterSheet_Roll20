@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-11-28 (Feedback-Runde 2 umgesetzt, Chat-Template-Ursache data:-URIs behoben) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 370 automatische Tests grün
+Stand: 2026-11-28 (Feedback-Runde 2 umgesetzt, Chat-Template-Ursache data:-URIs behoben) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 392 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
@@ -8,7 +8,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ## 1. Auftrag und Arbeitsweise (verbindlich)
 
-- **Nächste Aufgabe:** Das Team prüft die Checkliste in Roll20; danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
+- **Nächste Aufgabe:** Das Team prüft die Punkte "Feedback-Runde 3" der Checkliste in Roll20 (Runde 3 ist umgesetzt); danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
 - **Nutze das superpowers-Plugin** und arbeite mit **Subagents**:
   1. `superpowers:brainstorming` – Feedback verstehen, bei Unklarheiten **das Team fragen** (eine Frage nach der anderen bzw. gebündelt per Auswahlfragen), Annahmen ausdrücklich nennen.
   2. `superpowers:writing-plans` – Plan nach `docs/superpowers/plans/YYYY-MM-DD-feedback-runde-2.md`.
@@ -131,6 +131,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 - **Erstumsetzung** (14 Tasks), **Feedback-Runde 1** (21 Punkte) und eine Korrektur (Attribut-Startwert 1) sind fertig, jeweils mit Task- und Gesamt-Reviews. Siehe `git log` (55 Commits seit `main`).
 - **In Roll20 bestätigt** (Team-Checkliste): u. a. Würfelauswertung, 5er-Regel, Ergebnisstufen, Rast, Talentbäume und Unter-Tabs, Favoriten-Sync, Panel-Modifikatoren, Kosten, Picker, Icons, Inter-Schrift.
 - **Feedback-Runde 2** (Plan: `docs/superpowers/plans/2026-11-24-feedback-runde-2.md`) ist umgesetzt: Chat-Template-Ursache behoben, Fokusrahmen sichtbar, Zahnrad nach dem goldenen Würfel, Panel/Picker nach `.cva-haupt`, Namensfeld 40 px, Kapitel mit gestrichelter Linie, Doku (Legacy, Screenreader später, Pop-out).
+- **Feedback-Runde 3** (Plan: `docs/superpowers/plans/2026-11-28-feedback-runde-3.md`) ist umgesetzt: Rast-Knopf mittig (border-box), Rüstungs-Pfeil per Tab nach "Kategorie", Standardzauber-Kopf ohne Zahnrad, Waffen-Spalte "Merkmale" (Attribut `modifikatoren` unverändert), Erprobt standardmäßig an, Chat mit Schaden-Kasten neben dem Erfolge-Kasten. Team-Entscheidungen: Pop-out ist Sandbox-Grenze, Fokusrückkehr zum Ausgangswürfel bleibt, Talent-Boni im Panel nur aus freigeschalteten Bäumen.
 - **Offen bzw. noch vom Team zu bestätigen:** Roll-Template-Design im Chat (Fix dieser Runde, siehe 7), Fokusrahmen und Tab-Reihenfolge, Panel per Tastatur, Abstände, Entity-Escaping im Chat, Pop-out-Knopf (vermutlich Grenze der Sheet Sandbox; Gegenprobe steht in der Checkliste). Screenreader-Prüfungen sind verschoben („SPÄTER“ in der Checkliste). Legacy ist erledigt (`"legacy": false`).
 - **Belegt (aus einer Chat-Nachricht des Teams):** Roll20 präfixt Template-Klassen mit `sheet-` (`sheet-cva-roll`) und ergänzt `sheet-rolltemplate-darkmode` neben `sheet-rolltemplate-cva`; `finishRoll`-Textwerte (Würfelsymbole ⚀–⚅) kommen an.
 - **Unbestätigte Roll20-Annahme (Zahnrad-Optionen):** Die Zahnrad-Optionen von Waffen, Standardzaubern und Grundzaubern hängen davon ab, dass Roll20 den Checkbox-Wert in den versteckten Spiegel `attr_optionen` derselben Zeile übernimmt (gleiche Technik wie AP/CP).
