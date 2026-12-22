@@ -2247,7 +2247,7 @@ describe('NSC-Modus: Schalter, Kopf, Tabs (Task 2)', () => {
   });
 });
 
-// ---- NSC-Bogen, Task 3: Tab Aktionen (Stufe, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustaende) ----
+// ---- NSC-Bogen, Task 3: Tab Aktionen (Stufe, Merkmale, Andere-Merkmale, Angriffe, Trefferzonen, Zustaende) ----
 describe('NSC-Aktionen (Task 3)', () => {
   const skript = () => lies('cva.html').match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
   const cascades = () => JSON.parse(skript().match(/const cascades = (\{.*\});\s*\n/)[1]);
@@ -2264,10 +2264,10 @@ describe('NSC-Aktionen (Task 3)', () => {
     .filter((e) => e.type !== 'hidden')
     .map((e) => e.getAttribute('name'));
 
-  test('Abschnitte in der Reihenfolge Stufe, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustände', () => {
+  test('Abschnitte in der Reihenfolge Stufe, Merkmale, Andere-Merkmale, Angriffe, Trefferzonen, Zustände', () => {
     const { aktionen } = nscDom();
     const titel = [...aktionen.querySelectorAll('.kt-titel')];
-    expect(titel.map((t) => t.textContent.trim())).toEqual(['Merkmale:', 'Text-Merkmale:', 'Angriffe:', 'Trefferzonen:', 'Zustände:']);
+    expect(titel.map((t) => t.textContent.trim())).toEqual(['Merkmale:', 'Andere-Merkmale:', 'Angriffe:', 'Trefferzonen:', 'Zustände:']);
     for (const t of titel) {
       expect(t.getAttribute('role'), t.textContent).toBe('heading');
       expect(t.getAttribute('aria-level'), t.textContent).toBe('3');
@@ -2338,11 +2338,17 @@ describe('NSC-Aktionen (Task 3)', () => {
       .toEqual(['attr_name', 'attr_wuerfel', 'act_merkmal-wuerfeln', 'act_merkmal-panel']);
   });
 
-  test('Text-Merkmal-Zeile: Name und einzeiliger Text, kein Wurf', () => {
+  // Team (Dezember): Abschnitt heisst "Andere-Merkmale", Spalte "Beschreibung"; Attribut bleibt `text` (gespeicherte Werte)
+  test('Andere-Merkmale-Zeile: Name und einzeilige Beschreibung, kein Wurf', () => {
     const { aktionen } = nscDom();
     const fs = aktionen.querySelector('fieldset.repeating_nsctexte');
     expect(fokusFolge(fs)).toEqual(['attr_name', 'attr_text']);
     expect(fs.querySelector('[name="attr_text"]').getAttribute('type')).toBe('text');
+    const block = fs.closest('section');
+    expect([...block.querySelectorAll('.nx-kopf .nx-z')].map((e) => e.textContent.trim())).toEqual(['Name', 'Beschreibung']);
+    expect(fs.querySelector('[name="attr_name"]').getAttribute('aria-label')).toBe('Name des anderen Merkmals');
+    expect(fs.querySelector('[name="attr_text"]').getAttribute('aria-label')).toBe('Beschreibung des anderen Merkmals');
+    expect(fs.querySelector('[name="attr_text"]').getAttribute('title')).toBe('Beschreibung des anderen Merkmals');
     for (const e of fs.querySelectorAll('input')) expect(e.getAttribute('aria-label'), e.getAttribute('name')).toMatch(/\S/);
   });
 
@@ -2366,7 +2372,7 @@ describe('NSC-Aktionen (Task 3)', () => {
     for (const e of fs.querySelectorAll('input')) expect(e.getAttribute('aria-label'), e.getAttribute('name')).toMatch(/\S/);
   });
 
-  test('Trigger nscStartwert an allen Feldern außer wuerfel (Merkmale, Angriffe), nicht an Text-Merkmalen', () => {
+  test('Trigger nscStartwert an allen Feldern außer wuerfel (Merkmale, Angriffe), nicht an Andere-Merkmalen', () => {
     const c = cascades();
     const felder = (section) => Object.keys(c)
       .filter((k) => k.startsWith(`attr_repeating_${section}_$x_`))

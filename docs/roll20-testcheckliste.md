@@ -262,6 +262,7 @@ Schalter **Spieler / NSC** im Kopf bei AP/CP. Am besten mit einem bestehenden Ch
 - [x] **Angriffe, Startwert:** Neue Karte: Würfel = Stufe + 3, bei Stufe 1 aber 5. Mit GS zeigt ein gelungener Angriff den Schaden-Kasten; "Ausgezeichneter Erfolg" ist möglich.
 - [x] **Startwerte bleiben:** Spätere Änderung der Stufe ändert gesetzte Würfelzahlen nicht; selbst eingetragene Werte (auch 0) bleiben.
 - [x] **Text-Merkmale:** Zeilen mit Name und Text (z. B. Schadensresistenzen) anlegen und löschen; kein Würfelknopf.
+- [ ] **Andere-Merkmale (Dezember umbenannt):** Der Abschnitt heißt "Andere-Merkmale:", die Spalten "Name" und "Beschreibung"; früher als Text-Merkmale eingetragene Zeilen sind noch da.
 - [x] **Trefferzonen:** "Anzahl" 1 bis 6 zeigt genau so viele Zeilen (Standard 4, ungültige Werte wie 0 oder 9 zeigen 4); Zeilen 1–4 sind mit Beine 1, Arme 2-3, Torso 4-5, Kopf 6 vorbelegt. Ausgeblendete Zeilen behalten ihren Inhalt.
 - [x] **Zustände:** Unten im Tab "Aktionen"; derselbe Text steht im Spieler-Modus im Kampf-Tab.
 - [x] **5 zählt nie:** Bei NSC-Würfen sind nur Sechsen Erfolge; der erste Würfel ist wie beim Spieler rosa bzw. lila.

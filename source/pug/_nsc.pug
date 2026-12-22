@@ -7,7 +7,7 @@
 
 +tabs({name:'nsc-tabs', defaultActiveTab:'aktionen'})(class='nsc-nur')
   +tab({name:'aktionen', button:{content:'Aktionen'}})
-    //- Tab Aktionen (Spec Ziel 9): Stufe-Wurf, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustaende.
+    //- Tab Aktionen (Spec Ziel 9): Stufe-Wurf, Merkmale, Andere-Merkmale, Angriffe, Trefferzonen, Zustaende.
     //- Zwei Spalten ab ca. 1064px Inhaltsbreite (wie der Kampf-Tab), darunter eine; Zustaende ueber die volle Breite.
     .cva-nsc
       .nsc-links
@@ -37,19 +37,20 @@
                 .nm-z.nm-werk
                   +wuerfelKnoepfe({name:'merkmal', beschriftung:'Merkmal'})
 
-        //- Text-Merkmale (z. B. Schadensresistenzen): kein Wurf
+        //- Andere-Merkmale (z. B. Schadensresistenzen): kein Wurf. Team (Dezember): Titel "Andere-Merkmale", Spalte
+        //- "Beschreibung"; Section- und Attributnamen bleiben (nsctexte, text), damit gespeicherte Werte erhalten bleiben.
         .ar-gruppe
-          .kt-titel(role='heading' aria-level='3') Text-Merkmale:
+          .kt-titel(role='heading' aria-level='3') Andere-Merkmale:
           section.ar-block.nsc-texte
             .nx.nx-kopf
               .nx-z Name
-              .nx-z Text
+              .nx-z Beschreibung
             +fieldset({name:'nsctexte'})
               .nx.nx-zeile
                 .nx-z
-                  +text({name:'name'})(title='Name des Text-Merkmals' aria-label='Name des Text-Merkmals')
+                  +text({name:'name'})(title='Name des anderen Merkmals' aria-label='Name des anderen Merkmals')
                 .nx-z
-                  +text({name:'text'})(title='Text des Merkmals' aria-label='Text des Merkmals')
+                  +text({name:'text'})(title='Beschreibung des anderen Merkmals' aria-label='Beschreibung des anderen Merkmals')
 
       .nsc-rechts
         //- Angriffe: Karte wie ein Talent vom Typ Zauber (talentSlot, _talente.pug), aber ohne Kosten, Fertigkeit, W,
