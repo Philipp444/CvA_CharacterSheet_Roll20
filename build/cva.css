@@ -1530,7 +1530,7 @@
   gap: 8px 24px;
 }
 .ui-dialog .tab-content .charsheet .kopf-punkte-liste {
-  flex: 1 1 350px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .ui-dialog .tab-content .charsheet .kopf-modus {

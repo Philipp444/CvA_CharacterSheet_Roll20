@@ -194,7 +194,7 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 Regel im Team: Der erste W6 eines Angriffs bestimmt die Trefferzone und zählt ganz normal mit. Der Bogen zeigt ihn nur hervorgehoben (rosa, bei Erfolg lila), wertet die Zone aber nicht aus.
 
 - [x] Die Würfel stehen in der Reihenfolge des Wurfs, nicht nach Erfolg sortiert (mehrere Würfe vergleichen: Erfolge und Nicht-Erfolge sind gemischt).
-- [x] Der erste Würfel ist ausgefüllt (Fläche statt Umriss, dunkles Zeichen) und hat die passende Farbe: gold bei Erfolg, rot bei einer 1 im kritischen Fehlschlag, sonst weiß. Alle übrigen Würfel sind Umriss-Zeichen.
+- [x] **Überholt (siehe nächster Punkt):** Der erste Würfel ist ausgefüllt (Fläche statt Umriss, dunkles Zeichen) und hat die passende Farbe: gold bei Erfolg, rot bei einer 1 im kritischen Fehlschlag, sonst weiß. Alle übrigen Würfel sind Umriss-Zeichen.
 - [x] **Geändert (Team, Dezember):** Der erste Würfel hat keine Farbfläche mehr. Er ist ein Umriss-Zeichen wie die anderen, aber rosa; bei Erfolg lila; ist er eine 1 im kritischen Fehlschlag, bleibt er rosa (nicht rot).
 - [x] Rote Einsen erscheinen nur bei einem kritischen Fehlschlag (mindestens die Hälfte Einsen); ohne kritischen Fehlschlag sind Einsen weiß.
 - [x] Weiße (normale) Würfel erscheinen überhaupt, auch bei einem Wurf ohne Erfolg (erster Einsatz von rollTotal auf computed:: mit Vergleich 0; falls sie fehlen, melden).
@@ -254,10 +254,10 @@ Schalter **Spieler / NSC** im Kopf bei AP/CP. Am besten mit einem bestehenden Ch
 
 - [ ] **Bestehender Charakter:** Öffnet im Spieler-Modus, alle Werte und Tabs wie vorher.
 - [ ] **Umschalten:** Spieler → NSC → Spieler, auch nach Schließen und erneutem Öffnen: Der gewählte Modus bleibt, alle Werte beider Modi bleiben erhalten. Der Schalter ist per Tastatur bedienbar.
-- [ ] **NSC-Kopf:** Sichtbar sind Name, LP, AP, VW, Initiative, Größe, Art, Stufe (Standard 1) und der Flüster-Haken. Nicht sichtbar sind ST/FO/MA/MY, Verletzungen, Rüstungstabelle, Rast, CP, Kapitel, EP, Spezies, Beruf, Kultur. Nichts überlappt (Fenster 900, 1280 und maximiert).
+- [ ] **NSC-Kopf:** Sichtbar sind Name, LP, AP, VW, Initiative, Größe, Art, Stufe (Standard 1) und der Flüster-Haken. Nicht sichtbar sind ST/FO/MA/MY, Verletzungen, Rüstungstabelle, Rast, CP, Kapitel, EP, Spezies, Beruf, Kultur. Nichts überlappt (Bogenbreite 900, 1280 und 1700 px).
 - [ ] **NSC-Initiative:** Freies Textfeld, Standard "4"; "12, 34, 56" passt vollständig und bleibt gespeichert.
 - [ ] **Tabs:** Nur "Aktionen" (beim ersten Öffnen aktiv) und "Beschreibung" (ein großes Textfeld); der Text bleibt gespeichert.
-- [ ] **Stufe-Wurf:** Die Zeile "Stufe <n>" folgt dem Feld im Kopf; weißer und goldener Würfel würfeln so viele Würfel wie die Stufe (leer oder 0: 1 Würfel).
+- [ ] **Stufe-Wurf:** Die Zeile "Stufe <n>" folgt dem Feld im Kopf; weißer und goldener Würfel würfeln so viele Würfel wie die Stufe (leer, 0 oder negativ: 1 Würfel).
 - [ ] **Merkmale, Startwert:** Neue Zeile, Name eintragen: Würfel werden auf Stufe + 3 gesetzt. Würfeln vor dem ersten Eintrag nimmt ebenfalls Stufe + 3. Chat zeigt den Namen (leer: "Merkmal").
 - [ ] **Angriffe, Startwert:** Neue Karte: Würfel = Stufe + 3, bei Stufe 1 aber 5. Mit GS zeigt ein gelungener Angriff den Schaden-Kasten; "Ausgezeichneter Erfolg" ist möglich.
 - [ ] **Startwerte bleiben:** Spätere Änderung der Stufe ändert gesetzte Würfelzahlen nicht; selbst eingetragene Werte (auch 0) bleiben.
@@ -268,3 +268,4 @@ Schalter **Spieler / NSC** im Kopf bei AP/CP. Am besten mit einem bestehenden Ch
 - [ ] **Panel (goldener Würfel):** Keine Boni aus Talenten, Gaben, Kulturmerkmal oder magischen Gegenständen; die freien Felder (Zusatzwürfel, Bonus-Erfolge, Schadensbonus, SG, Ausgezeichnet ab) wirken.
 - [ ] **Flüstern:** Standard aus (Würfe öffentlich). Angehakt gehen alle Würfe und Hinweise im NSC-Modus nur an die Spielleitung (auch aus Sicht eines Spieler-Kontos prüfen), samt Würfelfarben und Kästen. Zurück im Spieler-Modus ist wieder alles öffentlich, obwohl der Haken gesetzt bleibt.
 - [ ] **Spieler: Initiative-Modifikator:** Das Zahnrad am Initiative-Kasten blendet das Feld "Mod" ein und aus (auch per Tastatur); Initiative = GW Reflexe + GW Wahrnehmung + Mod, auch mit negativem Mod; der Wert bleibt gespeichert.
+- [ ] **Spieler: AP-/CP-Zeilen:** AP auf 10 und CP auf 12 setzen: im Spielermodus stehen die Kästchen bei allen Fensterbreiten wie vor dem NSC-Umbau (keine neue zweite Zeile durch den Schalter).

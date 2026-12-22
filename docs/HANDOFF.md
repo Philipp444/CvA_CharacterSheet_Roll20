@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-12-23 (NSC-Bogen und Initiative-Modifikator umgesetzt, Roll20-Prüfung offen) · Branch `claude-test` (NSC-Commits noch nicht gepusht; Repo öffentlich: Bilder werden von dort geladen) · 456 automatische Tests grün
+Stand: 2026-12-22 (NSC-Bogen und Initiative-Modifikator umgesetzt, Roll20-Prüfung offen) · Branch `claude-test` (NSC-Commits noch nicht gepusht; Repo öffentlich: Bilder werden von dort geladen) · 457 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
@@ -8,7 +8,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ## 1. Auftrag und Arbeitsweise (verbindlich)
 
-- **Nächste Aufgabe:** Das Team prüft den Abschnitt "NSC-Bogen" der Checkliste in Roll20 (inkl. Initiative-Modifikator beim Spieler; offen ist außerdem der Punkt "Würfelsymbole" unter "Roll-Template"); danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
+- **Nächste Aufgabe:** Das Team prüft den Abschnitt "NSC-Bogen" der Checkliste in Roll20 (inkl. Initiative-Modifikator beim Spieler; offen ist außerdem der Punkt "Würfelsymbole" unter "Roll-Template"); danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis). Weiter offen sind außerdem "Overlay per Tastatur (21)" (Feedback-Runde 1, Task 5) und die verschobenen Screenreader-Tests.
 - **Nutze das superpowers-Plugin** und arbeite mit **Subagents**:
   1. `superpowers:brainstorming` – Feedback verstehen, bei Unklarheiten **das Team fragen** (eine Frage nach der anderen bzw. gebündelt per Auswahlfragen), Annahmen ausdrücklich nennen.
   2. `superpowers:writing-plans` – Plan nach `docs/superpowers/plans/YYYY-MM-DD-feedback-runde-2.md`.

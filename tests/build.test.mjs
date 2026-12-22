@@ -2159,6 +2159,12 @@ describe('NSC-Modus: Schalter, Kopf, Tabs (Task 2)', () => {
     expect(grund(radios[0])).not.toBe(grund(radios[1]));
   });
 
+  test('AP-/CP-Zeilen: Flex-Basis ist die echte Zeilenbreite (Schalter weicht aus, Kaestchen brechen nicht um)', () => {
+    const { window, document } = roll20Dom();
+    const cs = window.getComputedStyle(document.querySelector('#kopf .kopf-punkte-liste'));
+    expect(cs.flexBasis).toBe('auto');
+  });
+
   test('Fluester-Haken: Checkbox nsc_fluestern beim Schalter, Standard aus, beschriftet', () => {
     const { q } = modus();
     const haken = q('#kopf input[type="checkbox"][name="attr_nsc_fluestern"]');

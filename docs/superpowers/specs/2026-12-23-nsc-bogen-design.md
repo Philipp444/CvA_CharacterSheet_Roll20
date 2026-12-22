@@ -1,6 +1,6 @@
 # NSC-Bogen – Design
 
-Stand: 2026-12-23 · Branch `claude-test` · Anforderungen vom Team (Nachricht „NSC-Option“), Rückfrage beantwortet: Würfelzahlen sind nur Startwerte (Option B).
+Stand: 2026-12-22 · Branch `claude-test` · Anforderungen vom Team (Nachricht „NSC-Option“), Rückfrage beantwortet: Würfelzahlen sind nur Startwerte (Option B).
 
 ## Absicht
 

@@ -92,7 +92,7 @@
     +kopfText('nsc_groesse', 'Größe')
     +kopfText('nsc_art', 'Art')
     .kopf-feld.kopf-nsc-stufe
-      +number({name:'nsc_stufe', value:1})(title='Stufe' aria-label='Stufe')
+      +number({name:'nsc_stufe', value:1})(title='Stufe' aria-label='Stufe' min='1')
       .kopf-label Stufe
   .kopf-zeile.spieler-nur
     //- Kapitel = Name der erreichten Heldenchronik-Stufe (Feedback 5): berechnet aus ep_gesamt, schreibgeschuetzt

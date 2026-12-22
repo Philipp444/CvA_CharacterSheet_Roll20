@@ -343,7 +343,7 @@
   }
 
   // AP/CP-Zeilen und Schalter Spieler/NSC nebeneinander; reicht die Breite nicht, rutscht der Schalter unter die Zeilen.
-  // Basis 350px = AP-Zeile mit 5 Kaestchen (Standard); mehr Kaestchen nutzen die restliche Breite oder brechen um.
+  // Basis auto = echte Zeilenbreite: wuerden die Zeilen gequetscht, rutscht der Schalter darunter statt die Kaestchen umzubrechen.
   .kopf-punkte-bereich {
     display: flex;
     flex-wrap: wrap;
@@ -352,7 +352,7 @@
   }
 
   .kopf-punkte-liste {
-    flex: 1 1 350px;
+    flex: 1 1 auto;
     min-width: 0;
   }
 
