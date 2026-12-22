@@ -47,6 +47,12 @@ describe('Zahlenhelfer', () => {
     expect(initiative(2, 5)).toBe(7);
     expect(initiative('', undefined)).toBe(0);
   });
+  test('Initiative mit Modifikator (leer = 0, auch negativ)', () => {
+    expect(initiative(3, 4)).toBe(7);
+    expect(initiative(3, 4, 2)).toBe(9);
+    expect(initiative(3, 4, -1)).toBe(6);
+    expect(initiative(3, 4, '')).toBe(7);
+  });
 });
 
 describe('fuenfZaehlt', () => {

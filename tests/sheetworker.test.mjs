@@ -1304,6 +1304,20 @@ describe('Attribut -> GW (Feedback 9)', () => {
     expect(Number(b.werte.initiative)).toBe(4 + Number(b.werte.wahrnehmung_gw));
   });
 
+  test('Initiative-Modifikator ändern: Initiative = GW Reflexe + GW Wahrnehmung + Mod', async () => {
+    const b = bogenLaden();
+    await new Promise((r) => setTimeout(r, 10));
+    await aendern(b, 'initiative_mod', '2');
+    expect(Number(b.werte.initiative)).toBe(2 + 2 + 2);
+  });
+
+  test('Öffnen rechnet den Initiative-Modifikator mit ein', async () => {
+    const b = bogenLaden({ attrs: { initiative_mod: '-1', initiative: '4' } });
+    await new Promise((r) => setTimeout(r, 10));
+    await oeffnen(b);
+    expect(Number(b.werte.initiative)).toBe(2 + 2 - 1);
+  });
+
   test('Aufruftiefe bleibt bei vielen Einträgen klein (Attribut und FW)', async () => {
     const b = await start(grosserCharakter());
     b.log.tiefe = 0;

@@ -2,7 +2,7 @@
    Verdrahtung in Pug per K-Scaffold-Trigger:
    - <key>_fw -> affects: <key>_gw (calculation: 'berechneGw'; triggeredFuncs 'wNachGw' setzt W aller Eintraege)
    - Attribut (staerke, ...) -> triggeredFuncs 'attributGwBerechnen': setzt die 9 GW des Blocks und deren W direkt
-   - reflexe_gw / wahrnehmung_gw -> affects: initiative (calculation: 'berechneInitiative')
+   - reflexe_gw / wahrnehmung_gw / initiative_mod -> affects: initiative (calculation: 'berechneInitiative')
    - athletik_gw / zaehigkeit_gw -> affects: traglast (calculation: 'berechneTraglast')
    - Fertigkeits-Select eines Eintrags -> affects: eigenes W (berechneW)
    - Opener 'werteNeuBerechnen': alle GW, W, Initiative, Traglast (bestehende Charaktere)
@@ -66,7 +66,7 @@ const wNachGw = ({ trigger, attributes }) => {
 const werteNeuBerechnen = ({ attributes }) => {
   gwUndWSetzen(undefined, attributes);
   sollSchreiben(attributes, {
-    initiative: regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw),
+    initiative: regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw, attributes.initiative_mod),
     traglast: regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw),
   });
 };
@@ -78,7 +78,7 @@ const berechneGw = ({ trigger, attributes }) => {
 };
 
 const berechneInitiative = ({ attributes }) =>
-  regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw);
+  regeln.initiative(attributes.reflexe_gw, attributes.wahrnehmung_gw, attributes.initiative_mod);
 
 const berechneTraglast = ({ attributes }) =>
   regeln.traglast(attributes.athletik_gw, attributes.zaehigkeit_gw);

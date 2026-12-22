@@ -40,11 +40,13 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // Attributnamen, die laut Ruling R1 mehrfach vorkommen duerfen (Roll20 erlaubt dasselbe Attribut in mehreren Inputs).
 // Eintraege stehen hier nur mit Begruendung:
 // ap_max/cp_max (Feedback 6): Zahlenfeld + versteckter Spiegel desselben Attributs als CSS-Hook fuer die Kaestchen.
+// initiative_optionen: wie optionen, versteckter Spiegel vorne im Initiative-Kasten (CSS-Hook) + Zahnrad-Checkbox
+// hinter dem Initiative-Feld.
 // optionen (Feedback-Runde 2, Punkt 2): Waffen/Standardzauber/Grundzauber haben vorne einen versteckten Spiegel als
 // CSS-Hook (`[value='1'] ~ ...`), die fokussierbare Checkbox sitzt hinter dem goldenen Wuerfel (Tab-Reihenfolge).
 // ruestung_<zone>_offen (Feedback-Runde 3): wie optionen, globale Attribute der vier Ruestungszonen: versteckter
 // Spiegel vorne (CSS-Hook), fokussierbare Pfeil-Checkbox am Zeilenende (Tab-Reihenfolge: Pfeil nach Kategorie).
-const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen',
+const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen', 'attr_initiative_optionen',
   'attr_ruestung_kopf_offen', 'attr_ruestung_torso_offen', 'attr_ruestung_arme_offen', 'attr_ruestung_beine_offen'];
 
 // Die 18 Talent-Slots eines Baums
@@ -2031,5 +2033,47 @@ describe('Feedback-Runde 3: kleine Bogenänderungen', () => {
     const { document } = roll20Dom();
     const box = document.querySelector('fieldset.repeating_waffen input[name="attr_erprobt"]');
     expect(box.hasAttribute('checked')).toBe(true);
+  });
+});
+
+describe('Initiative-Modifikator hinter Zahnrad (Spieler)', () => {
+  const teile = () => {
+    const { window, document } = roll20Dom();
+    const kasten = document.querySelector('.kopf-initiative');
+    return {
+      window, kasten,
+      mod: kasten.querySelector('input[name="attr_initiative_mod"]'),
+      spiegel: kasten.firstElementChild,
+      box: kasten.querySelector('input.init-opt-box'),
+      feld: kasten.querySelector('input[name="attr_initiative"]'),
+    };
+  };
+
+  test('Mod-Feld: Standard 0, beschriftet, Initiative bleibt schreibgeschützt', () => {
+    const { mod, feld } = teile();
+    expect(mod).not.toBeNull();
+    expect(mod.getAttribute('value')).toBe('0');
+    expect(mod.getAttribute('aria-label')).toBe('Initiative-Modifikator');
+    expect(feld.hasAttribute('readonly')).toBe(true);
+  });
+
+  test('Mod-Feld nur sichtbar, wenn der Spiegel init-opt-wert = 1 ist', () => {
+    const { window, spiegel, mod } = teile();
+    expect(spiegel.matches('input[type="hidden"].init-opt-wert[name="attr_initiative_optionen"]')).toBe(true);
+    const traeger = mod.closest('.init-mod');
+    expect(spiegel.getAttribute('value')).toBe('0');
+    expect(window.getComputedStyle(traeger).display).toBe('none');
+    spiegel.setAttribute('value', '1');
+    expect(window.getComputedStyle(traeger).display).not.toBe('none');
+  });
+
+  test('Zahnrad-Checkbox folgt auf das Initiative-Feld und bleibt klickbar über dem Icon', () => {
+    const { window, box, feld } = teile();
+    expect(box).not.toBeNull();
+    expect(box.getAttribute('name')).toBe('attr_initiative_optionen');
+    expect(box.getAttribute('aria-label')).toMatch(/\S/);
+    expect(feld.compareDocumentPosition(box) & 4).toBeTruthy();
+    expect(box.parentElement.querySelector(':scope > .ikon.ikon-gear')).not.toBeNull();
+    expect(window.getComputedStyle(box).position).toBe('absolute');
   });
 });

@@ -1425,6 +1425,73 @@
 .ui-dialog .tab-content .charsheet .kopf-rast-knopf:hover, .ui-dialog .tab-content .charsheet .kopf-rast-knopf:focus-visible {
   color: var(--cva-secondary);
 }
+.ui-dialog .tab-content .charsheet .kopf-initiative {
+  position: relative;
+}
+.ui-dialog .tab-content .charsheet .kopf-initiative .kopf-wert input[type=number] {
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .kopf-initiative .kopf-wert input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .kopf-initiative .kopf-wert input[type=number]::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad .ikon {
+  width: 16px;
+  height: 16px;
+  opacity: 0.35;
+  color: var(--cva-surface);
+  pointer-events: none;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0;
+  opacity: 1;
+  appearance: none;
+  background: transparent !important;
+  border: 0 !important;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box:checked {
+  background: transparent !important;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box:before, .ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box:checked:before {
+  content: none !important;
+  display: none !important;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box {
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .init-zahnrad > .init-opt-box:checked + .ikon {
+  opacity: 1;
+}
+.ui-dialog .tab-content .charsheet .init-mod {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--cva-text-light);
+  font-size: 12px;
+  font-weight: 400;
+}
+.ui-dialog .tab-content .charsheet .kopf-initiative > .init-opt-wert[value="1"] ~ .init-mod {
+  display: flex;
+}
+.ui-dialog .tab-content .charsheet .kopf-initiative .init-mod input[type=number] {
+  width: 44px;
+  font-size: 16px;
+  border-bottom: 1px solid var(--cva-text-light);
+}
 .ui-dialog .tab-content .charsheet .kopf-name {
   margin-bottom: 14px;
 }

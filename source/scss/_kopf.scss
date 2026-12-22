@@ -1,4 +1,5 @@
 // Kopfbereich nach Figma "Entwurf": links Titel + Ressourcen/Ruestung/Rast, rechts Charakterdaten.
+@use 'basis' as b;
 @use 'cva-bilder' as bilder;
 @mixin kopf {
   .cva-kopf {
@@ -225,6 +226,76 @@
     &:focus-visible {
       color: var(--cva-secondary);
     }
+  }
+
+  // Initiative-Modifikator hinter Zahnrad: Icon rechts oben im Kasten (der Wert bleibt mittig), die echte Checkbox
+  // liegt absolut darueber; .init-mod erscheint nur, wenn der Spiegel .init-opt-wert = 1 ist.
+  .kopf-initiative {
+    position: relative;
+
+    // kein Drehfeld: es laege unter dem Zahnrad
+    .kopf-wert input[type='number'] {
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+    }
+  }
+
+  .init-zahnrad {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+
+    .ikon {
+      width: 16px;
+      height: 16px;
+      opacity: 0.35;
+      color: var(--cva-surface);
+      pointer-events: none;
+    }
+  }
+
+  .init-zahnrad > .init-opt-box {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0;
+    @include b.durchsichtiger-schalter;
+    cursor: pointer;
+  }
+
+  .init-zahnrad > .init-opt-box:checked + .ikon {
+    opacity: 1;
+  }
+
+  .init-mod {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    color: var(--cva-text-light);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  .kopf-initiative > .init-opt-wert[value='1'] ~ .init-mod {
+    display: flex;
+  }
+
+  // Spezifitaet: schlaegt `.kopf-initiative input[type='number']` (font-size 24px)
+  .kopf-initiative .init-mod input[type='number'] {
+    width: 44px;
+    font-size: 16px;
+    border-bottom: 1px solid var(--cva-text-light);
   }
 
   .kopf-name {

@@ -10,7 +10,7 @@ const regeln = (() => {
   };
 
   const gesamtwert = (fw, attribut) => zahl(fw) + zahl(attribut);
-  const initiative = (gwReflexe, gwWahrnehmung) => zahl(gwReflexe) + zahl(gwWahrnehmung);
+  const initiative = (gwReflexe, gwWahrnehmung, mod = 0) => zahl(gwReflexe) + zahl(gwWahrnehmung) + zahl(mod);
   const traglast = (gwAthletik, gwZaehigkeit) => zahl(gwAthletik) + zahl(gwZaehigkeit) + 4;
 
   // Roll20-Checkbox-Werte: '1', 1, 'on', true -> an

@@ -54,8 +54,17 @@
           +number({name:'rast_wert', value:3, min:'0'})(title='' aria-label='Rastwert')
         +action({name:'rast', title:'Rast: Ressourcen auffüllen', class:'kopf-rast-knopf', trigger:{triggeredFuncs:['rastHalten']}})(aria-label='Rast: Ressourcen auffüllen') Rast
       .kopf-box.kopf-initiative
+        //- Versteckter Spiegel von `initiative_optionen` vorne: CSS-Hook fuer .init-mod (wie .wz-opt-wert bei den Waffen)
+        +hidden({name:'initiative_optionen', value:0, class:'init-opt-wert'})
         .kopf-wert
           +number({name:'initiative', value:4, trigger:{calculation:'berechneInitiative'}})(readonly title='' aria-label='Initiative')
+          //- Zahnrad: die fokussierbare Checkbox ueberdeckt nur das Icon
+          span.init-zahnrad
+            +checkbox({name:'initiative_optionen', value:1, class:'init-opt-box'})(title='Initiative-Modifikator anzeigen' aria-label='Initiative-Modifikator anzeigen')
+            span.ikon.ikon-gear(aria-hidden='true')
+        label.init-mod
+          span Mod
+          +number({name:'initiative_mod', value:0, trigger:{affects:['initiative']}})(title='Initiative-Modifikator' aria-label='Initiative-Modifikator')
         .kopf-label Initiative
 
 .kopf-rechts
