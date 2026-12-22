@@ -6,7 +6,8 @@
 
    WurfDaten = { quelle, name, fertigkeitKey, fertigkeitName, basisWuerfel, fuenfZaehlt, gs|null,
                  erprobt, kosten:{wert, ressource, abziehen}, beschreibung, typText,
-                 nichtWuerfelbar? (Talente: nicht erlernt bzw. Typ Boni/Passiv/leer -> kein Wurf) }
+                 nichtWuerfelbar? (Talente: nicht erlernt bzw. Typ Boni/Passiv/leer -> kein Wurf),
+                 wuerfelFest (NSC: Wuerfelzahl = basisWuerfel ohne Fertigkeit, keine Panel-Mods) }
    Optionen  = { mods:[{art,wert,name}], extraWuerfel, extraErfolge, extraSchaden, sg, ausgezeichnetAb? (Standard 4),
                  rpRessource, zusatzKosten:[{wert,ressource}] }  */
 
@@ -18,6 +19,7 @@ const KOSTEN_RESSOURCEN = ['st', 'fo', 'ma', 'my'];
 const leereWurfDaten = (quelle) => ({
   quelle, name: '', fertigkeitKey: '', fertigkeitName: '', basisWuerfel: 0, fuenfZaehlt: false,
   gs: null, erprobt: true, kosten: { wert: 0, ressource: '', abziehen: true }, beschreibung: '', typText: '',
+  wuerfelFest: false,
 });
 
 // Synchron: wurfDatenLaden(quelle: string, attributes: K-Scaffold-Proxy) -> WurfDaten.
@@ -40,6 +42,11 @@ const wurfDatenLaden = (quelle, attributes) => {
       return repeatingWurfDaten(q, daten_, attributes);
     case 'talent':
       return talentWurfDaten(q, daten_, attributes);
+    case 'nsc': {
+      // NSC-Stufe-Wurf: Wuerfelzahl = Stufe (leer/0/negativ -> 1); 5 zaehlt nie (keine Praegung/Ausbildung/Sterbewert)
+      const s = Math.max(1, regeln.zahl(attributes.nsc_stufe));
+      return { ...daten_, name: `Stufe ${s}`, basisWuerfel: s, wuerfelFest: true, typText: 'Stufe' };
+    }
     default:
       return daten_;
   }
@@ -94,6 +101,20 @@ const repeatingWurfDaten = (q, daten_, attributes) => {
       kosten: kostenTeil(g),
     };
   }
+  // NSC-Zeilen (Spec Ziel 11-15): feste Wuerfelzahl, leeres `wuerfel` -> Startwert aus der aktuellen Stufe.
+  if (q.section === 'repeating_nscmerkmale') {
+    return {
+      ...daten_, name: g('name') || 'Merkmal', basisWuerfel: regeln.nscWuerfel(g('wuerfel'), attributes.nsc_stufe, 'merkmal'),
+      wuerfelFest: true, typText: 'Merkmal',
+    };
+  }
+  if (q.section === 'repeating_nscangriffe') {
+    // Angriffe gelten als erprobt (ausgezeichneter Erfolg moeglich); Schaden ueber GS wie Waffen/Zauber.
+    return {
+      ...daten_, name: g('name') || 'Angriff', basisWuerfel: regeln.nscWuerfel(g('wuerfel'), attributes.nsc_stufe, 'angriff'),
+      gs: gsWert(g('gs')), erprobt: true, beschreibung: g('beschreibung') || '', wuerfelFest: true, typText: 'Angriff',
+    };
+  }
   return daten_;
 };
 
@@ -134,13 +155,14 @@ const kostenAnwenden = (kostenListe, rpRessource, attributes) => {
 const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const opt = { mods: [], extraWuerfel: 0, extraErfolge: 0, extraSchaden: 0, sg: 1, zusatzKosten: [], ...optionen };
   const mods = regeln.modSumme(opt.mods);
-  // Zusaetzliche Wuerfel zaehlen wie ein Wuerfel-Mod (Minimum 0 auf die Summe, wie die Panel-Vorschau)
-  const anzahl = daten_.fertigkeitKey
+  // Zusaetzliche Wuerfel zaehlen wie ein Wuerfel-Mod (Minimum 0 auf die Summe, wie die Panel-Vorschau).
+  // Ohne Fertigkeit 0 Wuerfel, ausser die Quelle traegt ihre Wuerfelzahl selbst (NSC: wuerfelFest).
+  const anzahl = daten_.fertigkeitKey || daten_.wuerfelFest
     ? regeln.wuerfelAnzahl(daten_.basisWuerfel, [...(opt.mods || []), { art: 'wuerfel', wert: regeln.zahl(opt.extraWuerfel) }])
     : 0;
   const { text: kostenText, warnung } = kostenAnwenden([daten_.kosten, ...opt.zusatzKosten], opt.rpRessource, attributes);
   const template = regeln.wurfTemplate(daten_, { ...opt, kostenText, warnung }, anzahl);
-  const { rollId, results } = await startRoll(template);
+  const { rollId, results } = await startRoll(chatPraefix(attributes) + template);
   const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0 };
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
   // Wuerfelplaetze nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate): je Platz
@@ -226,7 +248,7 @@ const artefaktBenutzen = ({ trigger, attributes }) => {
     if (warnung) felder.push(`{{warnung=${regeln.feldText(warnung)}}}`);
   }
   if (g('beschreibung')) felder.push(`{{beschreibung=${regeln.feldText(g('beschreibung'))}}}`);
-  startRoll(`&{template:cva} ${felder.join(' ')}`, (roll) => finishRoll(roll.rollId));
+  startRoll(`${chatPraefix(attributes)}&{template:cva} ${felder.join(' ')}`, (roll) => finishRoll(roll.rollId));
 };
 
 // Text-Daten eines Eintrags (Gabe, Volks-/Kulturmerkmal) -> {name, beschreibung, typText} oder null.
@@ -258,7 +280,7 @@ const textSenden = ({ trigger, attributes }) => {
   if (verwaist) return verwaistMelden(verwaist, attributes);
   const t = quelle && textDatenLaden(quelle, attributes);
   if (!t) return;
-  startRoll(regeln.textTemplate(t.name, t.beschreibung, t.typText), (roll) => finishRoll(roll.rollId));
+  startRoll(chatPraefix(attributes) + regeln.textTemplate(t.name, t.beschreibung, t.typText), (roll) => finishRoll(roll.rollId));
 };
 
 k.registerFuncs({ wuerfelnDirekt, artefaktBenutzen, textSenden });

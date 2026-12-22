@@ -60,7 +60,8 @@ const panelModsAnlegen = (attributes, sections, kandidaten) => {
   });
 };
 
-const vorschauBerechnen = (attributes) => (attributes.panel_fertigkeit
+// Vorschau nur mit Fertigkeit, ausser die Quelle traegt ihre Wuerfelzahl selbst (NSC: panel_wuerfel_fest)
+const vorschauBerechnen = (attributes) => (attributes.panel_fertigkeit || regeln.istAn(attributes.panel_wuerfel_fest)
   ? regeln.panelVorschau(attributes.panel_basis, panelModZeilen(attributes), attributes.panel_extra_wuerfel)
   : 0);
 
@@ -75,14 +76,16 @@ const panelOeffnen = ({ trigger, attributes, sections }) => {
   if (!quelle) return;
   const wurf = wurfDatenLaden(quelle, attributes);
   if (wurf.nichtWuerfelbar) {
-    startRoll(regeln.warnTemplate(wurf.name || 'Eintrag', NICHT_WUERFELBAR), (roll) => finishRoll(roll.rollId));
+    startRoll(chatPraefix(attributes) + regeln.warnTemplate(wurf.name || 'Eintrag', NICHT_WUERFELBAR), (roll) => finishRoll(roll.rollId));
     return;
   }
-  const kandidaten = regeln.modKandidaten(attributWerte(attributes), wurf.fertigkeitKey);
+  // NSC-Wuerfe (wuerfelFest): keine Modifikator-Kandidaten aus Spieler-Daten (Spec Ziel 14), nur freie Felder
+  const kandidaten = wurf.wuerfelFest ? [] : regeln.modKandidaten(attributWerte(attributes), wurf.fertigkeitKey);
   panelModsLeeren(attributes, sections);
   panelModsAnlegen(attributes, sections, kandidaten);
   attributes.panel_quelle = quelle;
   attributes.panel_fertigkeit = wurf.fertigkeitKey;
+  attributes.panel_wuerfel_fest = wurf.wuerfelFest ? 1 : 0;
   attributes.panel_titel = regeln.panelTitel(wurf);
   attributes.panel_basis = regeln.zahl(wurf.basisWuerfel);
   attributes.panel_extra_wuerfel = 0;
@@ -123,12 +126,12 @@ const panelWuerfeln = ({ attributes, sections }) => {
   panelSchliessen(attributes, sections);
   attributes.set();
   if (!quelle) {
-    startRoll(regeln.warnTemplate('Wurf', VERWAIST), (roll) => finishRoll(roll.rollId));
+    startRoll(chatPraefix(attributes) + regeln.warnTemplate('Wurf', VERWAIST), (roll) => finishRoll(roll.rollId));
     return;
   }
   const wurf = wurfDatenLaden(quelle, attributes);
   if (wurf.nichtWuerfelbar) {
-    startRoll(regeln.warnTemplate(wurf.name || 'Eintrag', NICHT_WUERFELBAR), (roll) => finishRoll(roll.rollId));
+    startRoll(chatPraefix(attributes) + regeln.warnTemplate(wurf.name || 'Eintrag', NICHT_WUERFELBAR), (roll) => finishRoll(roll.rollId));
     return;
   }
   return wurfAusfuehren(wurf, optionen, attributes);

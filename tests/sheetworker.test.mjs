@@ -1477,3 +1477,158 @@ describe('Regeln und Datenfelder (Feedback 5, 7, 8, 12)', () => {
     expect(b.log.finishRoll[0].computed.erfolg).toBe(1);
   });
 });
+
+describe('NSC-Würfe, Startwerte, Flüstern (NSC-Bogen Task 4)', () => {
+  const NM = 'repeating_nscmerkmale_-Nm1_';
+  const NA = 'repeating_nscangriffe_-Na1_';
+  const B1 = 'repeating_talentbaeume_-MbQ1xAbC_';
+  const start = async (attrs, wuerfel) => {
+    const b = bogenLaden({ attrs, wuerfel });
+    await new Promise((r) => setTimeout(r, 10));
+    return b;
+  };
+  // Werte so lesen, wie ein Sheetworker sie ueber den K-Scaffold-attributes-Proxy sieht
+  const proxyLesen = (b, namen) => new Promise((r) => {
+    vm.runInContext('k', b.ctx).getAllAttrs({ callback: (a) => r(namen.map((n) => a[n])) });
+  });
+
+  test('Proxy: unberührtes wuerfel einer Merkmal-/Angriffszeile ist "" (nicht 0), eingetragene 0 bleibt 0', async () => {
+    const b = await start({ [`${NM}name`]: 'Klettern', [`${NA}name`]: 'Biss', 'repeating_nscmerkmale_-Nm2_wuerfel': '0' });
+    expect(await proxyLesen(b, [`${NM}wuerfel`, `${NA}wuerfel`, 'repeating_nscmerkmale_-Nm2_wuerfel'])).toEqual(['', '', 0]);
+  });
+
+  test('Stufe 3: [[3d6]], Name "Stufe 3", 5 zählt nie (keine Fertigkeit, keine Warnung)', async () => {
+    const b = await start({ bogen_typ: 'nsc', nsc_stufe: '3' }, [5, 5, 5]);
+    await klick(b, 'nsc-stufe-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(1);
+    expect(b.log.startRoll[0]).toMatch(/^&\{template:cva\} \{\{name=Stufe 3\}\}/);
+    expect(b.log.startRoll[0]).toContain('{{erfolge=[[3d6]]}}');
+    expect(b.log.startRoll[0]).not.toContain('{{warnung');
+    expect(b.log.finishRoll[0].computed).toMatchObject({ erfolge: 0, fehlschlag: 1 });
+  });
+
+  test('Stufe leer/0/negativ: Stufe-Wurf mit Stufe 1', async () => {
+    for (const stufe of ['', '0', '-2']) {
+      const b = await start({ bogen_typ: 'nsc', nsc_stufe: stufe }, [6]);
+      await klick(b, 'nsc-stufe-wuerfeln');
+      expect(b.log.startRoll[0], stufe).toContain('{{name=Stufe 1}}');
+      expect(b.log.startRoll[0], stufe).toContain('{{erfolge=[[1d6]]}}');
+    }
+  });
+
+  test('Merkmal: ohne wuerfel Startwert aus der Stufe (2 -> [[5d6]]), mit wuerfel 7 -> [[7d6]], leerer Name -> "Merkmal"', async () => {
+    const b = await start({ bogen_typ: 'nsc', nsc_stufe: '2', [`${NM}name`]: 'Klettern' }, [6, 2, 2, 2, 2]);
+    await klick(b, `${NM}merkmal-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{name=Klettern}}');
+    expect(b.log.startRoll[0]).toContain('{{erfolge=[[5d6]]}}');
+    expect(b.log.startRoll[0]).not.toContain('{{warnung');
+    const c = await start({ bogen_typ: 'nsc', nsc_stufe: '2', [`${NM}wuerfel`]: '7' });
+    await klick(c, `${NM}merkmal-wuerfeln`);
+    expect(c.log.startRoll[0]).toContain('{{name=Merkmal}}');
+    expect(c.log.startRoll[0]).toContain('{{erfolge=[[7d6]]}}');
+  });
+
+  test('Angriff: ohne wuerfel bei Stufe 1 [[5d6]], GS 3 -> Schaden bei Gelingen, erprobt (4 Sechser ausgezeichnet)', async () => {
+    const b = await start({
+      bogen_typ: 'nsc', nsc_stufe: '1', [`${NA}name`]: 'Biss', [`${NA}gs`]: '3', [`${NA}beschreibung`]: 'Reißt Wunden',
+    }, [6, 6, 6, 6, 1]);
+    await klick(b, `${NA}angriff-wuerfeln`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{name=Biss}}');
+    expect(b.log.startRoll[0]).toContain('{{erfolge=[[5d6]]}}');
+    expect(b.log.startRoll[0]).toContain('{{schaden=[[0]]}}');
+    expect(b.log.startRoll[0]).toContain('{{beschreibung=Reißt Wunden}}');
+    const e = b.log.finishRoll[0].computed;
+    expect(e.ausgezeichnet).toBe(1);
+    expect(e.schaden).toBe(3 + e.erfolge);
+  });
+
+  test('nscStartwert: erstes Feld einer neuen Zeile setzt wuerfel (Merkmal Stufe 4 -> 7, Angriff Stufe 1 -> 5); gesetzte Werte bleiben', async () => {
+    const b = await start({ bogen_typ: 'nsc', nsc_stufe: '4', [`${NM}name`]: '' });
+    await aendern(b, `${NM}name`, 'Klettern');
+    expect(b.log.fehler).toEqual([]);
+    expect(Number(b.werte[`${NM}wuerfel`])).toBe(7);
+    // Spaetere Stufenaenderung aendert den gesetzten Startwert nicht
+    await aendern(b, 'nsc_stufe', '6');
+    await aendern(b, `${NM}name`, 'Schwimmen');
+    expect(Number(b.werte[`${NM}wuerfel`])).toBe(7);
+
+    const c = await start({ bogen_typ: 'nsc', nsc_stufe: '4', [`${NM}wuerfel`]: '2' });
+    await aendern(c, `${NM}name`, 'Klettern');
+    expect(c.werte[`${NM}wuerfel`]).toBe('2');
+    const z = await start({ bogen_typ: 'nsc', nsc_stufe: '4', [`${NM}wuerfel`]: '0' });
+    await aendern(z, `${NM}name`, 'Klettern');
+    expect(z.werte[`${NM}wuerfel`]).toBe('0');
+
+    const d = await start({ bogen_typ: 'nsc', nsc_stufe: '1' });
+    await aendern(d, `${NA}gs`, '2');
+    expect(Number(d.werte[`${NA}wuerfel`])).toBe(5);
+  });
+
+  test('Panel auf Angriff: keine Modifikator-Kandidaten (trotz passendem Spieler-Talent), Vorschau = Startwert + Zusatzwürfel, Titel = Name', async () => {
+    const b = await start({
+      bogen_typ: 'nsc', nsc_stufe: '1', [`${NA}name`]: 'Biss', athletik_fw: '2', staerke: '1',
+      [`${B1}freigeschaltet`]: '1', [`${B1}g3_t1_typ`]: 'passiv', [`${B1}g3_t1_erlernt`]: '1', [`${B1}g3_t1_name`]: 'Kraftakt',
+      [`${B1}g3_t1_buff_art`]: 'wuerfel', [`${B1}g3_t1_buff_wert`]: '2', [`${B1}g3_t1_fertigkeiten`]: 'athletik',
+    }, [6, 6, 2, 2, 2, 2, 2]);
+    await klick(b, `${NA}angriff-panel`);
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toEqual([]);
+    expect(Number(b.werte.panel_offen)).toBe(1);
+    expect(Number(b.werte.panel_mods_anzahl)).toBe(0);
+    expect(zeilen(b, 'repeating_panelmods')).toEqual([]);
+    expect(b.werte.panel_titel).toBe('Biss');
+    expect(Number(b.werte.panel_wuerfel_fest)).toBe(1);
+    expect(Number(b.werte.panel_basis)).toBe(5);
+    expect(Number(b.werte.panel_vorschau)).toBe(5);
+    await aendern(b, 'panel_extra_wuerfel', '2');
+    expect(Number(b.werte.panel_vorschau)).toBe(7);
+    await klick(b, 'panel-wuerfeln');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll[0]).toContain('{{erfolge=[[7d6]]}}');
+    expect(b.log.startRoll[0]).not.toContain('{{warnung');
+    // Danach eine Spieler-Probe im Panel: wieder mit Fertigkeit, Mods, panel_wuerfel_fest 0
+    await klick(b, 'fertigkeit-athletik-panel');
+    expect(Number(b.werte.panel_wuerfel_fest)).toBe(0);
+    expect(Number(b.werte.panel_mods_anzahl)).toBe(1);
+    expect(b.werte.panel_titel).toBe('Athletik');
+  });
+
+  test('Panel auf Stufe: Titel "Stufe 2", Vorschau 2', async () => {
+    const b = await start({ bogen_typ: 'nsc', nsc_stufe: '2' });
+    await klick(b, 'nsc-stufe-panel');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.werte.panel_titel).toBe('Stufe 2');
+    expect(Number(b.werte.panel_vorschau)).toBe(2);
+  });
+
+  test('Flüstern: NSC-Modus mit Haken -> jeder Wurf und Hinweis beginnt mit "/w gm "', async () => {
+    const nsc = {
+      bogen_typ: 'nsc', nsc_fluestern: '1', nsc_stufe: '2', [`${NM}name`]: 'Klettern', [`${NA}name`]: 'Biss', [`${NA}gs`]: '1',
+      [`${B1}g1_t1_typ`]: 'text', [`${B1}g1_t1_erlernt`]: '0', [`${B1}g1_t1_name`]: 'Drängen', volksmerkmal_name: 'Zäh',
+    };
+    const b = await start(nsc);
+    await klick(b, 'nsc-stufe-wuerfeln');
+    await klick(b, `${NM}merkmal-wuerfeln`);
+    await klick(b, `${NA}angriff-wuerfeln`);
+    await klick(b, `${NA}angriff-panel`);
+    await klick(b, 'panel-wuerfeln');
+    await klick(b, `${B1}g1-t1-panel`);
+    await klick(b, 'volksmerkmal-text-senden');
+    expect(b.log.fehler).toEqual([]);
+    expect(b.log.startRoll).toHaveLength(6);
+    for (const s of b.log.startRoll) expect(s.startsWith('/w gm &{template:cva} '), s).toBe(true);
+    expect(b.log.startRoll[4]).toBe('/w gm &{template:cva} {{name=Drängen}} {{warnung=Nicht würfelbar}}');
+  });
+
+  test('Flüstern: Haken im Spieler-Modus wirkt nicht; NSC-Modus ohne Haken öffentlich', async () => {
+    const b = await start({ bogen_typ: 'spieler', nsc_fluestern: '1', athletik_fw: '2', staerke: '1' });
+    await klick(b, 'fertigkeit-athletik-wuerfeln');
+    expect(b.log.startRoll[0].startsWith('&{template:cva} ')).toBe(true);
+    const c = await start({ bogen_typ: 'nsc', nsc_stufe: '2' });
+    await klick(c, 'nsc-stufe-wuerfeln');
+    expect(c.log.startRoll[0].startsWith('&{template:cva} ')).toBe(true);
+  });
+});

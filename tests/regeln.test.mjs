@@ -1298,3 +1298,62 @@ describe('W_QUELLE_RX exportiert (Carry-over Task 1)', () => {
     expect(W_QUELLE_RX.test('repeating_talentbaeume_-Mx_leitfertigkeit')).toBe(false);
   });
 });
+
+describe('NSC-Würfe (NSC-Bogen Task 4)', () => {
+  test('nscStartwuerfel: Merkmal Stufe + 3, Angriff Stufe + 3 außer Stufe 1 (5); Stufe leer/0/negativ = 1', () => {
+    const { nscStartwuerfel } = regeln;
+    expect(nscStartwuerfel(1, 'merkmal')).toBe(4);
+    expect(nscStartwuerfel(1, 'angriff')).toBe(5);
+    expect(nscStartwuerfel(2, 'angriff')).toBe(5);
+    expect(nscStartwuerfel(4, 'angriff')).toBe(7);
+    expect(nscStartwuerfel(0, 'merkmal')).toBe(4);
+    expect(nscStartwuerfel('', 'angriff')).toBe(5);
+    expect(nscStartwuerfel(-3, 'merkmal')).toBe(4);
+  });
+  test('nscWuerfel: gesetzter Feldwert gilt (auch 0), leer -> Startwert', () => {
+    const { nscWuerfel } = regeln;
+    expect(nscWuerfel('', 3, 'merkmal')).toBe(6);
+    expect(nscWuerfel(undefined, 3, 'merkmal')).toBe(6);
+    expect(nscWuerfel(null, 1, 'angriff')).toBe(5);
+    expect(nscWuerfel(2, 3, 'merkmal')).toBe(2);
+    expect(nscWuerfel('0', 3, 'merkmal')).toBe(0);
+  });
+  test('istNsc und chatPraefix: /w gm nur im NSC-Modus mit Haken', () => {
+    const { istNsc, chatPraefix } = regeln;
+    expect(istNsc({ bogen_typ: 'nsc' })).toBe(true);
+    expect(istNsc({ bogen_typ: 'spieler' })).toBe(false);
+    expect(istNsc({})).toBe(false);
+    expect(chatPraefix({ bogen_typ: 'nsc', nsc_fluestern: '1' })).toBe('/w gm ');
+    expect(chatPraefix({ bogen_typ: 'nsc', nsc_fluestern: 1 })).toBe('/w gm ');
+    expect(chatPraefix({ bogen_typ: 'spieler', nsc_fluestern: '1' })).toBe('');
+    expect(chatPraefix({ bogen_typ: 'nsc' })).toBe('');
+    expect(chatPraefix({ bogen_typ: 'nsc', nsc_fluestern: '0' })).toBe('');
+    expect(chatPraefix({})).toBe('');
+  });
+  test('Quelle nsc:stufe: parsen, auflösen, aus Knopf', () => {
+    expect(regeln.quelleParsen('nsc:stufe')).toEqual({ art: 'nsc', key: 'stufe' });
+    expect(regeln.quelleParsen('nsc:')).toBeNull();
+    expect(regeln.quelleAufloesen('nsc:stufe', {})).toBe('nsc:stufe');
+    expect(regeln.quelleAusKnopf('nsc-stufe-wuerfeln')).toBe('nsc:stufe');
+    expect(regeln.quelleAusKnopf('nsc-stufe-panel')).toBe('nsc:stufe');
+    expect(regeln.quelleAusKnopf({ trigger: { name: 'clicked:nsc-stufe-wuerfeln' } })).toBe('nsc:stufe');
+    // Repeating-Knoepfe der NSC-Zeilen deckt die bestehende Regel ab
+    expect(regeln.quelleAusKnopf('repeating_nscmerkmale_-Nm1_merkmal-wuerfeln')).toBe('repeating_nscmerkmale:-Nm1');
+    expect(regeln.quelleAusKnopf('repeating_nscangriffe_-Na1_angriff-panel')).toBe('repeating_nscangriffe:-Na1');
+  });
+  test('wurfTemplate: wuerfelFest ohne Fertigkeit -> Würfel, keine Warnung "Keine Fertigkeit gewählt"', () => {
+    const s = regeln.wurfTemplate({ name: 'Biss', fertigkeitKey: '', fertigkeitName: '', wuerfelFest: true }, {}, 5);
+    expect(s).toContain('{{erfolge=[[5d6]]}}');
+    expect(s).not.toContain('Keine Fertigkeit gewählt');
+    expect(s).not.toContain('{{warnung');
+    // 0 feste Wuerfel: "Keine Würfel" wie beim Spieler
+    expect(regeln.wurfTemplate({ name: 'Biss', wuerfelFest: true }, {}, 0)).toContain('{{warnung=Keine Würfel}}');
+    // Spieler-Fall unveraendert
+    expect(regeln.wurfTemplate({ name: 'Schlag', fertigkeitKey: '' }, {}, 0)).toContain('Keine Fertigkeit gewählt');
+  });
+  test('panelTitel: wuerfelFest -> nur der Name', () => {
+    expect(regeln.panelTitel({ name: 'Biss', wuerfelFest: true })).toBe('Biss');
+    expect(regeln.panelTitel({ name: 'Stufe 3', wuerfelFest: true })).toBe('Stufe 3');
+    expect(regeln.panelTitel({ name: 'Schlag', fertigkeitName: '' })).toBe('Schlag – Keine Fertigkeit');
+  });
+});

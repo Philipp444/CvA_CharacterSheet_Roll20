@@ -95,7 +95,7 @@ const spiegelKlick = (trigger, attributes) => {
 const verwaistMelden = (klick, attributes) => {
   favoritenAbgleichen({ attributes });
   attributes.set();
-  startRoll(regeln.warnTemplate(klick.name || 'Favorit', VERWAIST), (roll) => finishRoll(roll.rollId));
+  startRoll(chatPraefix(attributes) + regeln.warnTemplate(klick.name || 'Favorit', VERWAIST), (roll) => finishRoll(roll.rollId));
 };
 
 // Quelle fuer Wuerfel-/Text-Knoepfe: normale Zeilen direkt, Spiegelzeilen ueber `quelle`.

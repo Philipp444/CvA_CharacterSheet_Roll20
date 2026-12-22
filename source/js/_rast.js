@@ -1,8 +1,8 @@
 /* Rast (Spec 5.3): fuellt ST, FO, LP, MA, MY um rast_wert auf, gedeckelt auf das Maximum. */
 
-// Chatausgabe der Rast ueber das Roll-Template cva (Felder name + info).
-const rastMeldung = (name, betrag) => {
-  const text = `&{template:cva} {{name=${regeln.templateText(`${name} rastet`)}}} `
+// Chatausgabe der Rast ueber das Roll-Template cva (Felder name + info). praefix: chatPraefix (Spieler-Modus '').
+const rastMeldung = (name, betrag, praefix = '') => {
+  const text = `${praefix}&{template:cva} {{name=${regeln.templateText(`${name} rastet`)}}} `
     + `{{info=${regeln.templateText(`+${betrag} auf ST, FO, LP, MA, MY`)}}}`;
   startRoll(text, (roll) => finishRoll(roll.rollId));
 };
@@ -19,7 +19,7 @@ const rastHalten = ({ attributes }) => {
   const neu = regeln.rast(werte, betrag);
   for (const kz of kuerzel) attributes[daten.RESSOURCEN[kz]] = neu[kz];
   attributes.set();
-  rastMeldung(attributes.character_name || 'Charakter', betrag);
+  rastMeldung(attributes.character_name || 'Charakter', betrag, chatPraefix(attributes));
 };
 
 k.registerFuncs({ rastHalten });

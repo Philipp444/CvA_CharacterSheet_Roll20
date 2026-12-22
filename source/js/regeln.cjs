@@ -200,6 +200,8 @@ const regeln = (() => {
     if (quelle === 'kulturmerkmal' || quelle === 'volksmerkmal') return { art: 'fest', key: quelle };
     const teile = quelle.split(':');
     if (teile[0] === 'fertigkeit' && teile.length === 2 && teile[1]) return { art: 'fertigkeit', key: teile[1] };
+    // NSC-Stufe-Wurf (NSC-Bogen): feste Quelle ohne Zeile
+    if (quelle === 'nsc:stufe') return { art: 'nsc', key: 'stufe' };
     if (teile[0].startsWith('repeating_') && teile[1]) {
       if (teile.length === 2) return { art: 'repeating', section: teile[0], rowId: teile[1] };
       if (teile.length === 3 && teile[2]) return { art: 'talent', section: teile[0], rowId: teile[1], slot: teile[2] };
@@ -239,6 +241,8 @@ const regeln = (() => {
     if (t) return `${t[1]}:${t[2]}`;
     const fest = name.match(/^(volksmerkmal|kulturmerkmal)-text-senden$/);
     if (fest) return fest[1];
+    // NSC-Stufe-Wurf (+wuerfelKnoepfe({name:'nsc_stufe'}) -> nsc-stufe-wuerfeln / nsc-stufe-panel)
+    if (/^nsc-stufe-(?:wuerfeln|panel)$/.test(name)) return 'nsc:stufe';
     const m = name.match(/^fertigkeit-(.+)-(?:wuerfeln|panel)$/);
     if (!m) return null;
     const f = D.FERTIGKEITEN.find((x) => x.key.replace(/_/g, '-') === m[1]);
@@ -433,7 +437,8 @@ const regeln = (() => {
     t.push('{{fehlschlag=[[0]]}} {{erfolg=[[0]]}} {{ausgezeichnet=[[0]]}} {{kritfehlschlag=[[0]]}}');
     if (gsGesetzt(daten.gs)) t.push('{{schaden=[[0]]}}');
     const warnungen = [];
-    if (!daten.fertigkeitKey) warnungen.push('Keine Fertigkeit gewählt');
+    // NSC-Wuerfe (wuerfelFest) tragen ihre Wuerfelzahl selbst und haben keine Fertigkeit
+    if (!daten.fertigkeitKey && !daten.wuerfelFest) warnungen.push('Keine Fertigkeit gewählt');
     else if (n === 0) warnungen.push('Keine Würfel');
     if (optionen.warnung) warnungen.push(optionen.warnung);
     if (warnungen.length) t.push(`{{warnung=${feldText(warnungen.join(', '))}}}`);
@@ -649,7 +654,7 @@ const regeln = (() => {
   const quelleAufloesen = (quelle, werte = {}) => {
     const q = quelleParsen(quelle);
     if (!q) return null;
-    if (q.art === 'fest' || q.art === 'fertigkeit') return quelle;
+    if (q.art === 'fest' || q.art === 'fertigkeit' || q.art === 'nsc') return quelle;
     const id = zeilenIds(Object.keys(werte || {}), q.section).find((x) => x.toLowerCase() === q.rowId.toLowerCase());
     if (!id) return null;
     if (q.art === 'repeating') return `${q.section}:${id}`;
@@ -785,9 +790,10 @@ const regeln = (() => {
     { art: 'wuerfel', wert: zahl(extraWuerfel) },
   ]);
 
-  // Panel-Titel "<Name> – <Fertigkeit>" (Fertigkeitsprobe: nur der Name)
+  // Panel-Titel "<Name> – <Fertigkeit>" (Fertigkeitsprobe und NSC-Wurf mit fester Wuerfelzahl: nur der Name)
   const panelTitel = (d = {}) => {
     const name = txt(d.name);
+    if (d.wuerfelFest) return name || 'Wurf';
     const fert = txt(d.fertigkeitName);
     if (!fert) return `${name || 'Wurf'} – Keine Fertigkeit`;
     return !name || name === fert ? fert : `${name} – ${fert}`;
@@ -815,6 +821,21 @@ const regeln = (() => {
   // Chat-Hinweis ohne Wurf (z. B. verwaiste Spiegelzeile): Name + Warnung
   const warnTemplate = (name, warnung) => `&{template:cva} {{name=${feldText(name)}}} {{warnung=${feldText(warnung)}}}`;
 
+  // ---- NSC-Bogen (Task 4) ----
+  // Startwert der Wuerfelzahl einer Merkmal-/Angriffszeile (Spec, Option B): Stufe leer/0/negativ gilt als 1;
+  // Merkmal Stufe + 3, Angriff Stufe + 3, bei Stufe 1 aber 5.
+  const nscStartwuerfel = (stufe, art) => {
+    const s = Math.max(1, zahl(stufe));
+    return art === 'angriff' && s === 1 ? 5 : s + 3;
+  };
+  // Gesetzter Feldwert (auch 0) gilt; leer/undefined/null -> Startwert aus der aktuellen Stufe.
+  const nscWuerfel = (feldwert, stufe, art) => (feldwert === undefined || feldwert === null || String(feldwert).trim() === ''
+    ? nscStartwuerfel(stufe, art)
+    : zahl(feldwert));
+  const istNsc = (werte = {}) => (werte || {}).bogen_typ === 'nsc';
+  // Chat-Praefix aller Ausgaben des Bogens: Fluestern an die Spielleitung nur im NSC-Modus mit Haken (Spec Ziel 16).
+  const chatPraefix = (werte = {}) => (istNsc(werte) && istAn((werte || {}).nsc_fluestern) ? '/w gm ' : '');
+
   return {
     SPIEGEL_FELDER, FAVORIT_SECTIONS, spiegelDiff, zeilenReihenfolge, favoritenSoll, quelleAufloesen, favoritAttribut,
     favoritAusloeser, warnTemplate, kostenText,
@@ -825,6 +846,7 @@ const regeln = (() => {
     quelleAusKnopf, wurfTemplate, wuerfelPlaetze, WUERFEL_PLAETZE, LEER_ZEICHEN, ergebnisFlags, gsGesetzt, istAn,
     fertigkeitW, gwSoll, wFelderSoll, W_QUELLE_RX, pickerZielAusKnopf, feldText, textTemplate, kostenAbziehenAn, pickerAusListe, pickerZuListe,
     talentSlots, zeilenIds, talentTabZustand, neuerTalentbaumName,
+    nscStartwuerfel, nscWuerfel, istNsc, chatPraefix,
   };
 })();
 
