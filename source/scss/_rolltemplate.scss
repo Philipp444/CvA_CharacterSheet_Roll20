@@ -11,6 +11,8 @@
 
 $weiss: v.$surface;
 $gold: v.$secondary;
+$rot: #E5484D;
+$dunkel: v.$primary;
 $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Apple Symbols', sans-serif;
 
 @function ersetze($text, $alt, $neu) {
@@ -90,14 +92,14 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
     font-size: 40px;
     line-height: 1;
   }
-  @include regel('.cva-roll__wuerfel-erfolg, .cva-roll__wuerfel-rest') { margin: 0 3px; }
+  @include regel('.cva-roll__w') { margin: 0 3px; }
 
   // Roll20s gelbe Inline-Roll-Box (auch fullcrit/fullfail/importantroll) neutralisieren: Zahl im Kasten-Stil.
   // Die Reihenfolge von Roll20- und Bogen-CSS ist unbekannt, deshalb gewinnen wir ueber die Spezifitaet: jeder Inline-Roll
   // sitzt in einem eigenen Traeger, die Kette hat 5 Klassen (Varianten 6), mehr als Roll20s Regeln bis
   // .textchatcontainer .message.rollresult .inlinerollresult.fullcrit (5). Der Tooltip der Erfolgszahl bleibt.
   $traeger: ('.cva-roll__box .cva-roll__zahl', '.cva-roll__schaden-box .cva-roll__schaden',
-    '.cva-roll__wuerfel .cva-roll__wuerfel-erfolg', '.cva-roll__wuerfel .cva-roll__wuerfel-rest');
+    '.cva-roll__wuerfel .cva-roll__w');
   $rolls: ();
   $varianten: ();
   @each $t in $traeger {
@@ -115,13 +117,30 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
     font-weight: inherit;
   }
   @include regel('#{$varianten}') { border: none; }
-  // Wuerfelsymbole: Text-Werte aus finishRoll; deren Tooltip zeigte nur den Platzhalter [[0]].
-  @include regel('.cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult') {
-    color: $gold;
-    pointer-events: none;
-  }
-  @include regel('.cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult') {
+  // Wuerfelsymbole: Text-Werte aus finishRoll (Platz w<i>, Art k<i>); deren Tooltip zeigte nur den Platzhalter [[0]].
+  // Grundfarbe hell, Erfolg gold, Eins bei kritischem Fehlschlag rot. Platz 1 (Trefferzone, --zone) ist ausgefuellt:
+  // Flaeche in der Farbe seiner Art hinter dunklem Zeichen. Der Traeger .cva-roll__w steht im Selektor, die Zonen-Regeln
+  // haben eine Klasse mehr (6/7 statt 5), so gewinnen sie ueber die Neutralisierung oben und ueber Roll20.
+  $w: '.cva-roll .cva-roll__wuerfel .cva-roll__w';
+  @include regel('#{$w} .inlinerollresult') {
     color: $weiss;
     pointer-events: none;
+  }
+  @include regel('#{$w}.cva-roll__w--erfolg .inlinerollresult') { color: $gold; }
+  @include regel('#{$w}.cva-roll__w--eins .inlinerollresult') { color: $rot; }
+  @include regel('#{$w}.cva-roll__w--zone .inlinerollresult') {
+    display: inline-block;
+    padding: 0 6px;
+    border-radius: 4px;
+    color: $dunkel;
+    background: $weiss;
+  }
+  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--erfolg .inlinerollresult') {
+    color: $dunkel;
+    background: $gold;
+  }
+  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--eins .inlinerollresult') {
+    color: $dunkel;
+    background: $rot;
   }
 }

@@ -1,5 +1,5 @@
 //- Roll-Template cva (Chat). Felder: name, fertigkeit, erfolge (Inline-Roll, computed = Gesamterfolge),
-//- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), wuerfel_erfolg/wuerfel_rest (computed Text: Wuerfelzeichen),
+//- fehlschlag/erfolg/ausgezeichnet/kritfehlschlag (computed 0/1), w1..w30/k1..k30/w_rest (computed: Wuerfelzeichen und Art),
 //- sg, ausgezeichnet_ab (nur wenn != 4), schaden (computed), mods, kosten, warnung, beschreibung, info.
 //- Werte aus finishRoll(rollId, computed) liest Roll20 nur ueber computed::<feld> (Anzeige und Helfer);
 //- ohne Praefix stuenden dort die Rohwuerfe ([[Nd6]] = Augensumme, [[0]]).
@@ -33,11 +33,25 @@
             .cva-roll__box.cva-roll__schaden-box
               .cva-roll__zahl #[span.cva-roll__schaden {{computed::schaden}}]
               .cva-roll__wort Schaden
-    //- Einzelwuerfel (Feedback 4): Erfolgswuerfel gold, uebrige weiss; Platzhalter nur bei mindestens einem Wuerfel
-    +templateConditionalDisplay('wuerfel_erfolg')
+    //- Wuerfel in Wurfreihenfolge: 30 Plaetze w1..w30 (Zeichen) mit Art k1..k30 (computed 0 normal, 1 Erfolg, 2 Eins bei
+    //- kritischem Fehlschlag), Rest ab Wuerfel 31 als Text in w_rest. Platz 1 = Trefferzone (ausgefuellt, --zone).
+    //- Kasten und Platzhalter nur bei mindestens einem Wuerfel (w1). Die Art wird ueber Helfer auf computed::k<i> gewaehlt.
+    +templateConditionalDisplay('w1')
       .cva-roll__box.cva-roll__wuerfel
-        span.cva-roll__wuerfel-erfolg {{computed::wuerfel_erfolg}}
-        span.cva-roll__wuerfel-rest {{computed::wuerfel_rest}}
+        //- Platz 1 steht schon im Rahmen von {{#w1}} (Kasten), Platz 2..30 haben je eigenen Rahmen
+        mixin wuerfelPlatz(i)
+          +rollTotal({values: 'computed::k' + i + ' 1'})
+            span(class='cva-roll__w cva-roll__w--erfolg' + (i === 1 ? ' cva-roll__w--zone' : '')) {{computed::w#{i}}}
+          +rollTotal({values: 'computed::k' + i + ' 2'})
+            span(class='cva-roll__w cva-roll__w--eins' + (i === 1 ? ' cva-roll__w--zone' : '')) {{computed::w#{i}}}
+          +rollTotal({values: 'computed::k' + i + ' 0'})
+            span(class='cva-roll__w' + (i === 1 ? ' cva-roll__w--zone' : '')) {{computed::w#{i}}}
+        +wuerfelPlatz(1)
+        - for (let i = 2; i <= 30; i++)
+          +templateConditionalDisplay('w' + i)
+            +wuerfelPlatz(i)
+        +templateConditionalDisplay('w_rest')
+          span.cva-roll__w {{computed::w_rest}}
     +templateConditionalDisplay('sg')
       .cva-roll__zeile Schwierigkeitsgrad: {{sg}}
     +templateConditionalDisplay('ausgezeichnet_ab')

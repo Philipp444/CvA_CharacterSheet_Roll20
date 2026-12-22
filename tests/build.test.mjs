@@ -273,8 +273,9 @@ describe('Roll-Template', () => {
     expect(start, 'ergebnis-Objekt in wurfAusfuehren').not.toBeNull();
     const keys = new Set([...start[1].matchAll(/(\w+)\s*:/g)].map((m) => m[1]));
     for (const m of kern.slice(0, kern.indexOf('finishRoll(rollId')).matchAll(/ergebnis\.(\w+)\s*=/g)) keys.add(m[1]);
-    expect([...keys].sort()).toEqual(['ausgezeichnet', 'erfolg', 'erfolge', 'fehlschlag', 'kritfehlschlag', 'schaden',
-      'wuerfel_erfolg', 'wuerfel_rest']);
+    const platz = (f) => /^[wk]\d+$/.test(f);
+    expect([...keys].filter((k) => !platz(k)).sort()).toEqual(['ausgezeichnet', 'erfolg', 'erfolge', 'fehlschlag',
+      'kritfehlschlag', 'schaden', 'w_rest']);
     for (const k of keys) {
       expect(rt, `computed::${k}`).toContain(`computed::${k}`);
       // keine Rohwert-Anzeige und kein Helfer auf dem Rohwert
@@ -366,7 +367,7 @@ describe('Roll-Template', () => {
       if (/\.sheet-cva-roll/.test(t)) expect(teile.has(t.replace(/\.sheet-cva-roll/g, '.cva-roll')), `Zwilling von ${t}`).toBe(true);
     }
     // Klassen, die das Design tragen, haben CSS
-    for (const k of ['cva-roll', 'cva-roll__box', 'cva-roll__erfolge', 'cva-roll__zahl', 'cva-roll__wuerfel-erfolg', 'cva-roll__wuerfel-rest']) {
+    for (const k of ['cva-roll', 'cva-roll__box', 'cva-roll__erfolge', 'cva-roll__zahl', 'cva-roll__w', 'cva-roll__w--erfolg', 'cva-roll__w--eins', 'cva-roll__w--zone']) {
       expect(klassen, k).toContain(k);
       expect(ohne.some((t) => new RegExp(`\\.${k}(?![\\w-])`).test(t)), `CSS fuer .${k}`).toBe(true);
     }
@@ -408,13 +409,20 @@ describe('Roll-Template', () => {
       + `${p}.inlinerollresult.importantroll{border:2px solid #4A57ED}`).join('');
   // Chat nachbauen: computed::-Werte erscheinen als span.inlinerollresult (mit Roll20-Zusatzklassen);
   // praefix: true = Roll20 setzt vor jede Template-Klasse sheet- (Legacy), false = Klassen bleiben unveraendert.
-  const ZUSATZ = { erfolge: 'fullcrit', wuerfel_erfolg: 'importantroll', wuerfel_rest: 'fullfail', schaden: '' };
+  // Roll20-Zusatzklasse je Feld (Wuerfelzeichen koennen fullcrit/fullfail/importantroll tragen: hier fullfail, der haerteste Fall)
+  const ZUSATZ = (f) => (f === 'erfolge' ? 'fullcrit' : /^w/.test(f) ? 'fullfail' : '');
   const chatDom = (werte, { praefix }) => {
-    // {{#schaden}}-Block bleibt nur, wenn das Feld gesetzt ist; sonstige {{...}} fallen weg
-    // ({{#erfolge}} wird nicht ausgewertet, die Reihe ist hier immer da: der Test dazu prueft das rohe Template)
-    const roh = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML
-      .replace(/\{\{#schaden\}\}[\s\S]*?\{\{\/schaden\}\}/g, (m) => ('schaden' in werte ? m : ''))
-      .replace(/\{\{computed::(\w+)\}\}/g, (_, f) => `<span class="inlinerollresult showtip ${ZUSATZ[f] ?? ''}">${werte[f] ?? '1'}</span>`)
+    // Roll20-Auswertung nachgebaut: {{#feld}}-Bloecke bleiben nur, wenn das Feld in werte steht ({{#erfolge}} nicht:
+    // die Reihe ist hier immer da, der Test dazu prueft das rohe Template); Helfer {{#rollTotal() computed::kX N}} nur,
+    // wenn werte.kX gleich N ist; sonstige {{...}} fallen weg
+    let roh = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML
+      .replace(/\{\{#rollTotal\(\) computed::(\w+) (\d+)\}\}([\s\S]*?)\{\{\/rollTotal\(\) computed::\1 \2\}\}/g,
+        (m, f, n, inhalt) => (werte[f] === Number(n) ? inhalt : ''));
+    for (const f of ['schaden', 'w_rest', ...Array.from({ length: 30 }, (_, i) => `w${i + 1}`)]) {
+      roh = roh.replace(new RegExp(`[{][{]#${f}[}][}]([^]*?)[{][{]/${f}[}][}]`, 'g'), (m, inhalt) => (f in werte ? inhalt : ''));
+    }
+    roh = roh
+      .replace(/\{\{computed::(\w+)\}\}/g, (_, f) => `<span class="inlinerollresult showtip ${ZUSATZ(f)}">${werte[f] ?? '1'}</span>`)
       .replace(/\{\{[^}]*\}\}/g, '');
     const dom = new JSDOM(`<!doctype html><html><head><style>${lies('cva.css')}</style><style>${ROLL20_CSS}</style></head><body>
       <div class="textchatcontainer"><div class="message rollresult"><div class="sheet-rolltemplate-cva">${roh}</div></div></div>
@@ -428,36 +436,79 @@ describe('Roll-Template', () => {
     const k = (name) => `.${praefix ? 'sheet-' : ''}${name}`;
     return { d, k, stil: (e) => dom.window.getComputedStyle(e) };
   };
+  const GOLD = 'rgb(214, 154, 24)';
+  const HELL = 'rgb(253, 250, 241)';
+  const DUNKEL = 'rgb(7, 28, 44)';
+  const ROT = 'rgb(229, 72, 77)';
+  const OHNE_BOX = (stil, e, name) => {
+    expect(stil(e).backgroundColor, `${name}: Hintergrund`).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+    expect(stil(e).borderTopStyle, `${name}: Rand`).toBe('none');
+    expect(stil(e).fontWeight, `${name}: Schriftstaerke`).not.toBe('bold');
+  };
   for (const praefix of [true, false]) {
-    test(`Chat (${praefix ? 'mit' : 'ohne'} sheet--Präfix): dunkler Kasten, umrandete Kästen, Würfelsymbole gold/weiß`, () => {
-      const { d, k, stil } = chatDom({ wuerfel_erfolg: '⚅ ⚅', wuerfel_rest: '⚂ ⚀', schaden: 5 }, { praefix });
+    const mit = `Chat (${praefix ? 'mit' : 'ohne'} sheet--Präfix)`;
+    test(`${mit}: dunkler Kasten, umrandete Kästen, Würfel in Wurfreihenfolge, Trefferzone ausgefüllt gold`, () => {
+      const { d, k, stil } = chatDom({ w1: '⚅', k1: 1, w2: '⚀', k2: 0, w3: '⚂', k3: 0, schaden: 5 }, { praefix });
       if (praefix) expect(d.querySelector('.cva-roll')).toBeNull();
       const kasten = d.querySelector(k('cva-roll'));
       expect(kasten).not.toBeNull();
-      expect(stil(kasten).backgroundColor).toBe('rgb(7, 28, 44)');
+      expect(stil(kasten).backgroundColor).toBe(DUNKEL);
       const erfolge = d.querySelector(k('cva-roll__erfolge'));
       expect(stil(erfolge).borderTopStyle).toBe('solid');
-      expect(stil(erfolge).borderTopColor).toBe('rgb(253, 250, 241)');
-      const gold = d.querySelector(`${k('cva-roll__wuerfel-erfolg')} .inlinerollresult`);
-      const weiss = d.querySelector(`${k('cva-roll__wuerfel-rest')} .inlinerollresult`);
-      expect(gold.textContent).toBe('⚅ ⚅');
-      expect(weiss.textContent).toBe('⚂ ⚀');
-      expect(stil(gold).color).toBe('rgb(214, 154, 24)');
-      expect(stil(weiss).color).toBe('rgb(253, 250, 241)');
-      // Roll20s Inline-Roll-Box (auch fullcrit/fullfail/importantroll und unter .message) ist ueberschrieben
+      expect(stil(erfolge).borderTopColor).toBe(HELL);
+      const plaetze = [...d.querySelectorAll(`${k('cva-roll__wuerfel')} ${k('cva-roll__w')}`)];
+      expect(plaetze.map((e) => e.textContent)).toEqual(['⚅', '⚀', '⚂']);
+      const [p1, p2, p3] = plaetze.map((e) => e.querySelector('.inlinerollresult'));
+      expect(plaetze[0].classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__w--zone`)).toBe(true);
+      expect(plaetze[1].classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__w--zone`)).toBe(false);
+      // Platz 1: Flaeche gold hinter dunklem Zeichen, kleine Rundung und Innenabstand
+      expect(stil(p1).backgroundColor).toBe(GOLD);
+      expect(stil(p1).color).toBe(DUNKEL);
+      expect(stil(p1).borderRadius).not.toMatch(/^(0|0px)?$/);
+      expect(stil(p1).paddingLeft).not.toBe('0px');
+      expect(stil(p1).borderTopStyle).toBe('none');
+      // Platz 2/3: Zeichen hell, ohne Flaeche; Roll20s Inline-Roll-Box neutralisiert
+      for (const [name, e] of Object.entries({ p2, p3 })) {
+        expect(stil(e).color, name).toBe(HELL);
+        OHNE_BOX(stil, e, name);
+      }
       const zahl = d.querySelector(`${k('cva-roll__zahl')} .inlinerollresult`);
       const schaden = d.querySelector(`${k('cva-roll__schaden')} .inlinerollresult`);
-      for (const [name, e] of Object.entries({ zahl, gold, weiss, schaden })) {
+      for (const [name, e] of Object.entries({ zahl, schaden })) {
         expect(e, name).not.toBeNull();
-        expect(stil(e).backgroundColor, `${name}: Hintergrund`).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
-        expect(stil(e).borderTopStyle, `${name}: Rand`).toBe('none');
-        expect(stil(e).fontWeight, `${name}: Schriftstaerke`).not.toBe('bold');
+        OHNE_BOX(stil, e, name);
       }
-      expect(stil(zahl).color).toBe('rgb(253, 250, 241)');
+      expect(stil(zahl).color).toBe(HELL);
       // Platzhalter-Tooltip der Symbole ist aus, die Erfolgszahl behaelt ihren Tooltip
-      expect(stil(gold).pointerEvents).toBe('none');
-      expect(stil(weiss).pointerEvents).toBe('none');
+      for (const e of [p1, p2, p3]) expect(stil(e).pointerEvents).toBe('none');
       expect(stil(zahl).pointerEvents).not.toBe('none');
+    });
+    test(`${mit}: Erfolge gold, Einsen nur bei kritischem Fehlschlag rot, Platz 1 mit Fläche in der Farbe seiner Art`, () => {
+      const rot = chatDom({ w1: '⚀', k1: 2, w2: '⚀', k2: 2, w3: '⚃', k3: 1 }, { praefix });
+      const r = [...rot.d.querySelectorAll(`${rot.k('cva-roll__w')} .inlinerollresult`)];
+      expect(r.length).toBe(3);
+      expect(rot.stil(r[0]).backgroundColor).toBe(ROT);
+      expect(rot.stil(r[0]).color).toBe(DUNKEL);
+      expect(rot.stil(r[1]).color).toBe(ROT);
+      OHNE_BOX(rot.stil, r[1], 'rote Eins');
+      expect(rot.stil(r[2]).color).toBe(GOLD);
+      OHNE_BOX(rot.stil, r[2], 'goldener Erfolg');
+      const hell = chatDom({ w1: '⚂', k1: 0 }, { praefix });
+      const h = hell.d.querySelector(`${hell.k('cva-roll__w')} .inlinerollresult`);
+      expect(hell.stil(h).backgroundColor).toBe(HELL);
+      expect(hell.stil(h).color).toBe(DUNKEL);
+    });
+    test(`${mit}: Rest ab Würfel 31 als weißer Text, ohne Würfel kein Würfelkasten`, () => {
+      const rest = chatDom({ w1: '⚀', k1: 0, w_rest: '⚁ ⚂' }, { praefix });
+      const plaetze = [...rest.d.querySelectorAll(`${rest.k('cva-roll__wuerfel')} ${rest.k('cva-roll__w')}`)];
+      expect(plaetze.map((e) => e.textContent)).toEqual(['⚀', '⚁ ⚂']);
+      const w = plaetze[1].querySelector('.inlinerollresult');
+      expect(rest.stil(w).color).toBe(HELL);
+      expect(rest.stil(w).backgroundColor).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
+      OHNE_BOX(rest.stil, w, 'Rest');
+      const leer = chatDom({}, { praefix });
+      expect(leer.d.querySelector(leer.k('cva-roll__wuerfel'))).toBeNull();
+      expect(leer.d.querySelector(leer.k('cva-roll__w'))).toBeNull();
     });
   }
   for (const praefix of [true, false]) {
@@ -492,12 +543,37 @@ describe('Roll-Template', () => {
       expect(stil(reihe).justifyContent).toBe('center');
     });
   }
-  test('Würfelsymbole nur mit Würfeln (Platzhalter vorhanden), Erfolgszahl über dem Wort', () => {
+  test('Würfelplätze: genau 30, Kasten nur mit w1, je Platz drei Zweige über computed::k<i>, Platz 1 als Zone', () => {
     const rt = doc().querySelector('rolltemplate.sheet-rolltemplate-cva').innerHTML;
-    const block = rt.match(/\{\{#wuerfel_erfolg\}\}([\s\S]*?)\{\{\/wuerfel_erfolg\}\}/);
-    expect(block).not.toBeNull();
-    expect(block[1]).toContain('{{computed::wuerfel_erfolg}}');
-    expect(block[1]).toContain('{{computed::wuerfel_rest}}');
+    expect(rt).not.toContain('wuerfel_erfolg');
+    expect(rt).not.toContain('wuerfel_rest');
+    expect(rt.match(/\{\{#w\d+\}\}/g).length).toBe(30);
+    for (let i = 1; i <= 30; i++) expect(rt.split(`{{#w${i}}}`).length - 1, `w${i}`).toBe(1);
+    expect(rt).not.toContain('{{#w31}}');
+    expect(rt.split('{{#w_rest}}').length - 1).toBe(1);
+    expect(rt).toContain('{{computed::w_rest}}');
+    // Kasten und Platzhalter nur innerhalb von {{#w1}}
+    const kasten = rt.match(/\{\{#w1\}\}\s*<div class="cva-roll__box cva-roll__wuerfel">([\s\S]*?)<\/div>\{\{\/w1\}\}/);
+    expect(kasten).not.toBeNull();
+    expect(rt.replace(/\{\{#w1\}\}[\s\S]*?\{\{\/w1\}\}/, '')).not.toContain('cva-roll__wuerfel');
+    // Inhalt zwischen {{#tag}} und {{/tag}} (ohne Regex, die Helfer enthalten Klammern)
+    const block = (text, tag) => {
+      const von = text.indexOf(`{{#${tag}}}`);
+      const bis = text.indexOf(`{{/${tag}}}`);
+      return von < 0 || bis < von ? null : text.slice(von + tag.length + 5, bis);
+    };
+    for (let i = 1; i <= 30; i++) {
+      // Platz 1 liegt im Rahmen {{#w1}} des Kastens, Platz 2..30 haben einen eigenen Rahmen
+      const rahmen = i === 1 ? kasten[1] : block(kasten[1], `w${i}`);
+      expect(rahmen, `Rahmen Platz ${i}`).not.toBeNull();
+      for (const [art, klasse] of [[1, 'cva-roll__w cva-roll__w--erfolg'], [2, 'cva-roll__w cva-roll__w--eins'], [0, 'cva-roll__w']]) {
+        const inhalt = block(rahmen, `rollTotal() computed::k${i} ${art}`);
+        expect(inhalt, `Platz ${i} Art ${art}`).not.toBeNull();
+        expect(inhalt).toContain(`{{computed::w${i}}}`);
+        expect(inhalt).toContain(`class="${klasse}${i === 1 ? ' cva-roll__w--zone' : ''}"`);
+      }
+    }
+    expect(rt).not.toMatch(/\{\{[#^/]*\w+\(\) k\d+/); // Helfer nie auf dem Rohwert
     const zahl = doc().querySelector('.cva-roll__erfolge .cva-roll__zahl');
     expect(zahl.textContent).toContain('{{computed::erfolge}}');
   });

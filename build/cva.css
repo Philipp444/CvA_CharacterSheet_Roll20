@@ -71,10 +71,10 @@
   font-size: 40px;
   line-height: 1;
 }
-.sheet-rolltemplate-cva .cva-roll__wuerfel-erfolg, .sheet-rolltemplate-cva .cva-roll__wuerfel-rest, .sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-erfolg, .sheet-rolltemplate-cva .sheet-cva-roll__wuerfel-rest {
+.sheet-rolltemplate-cva .cva-roll__w, .sheet-rolltemplate-cva .sheet-cva-roll__w {
   margin: 0 3px;
 }
-.sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-erfolg .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-rest .inlinerollresult {
+.sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w .inlinerollresult {
   background: transparent;
   border: none;
   padding: 0;
@@ -82,16 +82,33 @@
   font-size: inherit;
   font-weight: inherit;
 }
-.sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.importantroll, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.importantroll, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult.importantroll, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-erfolg .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-erfolg .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-erfolg .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-rest .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-rest .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-rest .inlinerollresult.importantroll {
+.sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__box .cva-roll__zahl .inlinerollresult.importantroll, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__schaden-box .cva-roll__schaden .inlinerollresult.importantroll, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w .inlinerollresult.fullfail, .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__box .sheet-cva-roll__zahl .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__schaden-box .sheet-cva-roll__schaden .inlinerollresult.importantroll, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w .inlinerollresult.fullcrit, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w .inlinerollresult.fullfail, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w .inlinerollresult.importantroll {
   border: none;
 }
-.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-erfolg .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-erfolg .inlinerollresult {
-  color: #D69A18;
-  pointer-events: none;
-}
-.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__wuerfel-rest .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__wuerfel-rest .inlinerollresult {
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w .inlinerollresult {
   color: #FDFAF1;
   pointer-events: none;
+}
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--erfolg .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--erfolg .inlinerollresult {
+  color: #D69A18;
+}
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--eins .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--eins .inlinerollresult {
+  color: #E5484D;
+}
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone .inlinerollresult {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 4px;
+  color: #071C2C;
+  background: #FDFAF1;
+}
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone.cva-roll__w--erfolg .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone.sheet-cva-roll__w--erfolg .inlinerollresult {
+  color: #071C2C;
+  background: #D69A18;
+}
+.sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone.cva-roll__w--eins .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone.sheet-cva-roll__w--eins .inlinerollresult {
+  color: #071C2C;
+  background: #E5484D;
 }
 
 .ui-dialog .tab-content .charsheet select,
