@@ -92,7 +92,11 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
     font-size: 40px;
     line-height: 1;
   }
-  @include regel('.cva-roll__w') { margin: 0 3px; }
+  // inline-block: jeder Wuerfel ist eine Umbruchstelle (ohne Leerraum dazwischen brach die Reihe sonst nie um)
+  @include regel('.cva-roll__w') {
+    display: inline-block;
+    margin: 0 3px;
+  }
 
   // Roll20s gelbe Inline-Roll-Box (auch fullcrit/fullfail/importantroll) neutralisieren: Zahl im Kasten-Stil.
   // Die Reihenfolge von Roll20- und Bogen-CSS ist unbekannt, deshalb gewinnen wir ueber die Spezifitaet: jeder Inline-Roll
@@ -124,6 +128,7 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
   $w: '.cva-roll .cva-roll__wuerfel .cva-roll__w';
   @include regel('#{$w} .inlinerollresult') {
     color: $weiss;
+    min-width: 0;
     pointer-events: none;
   }
   @include regel('#{$w}.cva-roll__w--erfolg .inlinerollresult') { color: $gold; }

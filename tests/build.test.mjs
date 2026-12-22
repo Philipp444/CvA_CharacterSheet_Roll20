@@ -467,6 +467,8 @@ describe('Roll-Template', () => {
       expect(stil(p1).borderRadius).not.toMatch(/^(0|0px)?$/);
       expect(stil(p1).paddingLeft).not.toBe('0px');
       expect(stil(p1).borderTopStyle).toBe('none');
+      // jeder Wuerfel ist inline-block: Reihe bricht zwischen den Wuerfeln um (kein Leerraum dazwischen)
+      for (const p of plaetze) expect(stil(p).display).toBe('inline-block');
       // Platz 2/3: Zeichen hell, ohne Flaeche; Roll20s Inline-Roll-Box neutralisiert
       for (const [name, e] of Object.entries({ p2, p3 })) {
         expect(stil(e).color, name).toBe(HELL);

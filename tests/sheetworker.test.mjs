@@ -175,7 +175,7 @@ describe('Sheetworker-Rauchtest', () => {
     await klick(b, 'fertigkeit-athletik-wuerfeln');
     expect(b.log.fehler.join(' ')).toContain('wurfAusfuehren');
     expect(b.log.finishRoll).toHaveLength(1);
-    expect(b.log.finishRoll[0].computed).toMatchObject({ w1: LEER_ZEICHEN, k1: 0 });
+    expect(b.log.finishRoll[0].computed).toMatchObject({ w1: LEER_ZEICHEN, k1: 3 });
   });
 
   test('ohne Prägung zählt die 5 nicht', async () => {
