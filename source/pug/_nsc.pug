@@ -1,0 +1,8 @@
+//- NSC-Bogen: Tab-Gruppe des NSC-Modus (nur sichtbar, wenn bogen_typ = nsc; siehe scss/_nsc.scss).
+//- Eigene K-Scaffold-Gruppe `nsc-tabs` mit eigenem persistentem Tab-Zustand (`nsc_tabs_tab`), unabhaengig von `cva-tabs`.
++tabs({name:'nsc-tabs', defaultActiveTab:'aktionen'})(class='nsc-nur')
+  +tab({name:'aktionen', button:{content:'Aktionen'}})
+    //- Aktionen-Inhalt (Task 3)
+  +tab({name:'beschreibung', button:{content:'Beschreibung'}})
+    section.nsc-beschreibung
+      +textarea({name:'nsc_beschreibung'})(title='Beschreibung' aria-label='Beschreibung')

@@ -1492,6 +1492,123 @@
   font-size: 16px;
   border-bottom: 1px solid var(--cva-text-light);
 }
+.ui-dialog .tab-content .charsheet .kopf-nsc-werte {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-werte .kopf-wert {
+  font-size: 20px;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-werte .kopf-label {
+  font-size: 10px;
+  white-space: nowrap;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-werte input[type=number] {
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-werte input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .kopf-nsc-werte input[type=number]::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-vw {
+  width: 94px;
+}
+.ui-dialog .tab-content .charsheet .kopf-nsc-initiative {
+  width: 140px;
+}
+.ui-dialog .tab-content .charsheet .cva-kopf .kopf-nsc-stufe input[type=number] {
+  text-align: left;
+  -moz-appearance: textfield;
+}
+.ui-dialog .tab-content .charsheet .cva-kopf .kopf-nsc-stufe input[type=number]::-webkit-inner-spin-button, .ui-dialog .tab-content .charsheet .cva-kopf .kopf-nsc-stufe input[type=number]::-webkit-outer-spin-button {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-bereich {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 24px;
+}
+.ui-dialog .tab-content .charsheet .kopf-punkte-liste {
+  flex: 1 1 350px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus label,
+.ui-dialog .tab-content .charsheet .kopf-modus span {
+  font-family: inherit;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus-schalter {
+  display: inline-flex;
+  border: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kopf-modus-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 10px;
+  color: var(--cva-text-light);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus-option + .kopf-modus-option {
+  border-left: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .kopf-modus input[type=radio] {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border: 1px solid var(--cva-surface);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus input[type=radio]:checked {
+  border-color: var(--cva-secondary);
+  background: var(--cva-secondary);
+  box-shadow: inset 0 0 0 3px var(--cva-primary);
+}
+.ui-dialog .tab-content .charsheet .kopf-modus input[type=radio]:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: 2px;
+}
+.ui-dialog .tab-content .charsheet .kopf-modus input[type=radio] + span {
+  color: var(--cva-text-light);
+}
+.ui-dialog .tab-content .charsheet .kopf-modus input[type=radio]:checked + span {
+  color: var(--cva-secondary);
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .kopf-fluestern {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--cva-text-light);
+  font-size: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.ui-dialog .tab-content .charsheet .kopf-fluestern input[type=checkbox] {
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  min-height: 14px;
+  margin: 0;
+}
 .ui-dialog .tab-content .charsheet .kopf-name {
   margin-bottom: 14px;
 }
@@ -3882,6 +3999,35 @@
 }
 .ui-dialog .tab-content .charsheet .panel-rp-noetig[value="1"] ~ .panel-rp {
   display: flex;
+}
+.ui-dialog .tab-content .charsheet .bogen-typ-wert[value=nsc] ~ .cva-haupt .spieler-nur {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .bogen-typ-wert:not([value=nsc]) ~ .cva-haupt .nsc-nur {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .bogen-typ-wert[value=nsc] ~ .cva-haupt .kopf-ressourcen {
+  grid-template-columns: 94px;
+}
+.ui-dialog .tab-content .charsheet .nsc-beschreibung textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 320px;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--cva-surface);
+  border-radius: 0;
+  background: transparent;
+  color: var(--cva-surface);
+  font-family: inherit;
+  font-size: 16px;
+  text-align: left;
+  resize: vertical;
+}
+.ui-dialog .tab-content .charsheet .nsc-beschreibung textarea:focus-visible {
+  outline: 2px solid var(--cva-secondary);
+  outline-offset: -2px;
 }
 .ui-dialog .tab-content .charsheet input[type=text]:not([readonly]),
 .ui-dialog .tab-content .charsheet input[type=number]:not([readonly]),

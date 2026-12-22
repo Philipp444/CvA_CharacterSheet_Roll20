@@ -1,0 +1,40 @@
+// NSC-Bogen: Umschalten Spieler/NSC per CSS. Der versteckte Spiegel .bogen-typ-wert (Attribut bogen_typ) steht als
+// erstes Kind in div.cva, .cva-haupt folgt als Geschwister. Nur der Wert `nsc` schaltet um; ein nie gesetztes oder
+// leeres bogen_typ (bestehende Charaktere) zeigt den Spieler-Bogen. Umschalten aendert keine Daten (kein Sheetworker).
+@mixin nsc {
+  .bogen-typ-wert[value='nsc'] ~ .cva-haupt .spieler-nur {
+    display: none;
+  }
+
+  .bogen-typ-wert:not([value='nsc']) ~ .cva-haupt .nsc-nur {
+    display: none;
+  }
+
+  // NSC-Kopf: von den Ressourcen bleibt nur LP -> eine Spalte statt drei (keine leeren Spalten neben LP)
+  .bogen-typ-wert[value='nsc'] ~ .cva-haupt .kopf-ressourcen {
+    grid-template-columns: 94px;
+  }
+
+  // Tab Beschreibung: ein grosses Textfeld ueber die volle Breite (Rahmen wie das Zustaende-Feld im Kampf-Tab)
+  .nsc-beschreibung textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 320px;
+    margin: 0;
+    padding: 4px 6px;
+    border: 1px solid var(--cva-surface);
+    border-radius: 0;
+    background: transparent;
+    color: var(--cva-surface);
+    font-family: inherit;
+    font-size: 16px;
+    text-align: left;
+    resize: vertical;
+
+    &:focus-visible {
+      outline: 2px solid var(--cva-secondary);
+      outline-offset: -2px;
+    }
+  }
+}

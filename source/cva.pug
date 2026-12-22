@@ -4,6 +4,11 @@ include k-scaffold
 include pug/_mixins.pug
 
 div.cva
+  //- Bogentyp (NSC-Bogen): versteckter Spiegel von `bogen_typ` als ERSTES Kind. CSS blendet per Geschwister-Selektor
+  //- (`.bogen-typ-wert[value='nsc'] ~ .cva-haupt ...`) die Teile `.spieler-nur` bzw. `.nsc-nur` aus (scss/_nsc.scss).
+  //- Nie gesetzt (bestehende Charaktere) = HTML-Standard `spieler`. Kein Sheetworker reagiert darauf.
+  +hidden({name:'bogen_typ', value:'spieler', class:'bogen-typ-wert'})
+
   //- Overlay-Schalter (picker_offen, panel_offen) stehen VOR dem Bogeninhalt: per CSS-Geschwister blenden sie .cva-haupt
   //- aus (visibility:hidden, Feedback 21). Die Overlays selbst (Picker, Panel) stehen am Ende NACH .cva-haupt, damit Tab
   //- vom fokussierten, dann unsichtbaren Wuerfel/Zahnrad direkt ins Overlay fuehrt (nicht in die Browserleiste).
@@ -15,8 +20,8 @@ div.cva
     #kopf.cva-kopf
       include pug/_kopf.pug
 
-    //- Tab-Leiste und -Inhalte; jeder Tab bindet genau eine Partial ein
-    +tabs({name:'cva-tabs', defaultActiveTab:'fertigkeiten'})
+    //- Tab-Leiste und -Inhalte; jeder Tab bindet genau eine Partial ein (nur Spieler-Modus)
+    +tabs({name:'cva-tabs', defaultActiveTab:'fertigkeiten'})(class='spieler-nur')
       +tab({name:'fertigkeiten', button:{content:'Fertigkeiten'}})
         include pug/_fertigkeiten.pug
       +tab({name:'kampf', button:{content:'Kampf'}})
@@ -29,6 +34,9 @@ div.cva
         include pug/_talente.pug
       +tab({name:'bio', button:{content:'Bio'}})
         include pug/_bio.pug
+
+    //- NSC-Modus: eigene Tab-Gruppe Aktionen/Beschreibung
+    include pug/_nsc.pug
 
   //- Globaler Fertigkeiten-Picker (Overlay)
   include pug/_picker.pug

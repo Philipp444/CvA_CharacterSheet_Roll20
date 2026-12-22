@@ -3,9 +3,10 @@
 //- Ressourcenkasten "aktuell / max" mit Beschriftung darunter.
 //- name = Attributname der Ressource, label = sichtbarer Text, aria = Text fuer Screenreader/Title.
 //- start = Startwert fuer aktuell und Maximum (Feedback 2).
-mixin ressource(name, label, aria, start)
+//- klasse (optional): zusaetzliche Klasse, z. B. `spieler-nur` (NSC-Bogen)
+mixin ressource(name, label, aria, start, klasse)
   - start = start || 0;
-  .kopf-box.kopf-ressource
+  .kopf-box.kopf-ressource(class=klasse)
     .kopf-wert
       +number({name:name, value:start})(title='' aria-label=aria + ' aktuell')
       span.kopf-trenner /
@@ -15,8 +16,9 @@ mixin ressource(name, label, aria, start)
 //- AP/CP-Zeile (Feedback 6): <kuerzel>_max (Zahl, beschriftet) + versteckter Spiegel desselben Attributs als CSS-Hook,
 //- danach <kuerzel>_1.._<anzahl> als Kaestchen. CSS (scss/_kopf.scss) blendet Kaestchen ueber dem Maximum aus.
 //- Der Spiegel teilt sich bewusst den Attributnamen (Ruling R1, tests/build.test.mjs ERLAUBTE_DOPPELTE).
-mixin kopfPunkte(kuerzel, label, aria, einzeln, anzahl, start)
-  .kopf-punkte(class='kopf-punkte-' + kuerzel)
+//- klasse (optional): zusaetzliche Klasse der Zeile, z. B. `spieler-nur` fuer CP (NSC-Bogen)
+mixin kopfPunkte(kuerzel, label, aria, einzeln, anzahl, start, klasse)
+  .kopf-punkte(class=['kopf-punkte-' + kuerzel, klasse])
     span.kopf-punkte-label= label
     label.kopf-punkte-max
       span.kopf-punkte-max-text max.

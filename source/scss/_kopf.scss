@@ -298,6 +298,154 @@
     border-bottom: 1px solid var(--cva-text-light);
   }
 
+  // NSC-Bogen: VW-Kasten und frei eintragbare Initiative (bis "12, 34, 56") neben LP; Hoehe wie die Ressourcen-Kaesten
+  .kopf-nsc-werte {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+
+    .kopf-wert {
+      font-size: 20px;
+    }
+
+    .kopf-label {
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    input[type='number'] {
+      -moz-appearance: textfield;
+
+      &::-webkit-inner-spin-button,
+      &::-webkit-outer-spin-button {
+        display: none;
+      }
+    }
+  }
+
+  .kopf-nsc-vw {
+    width: 94px;
+  }
+
+  .kopf-nsc-initiative {
+    width: 140px;
+  }
+
+  // NSC-Stufe: links wie die Textfelder der Zeile (schlaegt `.cva-kopf input[type='number']`), ohne Drehfeld
+  .cva-kopf .kopf-nsc-stufe input[type='number'] {
+    text-align: left;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      display: none;
+    }
+  }
+
+  // AP/CP-Zeilen und Schalter Spieler/NSC nebeneinander; reicht die Breite nicht, rutscht der Schalter unter die Zeilen.
+  // Basis 350px = AP-Zeile mit 5 Kaestchen (Standard); mehr Kaestchen nutzen die restliche Breite oder brechen um.
+  .kopf-punkte-bereich {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px 24px;
+  }
+
+  .kopf-punkte-liste {
+    flex: 1 1 350px;
+    min-width: 0;
+  }
+
+  .kopf-modus {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    label,
+    span {
+      font-family: inherit;
+    }
+  }
+
+  // Segment-Schalter: zwei Radios mit Beschriftung; gewaehlt = gold und fett, Fokus = goldener Rahmen
+  .kopf-modus-schalter {
+    display: inline-flex;
+    border: 1px solid var(--cva-surface);
+  }
+
+  .kopf-modus-option {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 10px;
+    color: var(--cva-text-light);
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+
+    & + .kopf-modus-option {
+      border-left: 1px solid var(--cva-surface);
+    }
+  }
+
+  // K-Scaffold setzt `all: initial` auf Inputs (appearance none, ohne Rahmen): Kreis und Auswahlpunkt selbst zeichnen
+  .kopf-modus input[type='radio'] {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    border: 1px solid var(--cva-surface);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .kopf-modus input[type='radio']:checked {
+    border-color: var(--cva-secondary);
+    background: var(--cva-secondary);
+    box-shadow: inset 0 0 0 3px var(--cva-primary);
+  }
+
+  .kopf-modus input[type='radio']:focus-visible {
+    outline: 2px solid var(--cva-secondary);
+    outline-offset: 2px;
+  }
+
+  .kopf-modus input[type='radio'] + span {
+    color: var(--cva-text-light);
+  }
+
+  .kopf-modus input[type='radio']:checked + span {
+    color: var(--cva-secondary);
+    font-weight: 700;
+  }
+
+  .kopf-fluestern {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--cva-text-light);
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+
+    input[type='checkbox'] {
+      width: 14px;
+      min-width: 14px;
+      height: 14px;
+      min-height: 14px;
+      margin: 0;
+    }
+  }
+
   .kopf-name {
     margin-bottom: 14px;
   }

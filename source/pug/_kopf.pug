@@ -1,4 +1,5 @@
 //- Kopfbereich: links Logo/Titel + Ressourcen + Ruestung + Rast/Initiative, rechts Charakterdaten.
+//- NSC-Bogen: `.spieler-nur` nur im Spieler-Modus, `.nsc-nur` nur im NSC-Modus sichtbar (Spiegel bogen_typ, scss/_nsc.scss).
 .kopf-links
   .kopf-titelzeile
     //- Logo als CSS-Hintergrund (scss/_kopf.scss): Roll20 filtert data:-URIs in <img src>.
@@ -7,16 +8,16 @@
   .kopf-leiste
     .kopf-ressourcen
       //- Startwerte (Feedback 2): ST/FO/MA/MY 5, LP 15 (nur Markup-Standardwerte, gespeicherte Werte bleiben)
-      +ressource('stamina', 'Stamina (ST)', 'Stamina', 5)
-      +ressource('fokus', 'Fokus (FO)', 'Fokus', 5)
+      +ressource('stamina', 'Stamina (ST)', 'Stamina', 5, 'spieler-nur')
+      +ressource('fokus', 'Fokus (FO)', 'Fokus', 5, 'spieler-nur')
       +ressource('lebenspunkte', 'Lebenspunkte (LP)', 'Lebenspunkte', 15)
-      +ressource('mana', 'Mana (MA)', 'Mana', 5)
-      +ressource('mystik', 'Mystik (MY)', 'Mystik', 5)
-      .kopf-box.kopf-verletzungen
+      +ressource('mana', 'Mana (MA)', 'Mana', 5, 'spieler-nur')
+      +ressource('mystik', 'Mystik (MY)', 'Mystik', 5, 'spieler-nur')
+      .kopf-box.kopf-verletzungen.spieler-nur
         .kopf-wert
           +number({name:'verletzungen', value:0, min:'0'})(title='' aria-label='Verletzungen')
         .kopf-label Verletzungen
-    table.kopf-ruestung
+    table.kopf-ruestung.spieler-nur
       tbody
         tr
           td.kopf-vw
@@ -48,7 +49,8 @@
           each zone in [['beine','Beine'],['arme','Arme'],['torso','Torso'],['kopf','Kopf']]
             td
               +text({name:'kopf_' + zone[0] + '_notiz', trigger:{calculation:'spiegelRuestung'}})(readonly title='Rüstungsnotiz ' + zone[1] aria-label='Rüstungsnotiz ' + zone[1])
-    .kopf-rast-init
+    //- Rast und Spieler-Initiative (ganzer Kasten inkl. Zahnrad/Modifikator) nur im Spieler-Modus
+    .kopf-rast-init.spieler-nur
       .kopf-box.kopf-rast
         .kopf-wert
           +number({name:'rast_wert', value:3, min:'0'})(title='' aria-label='Rastwert')
@@ -66,15 +68,33 @@
           span Mod
           +number({name:'initiative_mod', value:0, trigger:{affects:['initiative']}})(title='Initiative-Modifikator' aria-label='Initiative-Modifikator')
         .kopf-label Initiative
+    //- NSC-Modus: VW als eigener Kasten (die Ruestungstabelle mit dem VW-Feld entfaellt; dasselbe Attribut `vw`,
+    //- ERLAUBTE_DOPPELTE) und frei eintragbare Initiative (bis zu drei Werte, "12, 34, 56"; keine Berechnung)
+    .kopf-nsc-werte.nsc-nur
+      .kopf-box.kopf-nsc-vw
+        .kopf-wert
+          +number({name:'vw', value:1})(title='' aria-label='Verteidigungswert (VW)')
+        .kopf-label VW
+      .kopf-box.kopf-nsc-initiative
+        .kopf-wert
+          +text({name:'nsc_initiative', value:'4'})(maxlength='10' title='' aria-label='Initiative')
+        .kopf-label Initiative
 
 .kopf-rechts
   .kopf-name
     +text({name:'character_name'})(title='Charaktername' aria-label='Charaktername' placeholder='Charaktername')
-  .kopf-zeile
+  .kopf-zeile.spieler-nur
     +kopfText('spezies', 'Spezies')
     +kopfText('beruf', 'Beruf')
     +kopfText('kultur', 'Kultur')
-  .kopf-zeile
+  //- NSC-Modus an der Stelle von Spezies/Beruf/Kultur; die Stufe nutzen Merkmale und Angriffe (Startwerte, Task 4)
+  .kopf-zeile.nsc-nur
+    +kopfText('nsc_groesse', 'Größe')
+    +kopfText('nsc_art', 'Art')
+    .kopf-feld.kopf-nsc-stufe
+      +number({name:'nsc_stufe', value:1})(title='Stufe' aria-label='Stufe')
+      .kopf-label Stufe
+  .kopf-zeile.spieler-nur
     //- Kapitel = Name der erreichten Heldenchronik-Stufe (Feedback 5): berechnet aus ep_gesamt, schreibgeschuetzt
     .kopf-feld.kopf-kapitel
       +text({name:'kapitel', value:'Gerücht', trigger:{calculation:'berechneKapitel'}})(readonly title='Kapitel (Heldenchronik)' aria-label='Kapitel (Heldenchronik)')
@@ -87,5 +107,21 @@
       .kopf-label Erfahrungspunkte (EP)
   //- AP/CP variabel (Feedback 6): Maximum-Feld + bis zu 10 bzw. 12 Kaestchen. Der versteckte Spiegel desselben
   //- Attributs (Roll20 aktualisiert das value-Attribut versteckter Inputs) blendet per CSS alle Kaestchen ueber dem Maximum aus.
-  +kopfPunkte('ap', 'Aktionspunkte (AP)', 'Aktionspunkte', 'Aktionspunkt', 10, 5)
-  +kopfPunkte('cp', 'Chronikpunkte (CP)', 'Chronikpunkte', 'Chronikpunkt', 12, 1)
+  //- Schalter Spieler/NSC auf der Hoehe von AP/CP (NSC-Bogen): Radio-Gruppe desselben Attributs wie der versteckte
+  //- Spiegel `bogen_typ` vorne in div.cva (ERLAUBTE_DOPPELTE). Umschalten blendet nur um, kein Sheetworker.
+  .kopf-punkte-bereich
+    .kopf-punkte-liste
+      +kopfPunkte('ap', 'Aktionspunkte (AP)', 'Aktionspunkte', 'Aktionspunkt', 10, 5)
+      +kopfPunkte('cp', 'Chronikpunkte (CP)', 'Chronikpunkte', 'Chronikpunkt', 12, 1, 'spieler-nur')
+    .kopf-modus
+      .kopf-modus-schalter(role='radiogroup' aria-label='Bogentyp')
+        label.kopf-modus-option
+          +radio({name:'bogen_typ', value:'spieler', checked:true})(title='Spieler-Bogen anzeigen' aria-label='Spieler')
+          span Spieler
+        label.kopf-modus-option
+          +radio({name:'bogen_typ', value:'nsc'})(title='NSC-Bogen anzeigen' aria-label='NSC')
+          span NSC
+      //- Fluestern (Team): Standard aus; wirkt nur im NSC-Modus (Task 4)
+      label.kopf-fluestern.nsc-nur
+        +checkbox({name:'nsc_fluestern', value:1})(title='' aria-label='Würfe an die Spielleitung flüstern')
+        span Würfe an die Spielleitung flüstern

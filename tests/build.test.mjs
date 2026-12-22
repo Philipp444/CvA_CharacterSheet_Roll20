@@ -46,8 +46,13 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // CSS-Hook (`[value='1'] ~ ...`), die fokussierbare Checkbox sitzt hinter dem goldenen Wuerfel (Tab-Reihenfolge).
 // ruestung_<zone>_offen (Feedback-Runde 3): wie optionen, globale Attribute der vier Ruestungszonen: versteckter
 // Spiegel vorne (CSS-Hook), fokussierbare Pfeil-Checkbox am Zeilenende (Tab-Reihenfolge: Pfeil nach Kategorie).
+// bogen_typ (NSC-Bogen): versteckter Spiegel ganz vorne in div.cva (CSS-Hook fuer .spieler-nur/.nsc-nur) + die beiden
+// Radio-Inputs des Schalters Spieler/NSC im Kopf.
+// vw (NSC-Bogen): Feld in der Ruestungstabelle des Kopfes (nur Spieler) + eigener VW-Kasten im NSC-Kopf, weil die
+// Ruestungstabelle dort entfaellt; beide zeigen dasselbe Attribut.
 const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen', 'attr_initiative_optionen',
-  'attr_ruestung_kopf_offen', 'attr_ruestung_torso_offen', 'attr_ruestung_arme_offen', 'attr_ruestung_beine_offen'];
+  'attr_ruestung_kopf_offen', 'attr_ruestung_torso_offen', 'attr_ruestung_arme_offen', 'attr_ruestung_beine_offen',
+  'attr_bogen_typ', 'attr_vw'];
 
 // Die 18 Talent-Slots eines Baums
 const SLOTS = [];
@@ -64,7 +69,7 @@ describe('Build', () => {
 
   test('alle sechs Tabs vorhanden', () => {
     const { document } = new JSDOM(lies('cva.html')).window;
-    const beschriftungen = [...document.querySelectorAll('.tabs__button')].map((b) => b.textContent.trim());
+    const beschriftungen = [...document.querySelectorAll('.tabs--cva-tabs .tabs__button')].map((b) => b.textContent.trim());
     expect(beschriftungen).toEqual(['Fertigkeiten', 'Kampf', 'Ausrüstung', 'Gaben', 'Talente', 'Bio']);
   });
 
@@ -2075,5 +2080,159 @@ describe('Initiative-Modifikator hinter Zahnrad (Spieler)', () => {
     expect(feld.compareDocumentPosition(box) & 4).toBeTruthy();
     expect(box.parentElement.querySelector(':scope > .ikon.ikon-gear')).not.toBeNull();
     expect(window.getComputedStyle(box).position).toBe('absolute');
+  });
+});
+
+// ---- NSC-Bogen, Task 2: Schalter Spieler/NSC, verschlankter Kopf, Tabs Aktionen/Beschreibung, Fluester-Haken ----
+describe('NSC-Modus: Schalter, Kopf, Tabs (Task 2)', () => {
+  // Bogen mit echtem CSS; wert setzt den Spiegel .bogen-typ-wert (undefined = HTML-Standard)
+  const modus = (wert) => {
+    const { window, document } = roll20Dom();
+    const spiegel = document.querySelector('div.cva > input.bogen-typ-wert');
+    if (wert !== undefined) spiegel.setAttribute('value', wert);
+    const versteckt = (el) => {
+      for (let e = el; e; e = e.parentElement) if (window.getComputedStyle(e).display === 'none') return true;
+      return false;
+    };
+    const q = (s) => {
+      const el = document.querySelector(s);
+      expect(el, s).not.toBeNull();
+      return el;
+    };
+    return { window, document, spiegel, versteckt, q };
+  };
+  const skript = () => lies('cva.html').match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+  const cascades = () => JSON.parse(skript().match(/const cascades = (\{.*\});\s*\n/)[1]);
+
+  const SPIELER_TEILE = ['#kopf [name="attr_stamina"]', '#kopf [name="attr_fokus"]', '#kopf [name="attr_mana"]',
+    '#kopf [name="attr_mystik"]', '#kopf [name="attr_verletzungen"]', '#kopf button[name="act_rast"]',
+    '#kopf [name="attr_rast_wert"]', '#kopf .kopf-initiative', '#kopf .kopf-punkte-cp', '#kopf [name="attr_kapitel"]',
+    '#kopf [name="attr_ep"]', '#kopf [name="attr_ep_gesamt"]', '#kopf [name="attr_spezies"]', '#kopf [name="attr_beruf"]',
+    '#kopf [name="attr_kultur"]', '#kopf table.kopf-ruestung', '.tabs--cva-tabs'];
+  const NSC_TEILE = ['#kopf .kopf-nsc-vw', '#kopf [name="attr_nsc_initiative"]', '#kopf [name="attr_nsc_groesse"]',
+    '#kopf [name="attr_nsc_art"]', '#kopf [name="attr_nsc_stufe"]', '#kopf [name="attr_nsc_fluestern"]', '.tabs--nsc-tabs'];
+  const IMMER = ['#kopf .kopf-logo', '#kopf [name="attr_character_name"]', '#kopf [name="attr_lebenspunkte"]',
+    '#kopf [name="attr_lebenspunkte_max"]', '#kopf .kopf-punkte-ap', '#kopf input[type="radio"][value="spieler"]',
+    '#kopf input[type="radio"][value="nsc"]'];
+
+  test('Spiegel bogen_typ ist erstes Kind von div.cva (vor den Overlay-Schaltern), Standard spieler', () => {
+    const { document, spiegel } = modus();
+    const cva = document.querySelector('div.cva');
+    expect(cva.firstElementChild).toBe(spiegel);
+    expect(spiegel.matches('input[type="hidden"][name="attr_bogen_typ"]')).toBe(true);
+    expect(spiegel.getAttribute('value')).toBe('spieler');
+    expect(spiegel.compareDocumentPosition(cva.querySelector('input[name="attr_picker_offen"]')) & 4).toBeTruthy();
+  });
+
+  test('Schalter: zwei Radios Spieler (Standard) / NSC neben der AP-Zeile, per Tastatur erreichbar', () => {
+    const { window, document } = modus();
+    const radios = [...document.querySelectorAll('#kopf input[type="radio"][name="attr_bogen_typ"]')];
+    expect(radios.map((r) => r.getAttribute('value'))).toEqual(['spieler', 'nsc']);
+    expect(radios[0].hasAttribute('checked')).toBe(true);
+    expect(radios[1].hasAttribute('checked')).toBe(false);
+    expect(radios.map((r) => r.closest('label').textContent.trim())).toEqual(['Spieler', 'NSC']);
+    for (const r of radios) {
+      expect(r.disabled).toBe(false);
+      expect(r.hasAttribute('tabindex')).toBe(false);
+      expect(window.getComputedStyle(r).display).not.toBe('none');
+      expect(window.getComputedStyle(r).visibility).not.toBe('hidden');
+    }
+    // auf der Hoehe von AP/CP: das Elternelement des Schalters enthaelt die AP-Zeile
+    const schalter = radios[0].closest('.kopf-modus');
+    expect(schalter).not.toBeNull();
+    expect(schalter.parentElement.querySelector('.kopf-punkte-ap')).not.toBeNull();
+    // Fokusrahmen und sichtbarer Auswahlzustand
+    const css = lies('cva.css');
+    expect(css).toMatch(/kopf-modus[^{}]*input\[type=.?radio.?\]:focus-visible[^{}]*\{[^}]*outline:\s*2px solid/);
+    const farbe = (r) => window.getComputedStyle(r.nextElementSibling).color;
+    expect(farbe(radios[0])).not.toBe(farbe(radios[1]));
+    // K-Scaffold setzt `all: initial` (appearance none): die Radios zeichnen Rahmen und Auswahl selbst
+    for (const r of radios) {
+      expect(window.getComputedStyle(r).borderTopStyle).toBe('solid');
+      expect(window.getComputedStyle(r).borderTopWidth).toBe('1px');
+    }
+    const grund = (r) => window.getComputedStyle(r).backgroundColor;
+    expect(grund(radios[0])).not.toBe(grund(radios[1]));
+  });
+
+  test('Fluester-Haken: Checkbox nsc_fluestern beim Schalter, Standard aus, beschriftet', () => {
+    const { q } = modus();
+    const haken = q('#kopf input[type="checkbox"][name="attr_nsc_fluestern"]');
+    expect(haken.hasAttribute('checked')).toBe(false);
+    expect(haken.getAttribute('value')).toBe('1');
+    expect(haken.closest('label').textContent.trim()).toBe('Würfe an die Spielleitung flüstern');
+    expect(haken.closest('.kopf-modus')).not.toBeNull();
+  });
+
+  test('NSC-Kopffelder: Initiative (Text, 4, maxlength 10), Größe, Art, Stufe (1), VW-Kasten mit attr_vw', () => {
+    const { q, document } = modus();
+    const ini = q('#kopf [name="attr_nsc_initiative"]');
+    expect(ini.getAttribute('type')).toBe('text');
+    expect(ini.getAttribute('value')).toBe('4');
+    expect(ini.getAttribute('maxlength')).toBe('10');
+    expect(ini.getAttribute('aria-label')).toBe('Initiative');
+    for (const [n, label] of [['nsc_groesse', 'Größe'], ['nsc_art', 'Art']]) {
+      const el = q(`#kopf [name="attr_${n}"]`);
+      expect(el.getAttribute('type'), n).toBe('text');
+      expect(el.getAttribute('aria-label'), n).toBe(label);
+    }
+    const stufe = q('#kopf [name="attr_nsc_stufe"]');
+    expect(stufe.getAttribute('type')).toBe('number');
+    expect(stufe.getAttribute('value')).toBe('1');
+    expect(stufe.getAttribute('aria-label')).toBe('Stufe');
+    const vw = q('#kopf .kopf-nsc-vw input[type="number"][name="attr_vw"]');
+    expect(vw.getAttribute('value')).toBe('1');
+    expect(vw.getAttribute('aria-label')).toBe('Verteidigungswert (VW)');
+    expect(document.querySelectorAll('[name="attr_vw"]')).toHaveLength(2);
+    // Cascade-Standardwerte stimmen mit dem Markup
+    const c = cascades();
+    expect(String(c.attr_nsc_stufe.defaultValue)).toBe('1');
+    expect(String(c.attr_nsc_initiative.defaultValue)).toBe('4');
+    expect(String(c.attr_bogen_typ.defaultValue)).toBe('spieler');
+  });
+
+  for (const [titel, wert] of [['Spiegel spieler', 'spieler'], ['Spiegel leer (bestehender Charakter)', ''], ['HTML-Standard', undefined]]) {
+    test(`Spieler-Modus (${titel}): Spieler-Teile sichtbar, NSC-Teile ausgeblendet`, () => {
+      const { q, versteckt } = modus(wert);
+      for (const s of SPIELER_TEILE) expect(versteckt(q(s)), s).toBe(false);
+      for (const s of IMMER) expect(versteckt(q(s)), s).toBe(false);
+      for (const s of NSC_TEILE) expect(versteckt(q(s)), s).toBe(true);
+    });
+  }
+
+  test('NSC-Modus: Spieler-Teile ausgeblendet; Name, LP, AP, VW, Initiative, Größe/Art/Stufe, Haken, NSC-Tabs sichtbar', () => {
+    const { q, versteckt } = modus('nsc');
+    for (const s of SPIELER_TEILE) expect(versteckt(q(s)), s).toBe(true);
+    for (const s of IMMER) expect(versteckt(q(s)), s).toBe(false);
+    for (const s of NSC_TEILE) expect(versteckt(q(s)), s).toBe(false);
+  });
+
+  test('NSC-Tabs: eigene K-Scaffold-Gruppe mit genau Aktionen und Beschreibung, Standard Aktionen', () => {
+    const { document, q } = modus('nsc');
+    const gruppe = q('.cva-haupt .tabs--nsc-tabs');
+    const knoepfe = [...gruppe.querySelectorAll('.tabs__button')];
+    expect(knoepfe.map((b) => b.textContent.trim())).toEqual(['Aktionen', 'Beschreibung']);
+    expect(knoepfe.map((b) => b.getAttribute('name'))).toEqual(['act_nav-tabs-nsc-tabs--aktionen', 'act_nav-tabs-nsc-tabs--beschreibung']);
+    expect(q('input[type="hidden"][name="attr_nsc_tabs_tab"]').getAttribute('value')).toBe('nav-tabs-nsc-tabs--aktionen');
+    expect(gruppe.querySelector('.tabs--nsc-tabs__body [data-tab="aktionen"]')).not.toBeNull();
+    const beschr = gruppe.querySelector('.tabs--nsc-tabs__body [data-tab="beschreibung"] textarea[name="attr_nsc_beschreibung"]');
+    expect(beschr).not.toBeNull();
+    expect(beschr.getAttribute('aria-label')).toBe('Beschreibung');
+    expect(beschr.getAttribute('title')).toBe('Beschreibung');
+    // unabhaengig von der Spieler-Gruppe: eigener persistenter Tab-Zustand, eigener Umschalter
+    expect(skript()).toMatch(/persistentTabs\s*=\s*\[[^\]]*"nsc_tabs_tab"/);
+    expect(cascades()['act_nav-tabs-nsc-tabs--beschreibung'].triggeredFuncs).toEqual(['kSwitchTab']);
+    expect(document.querySelectorAll('.tabs--cva-tabs .tabs__button')).toHaveLength(6);
+  });
+
+  test('Kein Sheetworker hängt an bogen_typ (Umschalten schreibt keine Daten)', () => {
+    const c = cascades();
+    expect(c.attr_bogen_typ).toBeDefined();
+    expect(c.attr_bogen_typ.triggeredFuncs || []).toEqual([]);
+    expect(c.attr_bogen_typ.affects || []).toEqual([]);
+    expect(c.attr_bogen_typ.calculation).toBeFalsy();
+    for (const [name, obj] of Object.entries(c)) {
+      expect(obj.affects || [], name).not.toContain('bogen_typ');
+    }
   });
 });
