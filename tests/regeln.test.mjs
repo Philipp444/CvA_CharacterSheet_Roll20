@@ -1097,7 +1097,7 @@ describe('wuerfelPlaetze', () => {
   const zeichen = (r) => r.plaetze.map((p) => p.zeichen);
   const arten = (r) => r.plaetze.map((p) => p.art);
   test('LEER_ZEICHEN ist ein Null-Breite-Leerzeichen (Platzhalter für leere Felder)', () => {
-    expect(regeln.LEER_ZEICHEN).toBe('​');
+    expect(regeln.LEER_ZEICHEN).toBe('\u200b');
   });
   test('WUERFEL_PLAETZE ist 30', () => {
     expect(regeln.WUERFEL_PLAETZE).toBe(30);

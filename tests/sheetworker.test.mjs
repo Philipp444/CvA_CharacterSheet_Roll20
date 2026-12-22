@@ -157,7 +157,7 @@ describe('Sheetworker-Rauchtest', () => {
     const b = bogenLaden({ attrs: { athletik_fw: '2', staerke: '1' }, wuerfel: [2, 6, 1] });
     await new Promise((r) => setTimeout(r, 10));
     await klick(b, 'fertigkeit-athletik-wuerfeln');
-    expect(LEER_ZEICHEN).toBe('​');
+    expect(LEER_ZEICHEN).toBe('\u200b');
     expect(b.log.finishRoll[0].computed).toMatchObject({ w1: '⚁', k1: 0, w2: '⚅', k2: 1, w3: '⚀', k3: 0 });
     expect(b.log.finishRoll[0].computed).not.toHaveProperty('w_rest');
   });
