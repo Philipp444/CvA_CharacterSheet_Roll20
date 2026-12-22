@@ -1,8 +1,122 @@
 //- NSC-Bogen: Tab-Gruppe des NSC-Modus (nur sichtbar, wenn bogen_typ = nsc; siehe scss/_nsc.scss).
 //- Eigene K-Scaffold-Gruppe `nsc-tabs` mit eigenem persistentem Tab-Zustand (`nsc_tabs_tab`), unabhaengig von `cva-tabs`.
+
+//- Startwert der Wuerfelzahl (Spec, Option B): jedes Feld einer Merkmal- oder Angriffszeile ausser `wuerfel` loest
+//- nscStartwert aus (js, Task 4). Je Feld ein neues Objekt (K-Scaffold haengt Daten an das Trigger-Objekt).
+- var startwert = () => ({triggeredFuncs:['nscStartwert']});
+
 +tabs({name:'nsc-tabs', defaultActiveTab:'aktionen'})(class='nsc-nur')
   +tab({name:'aktionen', button:{content:'Aktionen'}})
-    //- Aktionen-Inhalt (Task 3)
+    //- Tab Aktionen (Spec Ziel 9): Stufe-Wurf, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustaende.
+    //- Zwei Spalten ab ca. 1064px Inhaltsbreite (wie der Kampf-Tab), darunter eine; Zustaende ueber die volle Breite.
+    .cva-nsc
+      .nsc-links
+        //- Stufe-Wurf: Wuerfelzahl = Stufe (nsc_stufe aus dem Kopf; hier nur Anzeige, Roll20 fuellt den span)
+        section.ar-block.nsc-stufe
+          span.nsc-stufe-label Stufe
+          span.nsc-stufe-wert(name='attr_nsc_stufe') 1
+          +wuerfelKnoepfe({name:'nsc_stufe', beschriftung:'Stufe'})
+
+        //- Merkmale (Fertigkeiten des NSC): freier Name + Wuerfelzahl. `wuerfel` bleibt ohne Standardwert:
+        //- nscStartwert (js, Task 4) setzt Stufe + 3, sobald ein anderes Feld der Zeile zum ersten Mal geaendert wird.
+        //- `value:''` (auch bei den Angriffen): ohne value setzt K-Scaffold den Cascade-Standard 0, und der
+        //- attributes-Proxy liefert fuer ein leeres Zahlenfeld diesen Standard -> leer waere nicht von 0 zu unterscheiden.
+        .ar-gruppe
+          .kt-titel(role='heading' aria-level='3') Merkmale:
+          section.ar-block.nsc-merkmale
+            .nm.nm-kopf
+              .nm-z.nm-name Name
+              .nm-z Würfel
+              .nm-z.nm-werk
+            +fieldset({name:'nscmerkmale'})
+              .nm.nm-zeile
+                .nm-z.nm-name
+                  +text({name:'name', trigger:startwert()})(title='Name des Merkmals' aria-label='Name des Merkmals')
+                .nm-z
+                  +number({name:'wuerfel', value:''})(min='0' title='Würfel' aria-label='Würfel')
+                .nm-z.nm-werk
+                  +wuerfelKnoepfe({name:'merkmal', beschriftung:'Merkmal'})
+
+        //- Text-Merkmale (z. B. Schadensresistenzen): kein Wurf
+        .ar-gruppe
+          .kt-titel(role='heading' aria-level='3') Text-Merkmale:
+          section.ar-block.nsc-texte
+            .nx.nx-kopf
+              .nx-z Name
+              .nx-z Text
+            +fieldset({name:'nsctexte'})
+              .nx.nx-zeile
+                .nx-z
+                  +text({name:'name'})(title='Name des Text-Merkmals' aria-label='Name des Text-Merkmals')
+                .nx-z
+                  +text({name:'text'})(title='Text des Merkmals' aria-label='Text des Merkmals')
+
+      .nsc-rechts
+        //- Angriffe: Karte wie ein Talent vom Typ Zauber (talentSlot, _talente.pug), aber ohne Kosten, Fertigkeit, W,
+        //- Favorit, Typ und Erlernt; die Wuerfelzahl steht an der Stelle von Fertigkeit und W.
+        .ar-gruppe
+          .kt-titel(role='heading' aria-level='3') Angriffe:
+          section.nsc-angriffe
+            +fieldset({name:'nscangriffe'})
+              .mg.tal-karte
+                .mg-reihe.tal-kopf
+                  .mg-z.mg-name
+                    .mg-l Name
+                    .mg-namefeld
+                      +text({name:'name', trigger:startwert()})(title='Name des Angriffs' aria-label='Name des Angriffs')
+                  .mg-z.mg-kurz
+                    .mg-l AP
+                    +text({name:'ap', trigger:startwert()})(title='Aktionspunkte (AP)' aria-label='Aktionspunkte (AP)')
+                  .mg-z.mg-kurz
+                    .mg-l GS
+                    +text({name:'gs', trigger:startwert()})(title='Grundschaden (GS)' aria-label='Grundschaden (GS)')
+                  .mg-z.mg-kurz
+                    .mg-l RW
+                    +text({name:'rw', trigger:startwert()})(title='Reichweite (RW)' aria-label='Reichweite (RW)')
+                  .mg-z.mg-mittel
+                    .mg-l Schadensart
+                    +text({name:'schadensart', trigger:startwert()})(title='Schadensart' aria-label='Schadensart')
+                  .mg-z.mg-kurz.nsc-wuerfel
+                    .mg-l Würfel
+                    +number({name:'wuerfel', value:''})(min='0' title='Würfel' aria-label='Würfel')
+                  .mg-z.mg-werk
+                    +wuerfelKnoepfe({name:'angriff', beschriftung:'Angriff'})
+                .mg-beschreibung
+                  +text({name:'beschreibung', class:'tal-beschr', trigger:startwert()})(title='Beschreibung des Angriffs' aria-label='Beschreibung des Angriffs' placeholder='Beschreibung')
+
+        //- Trefferzonen (statt der Ruestungstabelle): 1 bis 6 feste Zeilen globaler Attribute. Der versteckte Spiegel
+        //- von nsc_zonen_anzahl steht vor den Zeilen; CSS (scss/_nsc.scss) blendet Zeilen ueber der Anzahl aus.
+        //- Keine Auswertung des Trefferzonen-Wuerfels (Spec, Nicht-Ziel).
+        .ar-gruppe
+          .kt-titel(role='heading' aria-level='3') Trefferzonen:
+          section.ar-block.nsc-zonen
+            label.nsc-zonen-anzahl
+              span Anzahl
+              +number({name:'nsc_zonen_anzahl', value:4})(min='1' max='6' title='Anzahl der Trefferzonen' aria-label='Anzahl der Trefferzonen')
+            +hidden({name:'nsc_zonen_anzahl', value:4, class:'nsc-zonen-wert'})
+            .nz.nsc-zonen-kopf
+              .nz-z Wurf
+              .nz-z.nz-text Zone
+              .nz-z SR
+              .nz-z.nz-text Krit-Effekt
+            .nsc-zone-zeilen
+              - var zonenStandard = [['1', 'Beine'], ['2-3', 'Arme'], ['4-5', 'Torso'], ['6', 'Kopf'], ['', ''], ['', '']];
+              - for (let i = 1; i <= 6; i++) {
+                - const p = 'nsc_zone' + i + '_';
+                - const t = 'Trefferzone ' + i + ': ';
+                .nz.nsc-zone
+                  .nz-z
+                    +text({name:p + 'wurf', value:zonenStandard[i - 1][0]})(title=t + 'Wurf' aria-label=t + 'Wurf')
+                  .nz-z.nz-text
+                    +text({name:p + 'name', value:zonenStandard[i - 1][1]})(title=t + 'Zone' aria-label=t + 'Zone')
+                  .nz-z
+                    +number({name:p + 'sr', value:0})(title=t + 'Schutzrating (SR)' aria-label=t + 'Schutzrating (SR)')
+                  .nz-z.nz-text
+                    +text({name:p + 'krit'})(title=t + 'Krit-Effekt' aria-label=t + 'Krit-Effekt')
+              - }
+
+      //- Zustaende: derselbe Baustein wie im Kampf-Tab (Attribut zustaende, zweites Vorkommen bewusst)
+      include _zustaende.pug
   +tab({name:'beschreibung', button:{content:'Beschreibung'}})
     section.nsc-beschreibung
       +textarea({name:'nsc_beschreibung'})(title='Beschreibung' aria-label='Beschreibung')

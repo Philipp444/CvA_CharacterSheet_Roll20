@@ -3,7 +3,9 @@
 // Zellen (.mg-*), Kosten-/Buff-Felder, Stern, Wuerfel- und Picker-Knopf stammen aus dem Ausruestung-Stil;
 // hier Unter-Tab-Leiste, Karten-Raster, Typ-Umschaltung und Ausgrauen nicht erlernter Talente.
 @mixin talente {
-  .cva-talente {
+  // Feldstil gilt auch im Tab Aktionen des NSC-Bogens (.cva-nsc, Angriff-Karten wie Zauber-Talente)
+  .cva-talente,
+  .cva-nsc {
     input[type='text'],
     input[type='number'],
     select,

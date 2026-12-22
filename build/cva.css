@@ -2110,7 +2110,8 @@
   border: 1px solid var(--cva-surface);
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol,
-.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol {
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol,
+.ui-dialog .tab-content .charsheet .cva-nsc .repcontrol {
   display: flex;
   justify-content: center;
   gap: 8px;
@@ -2119,7 +2120,9 @@
 .ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol .btn,
 .ui-dialog .tab-content .charsheet .cva-ausruestung .repcontrol button,
 .ui-dialog .tab-content .charsheet .cva-gaben .repcontrol .btn,
-.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol button {
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontrol button,
+.ui-dialog .tab-content .charsheet .cva-nsc .repcontrol .btn,
+.ui-dialog .tab-content .charsheet .cva-nsc .repcontrol button {
   margin: 0;
   padding: 0 14px;
   border: 0;
@@ -2130,7 +2133,8 @@
   font-size: 14px;
 }
 .ui-dialog .tab-content .charsheet .cva-ausruestung .repcontainer,
-.ui-dialog .tab-content .charsheet .cva-gaben .repcontainer {
+.ui-dialog .tab-content .charsheet .cva-gaben .repcontainer,
+.ui-dialog .tab-content .charsheet .cva-nsc .repcontainer {
   margin: 0;
 }
 .ui-dialog .tab-content .charsheet .wz-z,
@@ -2845,7 +2849,11 @@
 .ui-dialog .tab-content .charsheet .cva-talente input[type=text],
 .ui-dialog .tab-content .charsheet .cva-talente input[type=number],
 .ui-dialog .tab-content .charsheet .cva-talente select,
-.ui-dialog .tab-content .charsheet .cva-talente textarea {
+.ui-dialog .tab-content .charsheet .cva-talente textarea,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=text],
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=number],
+.ui-dialog .tab-content .charsheet .cva-nsc select,
+.ui-dialog .tab-content .charsheet .cva-nsc textarea {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -2867,27 +2875,43 @@
 .ui-dialog .tab-content .charsheet .cva-talente select::-webkit-inner-spin-button,
 .ui-dialog .tab-content .charsheet .cva-talente select::-webkit-outer-spin-button,
 .ui-dialog .tab-content .charsheet .cva-talente textarea::-webkit-inner-spin-button,
-.ui-dialog .tab-content .charsheet .cva-talente textarea::-webkit-outer-spin-button {
+.ui-dialog .tab-content .charsheet .cva-talente textarea::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=text]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=text]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=number]::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=number]::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc select::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc select::-webkit-outer-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc textarea::-webkit-inner-spin-button,
+.ui-dialog .tab-content .charsheet .cva-nsc textarea::-webkit-outer-spin-button {
   display: none;
 }
 .ui-dialog .tab-content .charsheet .cva-talente input[type=text]:focus-visible,
 .ui-dialog .tab-content .charsheet .cva-talente input[type=number]:focus-visible,
 .ui-dialog .tab-content .charsheet .cva-talente select:focus-visible,
-.ui-dialog .tab-content .charsheet .cva-talente textarea:focus-visible {
+.ui-dialog .tab-content .charsheet .cva-talente textarea:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=text]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=number]:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-nsc select:focus-visible,
+.ui-dialog .tab-content .charsheet .cva-nsc textarea:focus-visible {
   outline: 2px solid var(--cva-secondary);
   outline-offset: -2px;
 }
-.ui-dialog .tab-content .charsheet .cva-talente select {
+.ui-dialog .tab-content .charsheet .cva-talente select,
+.ui-dialog .tab-content .charsheet .cva-nsc select {
   -moz-appearance: auto;
 }
-.ui-dialog .tab-content .charsheet .cva-talente select option {
+.ui-dialog .tab-content .charsheet .cva-talente select option,
+.ui-dialog .tab-content .charsheet .cva-nsc select option {
   background: var(--cva-primary);
   color: var(--cva-surface);
 }
-.ui-dialog .tab-content .charsheet .cva-talente input[readonly] {
+.ui-dialog .tab-content .charsheet .cva-talente input[readonly],
+.ui-dialog .tab-content .charsheet .cva-nsc input[readonly] {
   color: var(--cva-text-light);
 }
-.ui-dialog .tab-content .charsheet .cva-talente input[type=checkbox] {
+.ui-dialog .tab-content .charsheet .cva-talente input[type=checkbox],
+.ui-dialog .tab-content .charsheet .cva-nsc input[type=checkbox] {
   width: 16px;
   height: 16px;
   margin: 0;
@@ -2895,7 +2919,10 @@
 }
 .ui-dialog .tab-content .charsheet .cva-talente .mg-kurz input,
 .ui-dialog .tab-content .charsheet .cva-talente .buff-wert input[type=number],
-.ui-dialog .tab-content .charsheet .cva-talente .kosten-felder input[type=number] {
+.ui-dialog .tab-content .charsheet .cva-talente .kosten-felder input[type=number],
+.ui-dialog .tab-content .charsheet .cva-nsc .mg-kurz input,
+.ui-dialog .tab-content .charsheet .cva-nsc .buff-wert input[type=number],
+.ui-dialog .tab-content .charsheet .cva-nsc .kosten-felder input[type=number] {
   text-align: center;
 }
 .ui-dialog .tab-content .charsheet .tl-leiste {
@@ -4028,6 +4055,157 @@
 .ui-dialog .tab-content .charsheet .nsc-beschreibung textarea:focus-visible {
   outline: 2px solid var(--cva-secondary);
   outline-offset: -2px;
+}
+.ui-dialog .tab-content .charsheet .cva-nsc {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(520px, 50% - 12px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.ui-dialog .tab-content .charsheet .nsc-links,
+.ui-dialog .tab-content .charsheet .nsc-rechts {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.ui-dialog .tab-content .charsheet .nsc-stufe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 2px 6px 2px 8px;
+  font-size: 16px;
+}
+.ui-dialog .tab-content .charsheet .nsc-stufe-wert {
+  flex: 1 1 auto;
+  font-weight: 700;
+}
+.ui-dialog .tab-content .charsheet .nm,
+.ui-dialog .tab-content .charsheet .nx,
+.ui-dialog .tab-content .charsheet .nz {
+  display: grid;
+  align-items: center;
+}
+.ui-dialog .tab-content .charsheet .nm > div,
+.ui-dialog .tab-content .charsheet .nx > div,
+.ui-dialog .tab-content .charsheet .nz > div {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 2px 3px;
+  border-right: 1px solid var(--cva-surface);
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .nm > div:last-child,
+.ui-dialog .tab-content .charsheet .nx > div:last-child,
+.ui-dialog .tab-content .charsheet .nz > div:last-child {
+  border-right: 0;
+}
+.ui-dialog .tab-content .charsheet .nm {
+  grid-template-columns: minmax(0, 1fr) 56px 52px;
+}
+.ui-dialog .tab-content .charsheet .nx {
+  grid-template-columns: minmax(80px, 0.6fr) minmax(0, 1.4fr);
+}
+.ui-dialog .tab-content .charsheet .nx > div {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .nz {
+  grid-template-columns: 56px minmax(70px, 1fr) 42px minmax(90px, 1.6fr);
+}
+.ui-dialog .tab-content .charsheet .nm-kopf,
+.ui-dialog .tab-content .charsheet .nx-kopf,
+.ui-dialog .tab-content .charsheet .nsc-zonen-kopf {
+  border-bottom: 1px solid var(--cva-surface);
+  font-size: 14px;
+}
+.ui-dialog .tab-content .charsheet .nm-kopf .nm-name,
+.ui-dialog .tab-content .charsheet .nm-kopf .nz-text,
+.ui-dialog .tab-content .charsheet .nx-kopf .nm-name,
+.ui-dialog .tab-content .charsheet .nx-kopf .nz-text,
+.ui-dialog .tab-content .charsheet .nsc-zonen-kopf .nm-name,
+.ui-dialog .tab-content .charsheet .nsc-zonen-kopf .nz-text {
+  text-align: left;
+}
+.ui-dialog .tab-content .charsheet .nm-zeile,
+.ui-dialog .tab-content .charsheet .nx-zeile {
+  min-height: 28px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .nsc-merkmale .repitem:last-child .nm-zeile,
+.ui-dialog .tab-content .charsheet .nsc-texte .repitem:last-child .nx-zeile {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .nm-werk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.ui-dialog .tab-content .charsheet .nm input[type=number],
+.ui-dialog .tab-content .charsheet .nz input[type=number],
+.ui-dialog .tab-content .charsheet .nz > div:first-child input {
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .nsc-angriffe .nsc-wuerfel {
+  flex: 0 0 48px;
+}
+.ui-dialog .tab-content .charsheet .nsc-angriffe .repitem + .repitem {
+  margin-top: 8px;
+}
+.ui-dialog .tab-content .charsheet .nsc-angriffe .repcontrol {
+  margin-top: 4px;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-anzahl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--cva-surface);
+  color: var(--cva-text-light);
+  font-size: 14px;
+  font-weight: 400;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-anzahl input[type=number] {
+  width: 40px;
+  text-align: center;
+}
+.ui-dialog .tab-content .charsheet .nsc-zone {
+  min-height: 28px;
+  border-bottom: 1px solid var(--cva-surface);
+}
+.ui-dialog .tab-content .charsheet .nsc-zone-zeilen > .nsc-zone:last-child {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .nsc-zone-zeilen > .nsc-zone:nth-child(n+5) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="1"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n+2) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="2"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n+3) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="3"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n+4) {
+  display: none;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="5"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(5),
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="6"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n+5) {
+  display: grid;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="5"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(5),
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert:not([value="5"]):not([value="6"]) ~ .nsc-zone-zeilen > .nsc-zone:nth-child(4) {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="1"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(1) {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="2"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(2) {
+  border-bottom: 0;
+}
+.ui-dialog .tab-content .charsheet .nsc-zonen-wert[value="3"] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(3) {
+  border-bottom: 0;
 }
 .ui-dialog .tab-content .charsheet input[type=text]:not([readonly]),
 .ui-dialog .tab-content .charsheet input[type=number]:not([readonly]),

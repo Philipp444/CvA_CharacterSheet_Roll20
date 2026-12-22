@@ -80,9 +80,10 @@
     border: 1px solid var(--cva-surface);
   }
 
-  // Standard-Steuerung der Repeating Sections ("+") als schmale Zeile
+  // Standard-Steuerung der Repeating Sections ("+") als schmale Zeile (auch NSC-Tab Aktionen)
   .cva-ausruestung .repcontrol,
-  .cva-gaben .repcontrol {
+  .cva-gaben .repcontrol,
+  .cva-nsc .repcontrol {
     display: flex;
     justify-content: center;
     gap: 8px;
@@ -102,7 +103,8 @@
   }
 
   .cva-ausruestung .repcontainer,
-  .cva-gaben .repcontainer {
+  .cva-gaben .repcontainer,
+  .cva-nsc .repcontainer {
     margin: 0;
   }
 

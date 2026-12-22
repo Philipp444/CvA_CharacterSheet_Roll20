@@ -37,4 +37,180 @@
       outline-offset: -2px;
     }
   }
+
+  // ---- Tab Aktionen (NSC) ----
+  // Feldstil: .cva-talente-Block in _talente.scss; "+"-Zeile: _ausruestung.scss; Titel .kt-titel und Zustaende
+  // (.kt-zustaende, volle Breite) aus _kampf.scss; Angriff-Karten (.mg/.tal-karte) aus Ausruestung und Talente.
+  // Zwei Spalten wie im Kampf-Tab, sobald beide mindestens 520px breit sind (Bogenbreite), sonst eine.
+  .cva-nsc {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(520px, calc(50% - 12px)), 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+
+  .nsc-links,
+  .nsc-rechts {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  // Stufe-Zeile: "Stufe <n>" und die beiden Wuerfel rechts
+  .nsc-stufe {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 2px 6px 2px 8px;
+    font-size: 16px;
+  }
+
+  .nsc-stufe-wert {
+    flex: 1 1 auto;
+    font-weight: 700;
+  }
+
+  // ---- Merkmale (.nm), Text-Merkmale (.nx), Trefferzonen (.nz): Tabellen-Raster wie Waffen (.wz) ----
+  .nm,
+  .nx,
+  .nz {
+    display: grid;
+    align-items: center;
+
+    > div {
+      box-sizing: border-box;
+      min-width: 0;
+      padding: 2px 3px;
+      border-right: 1px solid var(--cva-surface);
+      text-align: center;
+
+      &:last-child {
+        border-right: 0;
+      }
+    }
+  }
+
+  .nm {
+    grid-template-columns: minmax(0, 1fr) 56px 52px;
+  }
+
+  .nx {
+    grid-template-columns: minmax(80px, 0.6fr) minmax(0, 1.4fr);
+
+    > div {
+      text-align: left;
+    }
+  }
+
+  .nz {
+    grid-template-columns: 56px minmax(70px, 1fr) 42px minmax(90px, 1.6fr);
+  }
+
+  .nm-kopf,
+  .nx-kopf,
+  .nsc-zonen-kopf {
+    border-bottom: 1px solid var(--cva-surface);
+    font-size: 14px;
+
+    .nm-name,
+    .nz-text {
+      text-align: left;
+    }
+  }
+
+  .nm-zeile,
+  .nx-zeile {
+    min-height: 28px;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .nsc-merkmale .repitem:last-child .nm-zeile,
+  .nsc-texte .repitem:last-child .nx-zeile {
+    border-bottom: 0;
+  }
+
+  .nm-werk {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  // Zahlen mittig (der Feldstil richtet links aus)
+  .nm input[type='number'],
+  .nz input[type='number'],
+  .nz > div:first-child input {
+    text-align: center;
+  }
+
+  // ---- Angriffe: Wuerfel-Spalte breit genug fuer die Beschriftung; Karten untereinander mit Abstand ----
+  .nsc-angriffe .nsc-wuerfel {
+    flex: 0 0 48px;
+  }
+
+  .nsc-angriffe .repitem + .repitem {
+    margin-top: 8px;
+  }
+
+  .nsc-angriffe .repcontrol {
+    margin-top: 4px;
+  }
+
+  // ---- Trefferzonen ----
+  .nsc-zonen-anzahl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 2px 6px;
+    border-bottom: 1px solid var(--cva-surface);
+    color: var(--cva-text-light);
+    font-size: 14px;
+    font-weight: 400;
+
+    input[type='number'] {
+      width: 40px;
+      text-align: center;
+    }
+  }
+
+  .nsc-zone {
+    min-height: 28px;
+    border-bottom: 1px solid var(--cva-surface);
+  }
+
+  .nsc-zone-zeilen > .nsc-zone:last-child {
+    border-bottom: 0;
+  }
+
+  // Zeilen nach Anzahl: der versteckte Spiegel (.nsc-zonen-wert, value = nsc_zonen_anzahl) steht vor den Zeilen.
+  // Standard (4, auch leer oder ungueltig wie 0, 9, Text): Zeilen 5 und 6 weg. 1-3 blenden mehr aus, 5 und 6 wieder ein.
+  .nsc-zone-zeilen > .nsc-zone:nth-child(n + 5) {
+    display: none;
+  }
+
+  @for $v from 1 through 3 {
+    .nsc-zonen-wert[value='#{$v}'] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n + #{$v + 1}) {
+      display: none;
+    }
+  }
+
+  .nsc-zonen-wert[value='5'] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(5),
+  .nsc-zonen-wert[value='6'] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(n + 5) {
+    display: grid;
+  }
+
+  // Bei Anzahl 5 ist Zeile 5 die letzte sichtbare: Trennlinie zu Zeile 6 (unsichtbar) faellt weg
+  .nsc-zonen-wert[value='5'] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(5),
+  .nsc-zonen-wert:not([value='5']):not([value='6']) ~ .nsc-zone-zeilen > .nsc-zone:nth-child(4) {
+    border-bottom: 0;
+  }
+
+  @for $v from 1 through 3 {
+    .nsc-zonen-wert[value='#{$v}'] ~ .nsc-zone-zeilen > .nsc-zone:nth-child(#{$v}) {
+      border-bottom: 0;
+    }
+  }
 }

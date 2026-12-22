@@ -50,9 +50,13 @@ const roll20Dom = ({ editmode = false } = {}) => {
 // Radio-Inputs des Schalters Spieler/NSC im Kopf.
 // vw (NSC-Bogen): Feld in der Ruestungstabelle des Kopfes (nur Spieler) + eigener VW-Kasten im NSC-Kopf, weil die
 // Ruestungstabelle dort entfaellt; beide zeigen dasselbe Attribut.
+// nsc_stufe (NSC-Bogen): Eingabe im NSC-Kopf + reine Anzeige (span) in der Stufe-Zeile des Tabs Aktionen.
+// nsc_zonen_anzahl (NSC-Bogen): Zahlenfeld "Anzahl" + versteckter Spiegel vor den Trefferzonen-Zeilen (CSS-Hook,
+// blendet Zeilen ueber der Anzahl aus, wie ap_max).
+// zustaende (NSC-Bogen): derselbe Baustein _zustaende.pug im Kampf-Tab (Spieler) und im Tab Aktionen (NSC).
 const ERLAUBTE_DOPPELTE = ['attr_ap_max', 'attr_cp_max', 'attr_optionen', 'attr_initiative_optionen',
   'attr_ruestung_kopf_offen', 'attr_ruestung_torso_offen', 'attr_ruestung_arme_offen', 'attr_ruestung_beine_offen',
-  'attr_bogen_typ', 'attr_vw'];
+  'attr_bogen_typ', 'attr_vw', 'attr_nsc_stufe', 'attr_nsc_zonen_anzahl', 'attr_zustaende'];
 
 // Die 18 Talent-Slots eines Baums
 const SLOTS = [];
@@ -2234,5 +2238,213 @@ describe('NSC-Modus: Schalter, Kopf, Tabs (Task 2)', () => {
     for (const [name, obj] of Object.entries(c)) {
       expect(obj.affects || [], name).not.toContain('bogen_typ');
     }
+  });
+});
+
+// ---- NSC-Bogen, Task 3: Tab Aktionen (Stufe, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustaende) ----
+describe('NSC-Aktionen (Task 3)', () => {
+  const skript = () => lies('cva.html').match(/<script type="text\/worker">([\s\S]*?)<\/script>/)[1];
+  const cascades = () => JSON.parse(skript().match(/const cascades = (\{.*\});\s*\n/)[1]);
+  const nscDom = () => {
+    const { window, document } = roll20Dom();
+    document.querySelector('div.cva > input.bogen-typ-wert').setAttribute('value', 'nsc');
+    const aktionen = document.querySelector('.tabs--nsc-tabs__body [data-tab="aktionen"]');
+    expect(aktionen).not.toBeNull();
+    return { window, document, aktionen };
+  };
+  const nach = (a, b) => Boolean(a.compareDocumentPosition(b) & 4);
+  // fokussierbare Elemente in Dokument-Reihenfolge (ohne versteckte Inputs)
+  const fokusFolge = (wurzel) => [...wurzel.querySelectorAll('input, select, textarea, button')]
+    .filter((e) => e.type !== 'hidden')
+    .map((e) => e.getAttribute('name'));
+
+  test('Abschnitte in der Reihenfolge Stufe, Merkmale, Text-Merkmale, Angriffe, Trefferzonen, Zustände', () => {
+    const { aktionen } = nscDom();
+    const titel = [...aktionen.querySelectorAll('.kt-titel')];
+    expect(titel.map((t) => t.textContent.trim())).toEqual(['Merkmale:', 'Text-Merkmale:', 'Angriffe:', 'Trefferzonen:', 'Zustände:']);
+    for (const t of titel) {
+      expect(t.getAttribute('role'), t.textContent).toBe('heading');
+      expect(t.getAttribute('aria-level'), t.textContent).toBe('3');
+    }
+    const teile = [
+      aktionen.querySelector('button[name="act_nsc-stufe-wuerfeln"]'),
+      aktionen.querySelector('fieldset.repeating_nscmerkmale'),
+      aktionen.querySelector('fieldset.repeating_nsctexte'),
+      aktionen.querySelector('fieldset.repeating_nscangriffe'),
+      aktionen.querySelector('input[name="attr_nsc_zonen_anzahl"]'),
+      aktionen.querySelector('textarea[name="attr_zustaende"]'),
+    ];
+    teile.forEach((t, i) => expect(t, `Teil ${i}`).not.toBeNull());
+    for (let i = 1; i < teile.length; i++) expect(nach(teile[i - 1], teile[i]), `Teil ${i - 1} vor ${i}`).toBe(true);
+    // jeder Abschnitt steht nach seinem Titel und vor dem naechsten
+    for (let i = 0; i < titel.length; i++) {
+      expect(nach(titel[i], teile[i + 1]), titel[i].textContent).toBe(true);
+      if (i + 2 < teile.length) expect(nach(teile[i + 1], titel[i + 1]), titel[i + 1].textContent).toBe(true);
+    }
+    // Stufe-Zeile vor dem ersten Titel
+    expect(nach(teile[0], titel[0])).toBe(true);
+  });
+
+  test('Stufe-Zeile: Beschriftung, Anzeige der Stufe, weißer und goldener Würfel', () => {
+    const { aktionen } = nscDom();
+    const weiss = aktionen.querySelector('button[name="act_nsc-stufe-wuerfeln"]');
+    const gold = aktionen.querySelector('button[name="act_nsc-stufe-panel"]');
+    expect(weiss.getAttribute('aria-label')).toBe('Stufe würfeln');
+    expect(gold.getAttribute('aria-label')).toBe('Stufe mit Modifikatoren würfeln');
+    const zeile = weiss.closest('.nsc-stufe');
+    expect(zeile).not.toBeNull();
+    expect(zeile.contains(gold)).toBe(true);
+    expect(zeile.textContent).toContain('Stufe');
+    const anzeige = zeile.querySelector('[name="attr_nsc_stufe"]');
+    expect(anzeige).not.toBeNull();
+    // reine Anzeige (span) oder schreibgeschuetzter Spiegel: hier keine zweite Eingabe der Stufe
+    expect(anzeige.tagName === 'SPAN' || anzeige.hasAttribute('readonly')).toBe(true);
+    const c = cascades();
+    expect(c['act_nsc-stufe-wuerfeln'].triggeredFuncs).toEqual(['wuerfelnDirekt']);
+    expect(c['act_nsc-stufe-panel'].triggeredFuncs).toEqual(['panelOeffnen']);
+  });
+
+  test('Merkmal-Zeile: Name, Würfel (ohne Standardwert, min 0), Würfelknöpfe; keine Prägung/Ausbildung/Sterbewert', () => {
+    const { aktionen } = nscDom();
+    const fs = aktionen.querySelector('fieldset.repeating_nscmerkmale');
+    const name = fs.querySelector('input[name="attr_name"]');
+    expect(name.getAttribute('type')).toBe('text');
+    expect(name.getAttribute('aria-label')).toMatch(/\S/);
+    const w = fs.querySelector('input[name="attr_wuerfel"]');
+    expect(w.getAttribute('type')).toBe('number');
+    expect(w.getAttribute('value') ?? '').toBe('');
+    expect(w.getAttribute('min')).toBe('0');
+    expect(w.getAttribute('aria-label')).toMatch(/\S/);
+    expect(fs.querySelector('button[name="act_merkmal-wuerfeln"]').getAttribute('aria-label')).toBe('Merkmal würfeln');
+    expect(fs.querySelector('button[name="act_merkmal-panel"]').getAttribute('aria-label')).toBe('Merkmal mit Modifikatoren würfeln');
+    expect(fs.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    expect(fs.querySelector('[name*="praegung"], [name*="ausbildung"], [name*="sterbewert"]')).toBeNull();
+    expect(fs.querySelector('.ikon-skull, .ikon-hammer, .ikon-book')).toBeNull();
+    // Ohne Standardwert, auch in der Cascade: K-Scaffold setzt fuer Zahlen ohne `value` 0 ein, und der attributes-Proxy
+    // liefert fuer ein leeres Zahlenfeld diesen Standard. nscStartwert (Task 4) muss aber leer von 0 unterscheiden.
+    for (const s of ['nscmerkmale', 'nscangriffe'])
+      expect(cascades()[`attr_repeating_${s}_$x_wuerfel`].defaultValue, s).toBe('');
+  });
+
+  test('Tab-Reihenfolge je Merkmal-Zeile: Name, Würfel, weißer, goldener Würfel', () => {
+    const { aktionen } = nscDom();
+    expect(fokusFolge(aktionen.querySelector('fieldset.repeating_nscmerkmale')))
+      .toEqual(['attr_name', 'attr_wuerfel', 'act_merkmal-wuerfeln', 'act_merkmal-panel']);
+  });
+
+  test('Text-Merkmal-Zeile: Name und einzeiliger Text, kein Wurf', () => {
+    const { aktionen } = nscDom();
+    const fs = aktionen.querySelector('fieldset.repeating_nsctexte');
+    expect(fokusFolge(fs)).toEqual(['attr_name', 'attr_text']);
+    expect(fs.querySelector('[name="attr_text"]').getAttribute('type')).toBe('text');
+    for (const e of fs.querySelectorAll('input')) expect(e.getAttribute('aria-label'), e.getAttribute('name')).toMatch(/\S/);
+  });
+
+  test('Angriff-Karte wie Zauber-Talent: Felder, Knöpfe, ohne Kosten/Fertigkeit/Favorit/Typ/Erlernt', () => {
+    const { aktionen } = nscDom();
+    const fs = aktionen.querySelector('fieldset.repeating_nscangriffe');
+    const karte = fs.querySelector('.mg.tal-karte');
+    expect(karte).not.toBeNull();
+    expect(karte.querySelector('.mg-reihe .mg-z .mg-l')).not.toBeNull();
+    expect(fokusFolge(fs)).toEqual(['attr_name', 'attr_ap', 'attr_gs', 'attr_rw', 'attr_schadensart', 'attr_wuerfel',
+      'act_angriff-wuerfeln', 'act_angriff-panel', 'attr_beschreibung']);
+    expect(karte.querySelector('.mg-beschreibung [name="attr_beschreibung"]')).not.toBeNull();
+    const w = fs.querySelector('input[name="attr_wuerfel"]');
+    expect(w.getAttribute('type')).toBe('number');
+    expect(w.getAttribute('value') ?? '').toBe('');
+    expect(w.getAttribute('min')).toBe('0');
+    expect(fs.querySelector('button[name="act_angriff-wuerfeln"]').getAttribute('aria-label')).toBe('Angriff würfeln');
+    expect(fs.querySelector('button[name="act_angriff-panel"]').getAttribute('aria-label')).toBe('Angriff mit Modifikatoren würfeln');
+    for (const n of ['kosten', 'kosten_ressource', 'kosten_abziehen', 'fertigkeit', 'w', 'favorit', 'typ', 'erlernt'])
+      expect(fs.querySelector(`[name="attr_${n}"]`), n).toBeNull();
+    for (const e of fs.querySelectorAll('input')) expect(e.getAttribute('aria-label'), e.getAttribute('name')).toMatch(/\S/);
+  });
+
+  test('Trigger nscStartwert an allen Feldern außer wuerfel (Merkmale, Angriffe), nicht an Text-Merkmalen', () => {
+    const c = cascades();
+    const felder = (section) => Object.keys(c)
+      .filter((k) => k.startsWith(`attr_repeating_${section}_$x_`))
+      .map((k) => k.slice(`attr_repeating_${section}_$x_`.length))
+      .sort();
+    expect(felder('nscmerkmale')).toEqual(['name', 'wuerfel']);
+    expect(felder('nscangriffe')).toEqual(['ap', 'beschreibung', 'gs', 'name', 'rw', 'schadensart', 'wuerfel']);
+    for (const s of ['nscmerkmale', 'nscangriffe']) {
+      for (const f of felder(s)) {
+        const erwartet = f === 'wuerfel' ? [] : ['nscStartwert'];
+        expect(c[`attr_repeating_${s}_$x_${f}`].triggeredFuncs, `${s}.${f}`).toEqual(erwartet);
+      }
+    }
+    for (const f of ['name', 'text']) expect(c[`attr_repeating_nsctexte_$x_${f}`].triggeredFuncs, f).toEqual([]);
+  });
+
+  test('Trefferzonen: Anzahl (1-6, Standard 4) mit verstecktem Spiegel, Kopfzeile, Standardwerte', () => {
+    const { aktionen } = nscDom();
+    const anzahl = aktionen.querySelector('input[type="number"][name="attr_nsc_zonen_anzahl"]');
+    expect(anzahl.getAttribute('value')).toBe('4');
+    expect(anzahl.getAttribute('min')).toBe('1');
+    expect(anzahl.getAttribute('max')).toBe('6');
+    expect(anzahl.getAttribute('aria-label')).toMatch(/\S/);
+    const spiegel = aktionen.querySelector('input[type="hidden"].nsc-zonen-wert');
+    expect(spiegel.getAttribute('name')).toBe('attr_nsc_zonen_anzahl');
+    expect(spiegel.getAttribute('value')).toBe('4');
+    const kopf = aktionen.querySelector('.nsc-zonen-kopf');
+    expect([...kopf.children].map((z) => z.textContent.trim())).toEqual(['Wurf', 'Zone', 'SR', 'Krit-Effekt']);
+    const standard = [['1', 'Beine'], ['2-3', 'Arme'], ['4-5', 'Torso'], ['6', 'Kopf'], ['', ''], ['', '']];
+    const c = cascades();
+    for (let i = 1; i <= 6; i++) {
+      const feld = (f) => aktionen.querySelector(`[name="attr_nsc_zone${i}_${f}"]`);
+      for (const f of ['wurf', 'name', 'sr', 'krit']) {
+        expect(feld(f), `${i}_${f}`).not.toBeNull();
+        expect(feld(f).getAttribute('aria-label'), `${i}_${f}`).toMatch(/\S/);
+      }
+      expect(feld('wurf').getAttribute('type')).toBe('text');
+      expect(feld('name').getAttribute('type')).toBe('text');
+      expect(feld('sr').getAttribute('type')).toBe('number');
+      expect(feld('krit').getAttribute('type')).toBe('text');
+      expect(feld('wurf').getAttribute('value') ?? '', `Wurf ${i}`).toBe(standard[i - 1][0]);
+      expect(feld('name').getAttribute('value') ?? '', `Zone ${i}`).toBe(standard[i - 1][1]);
+      expect(feld('sr').getAttribute('value'), `SR ${i}`).toBe('0');
+      expect(String(c[`attr_nsc_zone${i}_wurf`].defaultValue ?? ''), `Cascade Wurf ${i}`).toBe(standard[i - 1][0]);
+      expect(String(c[`attr_nsc_zone${i}_name`].defaultValue ?? ''), `Cascade Zone ${i}`).toBe(standard[i - 1][1]);
+      // Tab-Reihenfolge je Zeile: Wurf, Zone, SR, Krit-Effekt
+      expect(fokusFolge(feld('wurf').closest('.nsc-zone'))).toEqual(['wurf', 'name', 'sr', 'krit'].map((f) => `attr_nsc_zone${i}_${f}`));
+    }
+    // Spiegel steht vor den Zeilen (CSS-Geschwister-Selektor)
+    expect(nach(spiegel, aktionen.querySelector('[name="attr_nsc_zone1_wurf"]'))).toBe(true);
+  });
+
+  for (const [wert, sichtbar] of [['4', 4], ['1', 1], ['2', 2], ['3', 3], ['5', 5], ['6', 6], ['', 4], ['0', 4], ['9', 4], ['abc', 4]]) {
+    test(`Trefferzonen: Anzahl "${wert}" zeigt ${sichtbar} Zeile(n)`, () => {
+      const { window, aktionen } = nscDom();
+      aktionen.querySelector('input.nsc-zonen-wert').setAttribute('value', wert);
+      for (let i = 1; i <= 6; i++) {
+        const zeile = aktionen.querySelector(`[name="attr_nsc_zone${i}_wurf"]`).closest('.nsc-zone');
+        const display = window.getComputedStyle(zeile).display;
+        if (i <= sichtbar) expect(display, `Zeile ${i}`).not.toBe('none');
+        else expect(display, `Zeile ${i}`).toBe('none');
+      }
+    });
+  }
+
+  test('Zustände: dasselbe Feld wie im Kampf-Tab (Attribut zustaende) am Ende des Tabs', () => {
+    const { document, aktionen } = nscDom();
+    const z = aktionen.querySelector('textarea[name="attr_zustaende"]');
+    expect(z.getAttribute('aria-label')).toBe('Zustände');
+    expect(document.querySelectorAll('textarea[name="attr_zustaende"]')).toHaveLength(2);
+    expect(document.querySelector('.cva-kampf textarea[name="attr_zustaende"]')).not.toBeNull();
+  });
+
+  test('NSC-Aktionen nur im NSC-Modus sichtbar', () => {
+    const { window, document } = roll20Dom();
+    const versteckt = (el) => {
+      for (let e = el; e; e = e.parentElement) if (window.getComputedStyle(e).display === 'none') return true;
+      return false;
+    };
+    // K-Scaffold setzt die Klasse k-active-tab per Sheetworker; hier von Hand fuer den Standard-Tab Aktionen
+    document.querySelector('.tabs--nsc-tabs__container--aktionen').classList.add('k-active-tab');
+    const fs = document.querySelector('fieldset.repeating_nscmerkmale');
+    expect(versteckt(fs.nextElementSibling)).toBe(true);
+    document.querySelector('div.cva > input.bogen-typ-wert').setAttribute('value', 'nsc');
+    expect(versteckt(fs.nextElementSibling)).toBe(false);
   });
 });
