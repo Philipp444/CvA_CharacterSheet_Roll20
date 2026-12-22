@@ -193,12 +193,12 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 Regel im Team: Der erste W6 eines Angriffs bestimmt die Trefferzone und zählt ganz normal mit. Der Bogen zeigt ihn nur hervorgehoben (ausgefüllt), wertet die Zone aber nicht aus.
 
-- [ ] Die Würfel stehen in der Reihenfolge des Wurfs, nicht nach Erfolg sortiert (mehrere Würfe vergleichen: Erfolge und Nicht-Erfolge sind gemischt).
-- [ ] Der erste Würfel ist ausgefüllt (Fläche statt Umriss, dunkles Zeichen) und hat die passende Farbe: gold bei Erfolg, rot bei einer 1 im kritischen Fehlschlag, sonst weiß. Alle übrigen Würfel sind Umriss-Zeichen.
-- [ ] Rote Einsen erscheinen nur bei einem kritischen Fehlschlag (mindestens die Hälfte Einsen); ohne kritischen Fehlschlag sind Einsen weiß.
-- [ ] Weiße (normale) Würfel erscheinen überhaupt, auch bei einem Wurf ohne Erfolg (erster Einsatz von rollTotal auf computed:: mit Vergleich 0; falls sie fehlen, melden).
-- [ ] 12 oder mehr Würfel im Chat in Standardbreite brechen innerhalb des Kastens um, kein seitlicher Überlauf.
-- [ ] Ein Wurf mit mehr als 30 Würfeln (im goldenen Panel "Zusätzliche Würfel" auf 30 setzen, zusammen mit GW also über 30) zeigt die Würfel 31 und folgende als weißen Text am Ende der Reihe; die ersten 30 sind normal gefärbt.
+- [x] Die Würfel stehen in der Reihenfolge des Wurfs, nicht nach Erfolg sortiert (mehrere Würfe vergleichen: Erfolge und Nicht-Erfolge sind gemischt).
+- [x] Der erste Würfel ist ausgefüllt (Fläche statt Umriss, dunkles Zeichen) und hat die passende Farbe: gold bei Erfolg, rot bei einer 1 im kritischen Fehlschlag, sonst weiß. Alle übrigen Würfel sind Umriss-Zeichen.
+- [x] Rote Einsen erscheinen nur bei einem kritischen Fehlschlag (mindestens die Hälfte Einsen); ohne kritischen Fehlschlag sind Einsen weiß.
+- [x] Weiße (normale) Würfel erscheinen überhaupt, auch bei einem Wurf ohne Erfolg (erster Einsatz von rollTotal auf computed:: mit Vergleich 0; falls sie fehlen, melden).
+- [x] 12 oder mehr Würfel im Chat in Standardbreite brechen innerhalb des Kastens um, kein seitlicher Überlauf.
+- [x] Ein Wurf mit mehr als 30 Würfeln (im goldenen Panel "Zusätzliche Würfel" auf 30 setzen, zusammen mit GW also über 30) zeigt die Würfel 31 und folgende als weißen Text am Ende der Reihe; die ersten 30 sind normal gefärbt.
 
 ## Barrierefreiheit
 
