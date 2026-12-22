@@ -440,6 +440,9 @@ describe('Roll-Template', () => {
   const HELL = 'rgb(253, 250, 241)';
   const DUNKEL = 'rgb(7, 28, 44)';
   const ROT = 'rgb(229, 72, 77)';
+  // Trefferzonen-Wuerfel (Team, Dezember): ohne Flaeche, Zeichen rosa, bei Erfolg lila (auch eine Eins im Krit bleibt rosa)
+  const ROSA = 'rgb(255, 138, 200)';
+  const LILA = 'rgb(167, 123, 255)';
   const OHNE_BOX = (stil, e, name) => {
     expect(stil(e).backgroundColor, `${name}: Hintergrund`).toMatch(/transparent|rgba\(0, 0, 0, 0\)/);
     expect(stil(e).borderTopStyle, `${name}: Rand`).toBe('none');
@@ -447,7 +450,7 @@ describe('Roll-Template', () => {
   };
   for (const praefix of [true, false]) {
     const mit = `Chat (${praefix ? 'mit' : 'ohne'} sheet--Präfix)`;
-    test(`${mit}: dunkler Kasten, umrandete Kästen, Würfel in Wurfreihenfolge, Trefferzone ausgefüllt gold`, () => {
+    test(`${mit}: dunkler Kasten, umrandete Kästen, Würfel in Wurfreihenfolge, Trefferzone bei Erfolg lila`, () => {
       const { d, k, stil } = chatDom({ w1: '⚅', k1: 1, w2: '⚀', k2: 0, w3: '⚂', k3: 0, schaden: 5 }, { praefix });
       if (praefix) expect(d.querySelector('.cva-roll')).toBeNull();
       const kasten = d.querySelector(k('cva-roll'));
@@ -461,12 +464,9 @@ describe('Roll-Template', () => {
       const [p1, p2, p3] = plaetze.map((e) => e.querySelector('.inlinerollresult'));
       expect(plaetze[0].classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__w--zone`)).toBe(true);
       expect(plaetze[1].classList.contains(`${praefix ? 'sheet-' : ''}cva-roll__w--zone`)).toBe(false);
-      // Platz 1: Flaeche gold hinter dunklem Zeichen, kleine Rundung und Innenabstand
-      expect(stil(p1).backgroundColor).toBe(GOLD);
-      expect(stil(p1).color).toBe(DUNKEL);
-      expect(stil(p1).borderRadius).not.toMatch(/^(0|0px)?$/);
-      expect(stil(p1).paddingLeft).not.toBe('0px');
-      expect(stil(p1).borderTopStyle).toBe('none');
+      // Platz 1 (Trefferzone) mit Erfolg: Zeichen lila, keine Flaeche (Team: keine farbige Hinterlegung)
+      expect(stil(p1).color).toBe(LILA);
+      OHNE_BOX(stil, p1, 'Trefferzone');
       // jeder Wuerfel ist inline-block: Reihe bricht zwischen den Wuerfeln um (kein Leerraum dazwischen)
       for (const p of plaetze) expect(stil(p).display).toBe('inline-block');
       // Platz 2/3: Zeichen hell, ohne Flaeche; Roll20s Inline-Roll-Box neutralisiert
@@ -485,20 +485,21 @@ describe('Roll-Template', () => {
       for (const e of [p1, p2, p3]) expect(stil(e).pointerEvents).toBe('none');
       expect(stil(zahl).pointerEvents).not.toBe('none');
     });
-    test(`${mit}: Erfolge gold, Einsen nur bei kritischem Fehlschlag rot, Platz 1 mit Fläche in der Farbe seiner Art`, () => {
+    test(`${mit}: Erfolge gold, Einsen nur bei kritischem Fehlschlag rot, Trefferzone rosa, bei Erfolg lila, ohne Fläche`, () => {
       const rot = chatDom({ w1: '⚀', k1: 2, w2: '⚀', k2: 2, w3: '⚃', k3: 1 }, { praefix });
       const r = [...rot.d.querySelectorAll(`${rot.k('cva-roll__w')} .inlinerollresult`)];
       expect(r.length).toBe(3);
-      expect(rot.stil(r[0]).backgroundColor).toBe(ROT);
-      expect(rot.stil(r[0]).color).toBe(DUNKEL);
+      // Trefferzone als Eins im kritischen Fehlschlag: bleibt rosa (Team: "als waere er nichts")
+      expect(rot.stil(r[0]).color).toBe(ROSA);
+      OHNE_BOX(rot.stil, r[0], 'Trefferzone Eins im Krit');
       expect(rot.stil(r[1]).color).toBe(ROT);
       OHNE_BOX(rot.stil, r[1], 'rote Eins');
       expect(rot.stil(r[2]).color).toBe(GOLD);
       OHNE_BOX(rot.stil, r[2], 'goldener Erfolg');
       const hell = chatDom({ w1: '⚂', k1: 0 }, { praefix });
       const h = hell.d.querySelector(`${hell.k('cva-roll__w')} .inlinerollresult`);
-      expect(hell.stil(h).backgroundColor).toBe(HELL);
-      expect(hell.stil(h).color).toBe(DUNKEL);
+      expect(hell.stil(h).color).toBe(ROSA);
+      OHNE_BOX(hell.stil, h, 'Trefferzone rosa');
     });
     test(`${mit}: Rest ab Würfel 31 als weißer Text, ohne Würfel kein Würfelkasten`, () => {
       const rest = chatDom({ w1: '⚀', k1: 0, w_rest: '⚁ ⚂' }, { praefix });

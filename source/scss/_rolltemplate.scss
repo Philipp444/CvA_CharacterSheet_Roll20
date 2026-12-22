@@ -12,7 +12,8 @@
 $weiss: v.$surface;
 $gold: v.$secondary;
 $rot: #E5484D;
-$dunkel: v.$primary;
+$rosa: #FF8AC8;
+$lila: #A77BFF;
 $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Apple Symbols', sans-serif;
 
 @function ersetze($text, $alt, $neu) {
@@ -122,9 +123,10 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
   }
   @include regel('#{$varianten}') { border: none; }
   // Wuerfelsymbole: Text-Werte aus finishRoll (Platz w<i>, Art k<i>); deren Tooltip zeigte nur den Platzhalter [[0]].
-  // Grundfarbe hell, Erfolg gold, Eins bei kritischem Fehlschlag rot. Platz 1 (Trefferzone, --zone) ist ausgefuellt:
-  // Flaeche in der Farbe seiner Art hinter dunklem Zeichen. Der Traeger .cva-roll__w steht im Selektor, die Zonen-Regeln
-  // haben eine Klasse mehr (6/7 statt 5), so gewinnen sie ueber die Neutralisierung oben und ueber Roll20.
+  // Grundfarbe hell, Erfolg gold, Eins bei kritischem Fehlschlag rot. Platz 1 (Trefferzone, --zone) ohne Flaeche
+  // (Team, Dezember): Zeichen rosa, bei Erfolg lila; eine Eins im kritischen Fehlschlag bleibt rosa ("als waere er
+  // nichts"). Der Traeger .cva-roll__w steht im Selektor, die Zonen-Regeln haben eine Klasse mehr (6/7 statt 5), so
+  // gewinnen sie ueber die Neutralisierung oben, ueber die Erfolg/Eins-Regeln und ueber Roll20.
   $w: '.cva-roll .cva-roll__wuerfel .cva-roll__w';
   @include regel('#{$w} .inlinerollresult') {
     color: $weiss;
@@ -133,19 +135,7 @@ $wuerfel-schrift: 'Segoe UI Symbol', 'DejaVu Sans', 'Noto Sans Symbols 2', 'Appl
   }
   @include regel('#{$w}.cva-roll__w--erfolg .inlinerollresult') { color: $gold; }
   @include regel('#{$w}.cva-roll__w--eins .inlinerollresult') { color: $rot; }
-  @include regel('#{$w}.cva-roll__w--zone .inlinerollresult') {
-    display: inline-block;
-    padding: 0 6px;
-    border-radius: 4px;
-    color: $dunkel;
-    background: $weiss;
-  }
-  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--erfolg .inlinerollresult') {
-    color: $dunkel;
-    background: $gold;
-  }
-  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--eins .inlinerollresult') {
-    color: $dunkel;
-    background: $rot;
-  }
+  @include regel('#{$w}.cva-roll__w--zone .inlinerollresult') { color: $rosa; }
+  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--erfolg .inlinerollresult') { color: $lila; }
+  @include regel('#{$w}.cva-roll__w--zone.cva-roll__w--eins .inlinerollresult') { color: $rosa; }
 }

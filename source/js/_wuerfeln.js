@@ -147,7 +147,7 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   // w<i> (Zeichen) und k<i> (Art), ab 31 Wuerfeln w_rest. Roll20 faerbt nur ganze computed-Werte, darum ein Feld je Wuerfel.
   // Vorbelegung vor dem try: scheitert die Auswertung, zeigt der Wuerfelkasten nichts statt der Platzhalter "0".
   // k<i> = 3 trifft keinen der drei Zweige (0 normal, 1 Erfolg, 2 Eins): ein nicht ausgewerteter Platz bleibt leer
-  // (mit 0 zeigte der Art-0-Zweig die ausgefuellte Trefferzone als hellen Balken).
+  // (mit 0 zeigte der Art-0-Zweig den leeren Platz an).
   const plaetzeAnzahl = Math.min(anzahl, regeln.WUERFEL_PLAETZE);
   if (anzahl > 0) {
     for (let i = 1; i <= plaetzeAnzahl; i++) Object.assign(ergebnis, { [`w${i}`]: regeln.LEER_ZEICHEN, [`k${i}`]: 3 });

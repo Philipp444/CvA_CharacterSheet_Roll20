@@ -98,19 +98,13 @@
   color: #E5484D;
 }
 .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone .inlinerollresult {
-  display: inline-block;
-  padding: 0 6px;
-  border-radius: 4px;
-  color: #071C2C;
-  background: #FDFAF1;
+  color: #FF8AC8;
 }
 .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone.cva-roll__w--erfolg .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone.sheet-cva-roll__w--erfolg .inlinerollresult {
-  color: #071C2C;
-  background: #D69A18;
+  color: #A77BFF;
 }
 .sheet-rolltemplate-cva .cva-roll .cva-roll__wuerfel .cva-roll__w.cva-roll__w--zone.cva-roll__w--eins .inlinerollresult, .sheet-rolltemplate-cva .sheet-cva-roll .sheet-cva-roll__wuerfel .sheet-cva-roll__w.sheet-cva-roll__w--zone.sheet-cva-roll__w--eins .inlinerollresult {
-  color: #071C2C;
-  background: #E5484D;
+  color: #FF8AC8;
 }
 
 .ui-dialog .tab-content .charsheet select,

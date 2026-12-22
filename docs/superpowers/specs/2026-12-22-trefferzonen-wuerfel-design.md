@@ -38,3 +38,7 @@ Wie bisher für das Roll-Template: `{{computed::…}}` auch in Helfern, jede CSS
 
 - Exakter Rotton: lesbar auf `#071C2C`, Vorschlag `#E5484D`, im Browser prüfen.
 - Form der Fläche (Abstand, Rundung), im Browser prüfen.
+
+## Änderung nach der Roll20-Prüfung (Team, Dezember)
+
+Die Farbfläche hinter dem ersten Würfel gefiel nicht. Ziel 2 lautet jetzt: Der Trefferzonen-Würfel ist ein Umriss-Zeichen ohne Fläche, **rosa** (`#FF8AC8`), bei Erfolg **lila** (`#A77BFF`). Ist er eine 1 im kritischen Fehlschlag, bleibt er rosa („als wäre er nichts“). Alles andere bleibt.
