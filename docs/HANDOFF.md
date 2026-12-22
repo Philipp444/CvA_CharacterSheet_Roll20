@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-11-28 (Feedback-Runde 3 umgesetzt, Runde 2 bestätigt) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 393 automatische Tests grün
+Stand: 2026-12-22 (Trefferzonen-Würfel und Würfelfarben im Chat umgesetzt, Roll20-Prüfung offen; Feedback-Runde 3 umgesetzt) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 404 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
@@ -28,6 +28,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 - Würfelanzahl = **GW** (Gesamtwert) = **FW** (Fertigkeitswert) + Attribut.
 - **6** = Erfolg; mit **Prägung**, **Ausbildung** oder **Sterbewert** der Fertigkeit zählt auch die **5**.
+- **Trefferzone (Teamregel):** Der erste W6 eines Angriffs bestimmt die Trefferzone und zählt normal mit. Der Bogen hebt ihn im Chat nur hervor (ausgefüllt) und **wertet die Zone nicht aus** (nicht jeder Wurf braucht sie, Gegner haben andere Zonen).
 - **Ausgezeichneter Erfolg:** ab 4 *gewürfelten* Erfolgen (im Panel pro Wurf einstellbar, Standard 4); bei Waffen nur, wenn **Erprobt**.
 - **Kritischer Fehlschlag:** mindestens die Hälfte der Würfel zeigt eine 1. Treffen beide zu, werden beide Ergebnisse angezeigt.
 - **SG** = benötigte Erfolge (Standard 1). Positive Bonus-Erfolge zählen nur bei Gelingen, negative immer (Minimum 0).
@@ -98,6 +99,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 - Custom Roll Parsing: Template-String über `regeln.wurfTemplate`, `startRoll`, Auswertung mit `regeln.auswerten`, `finishRoll(rollId, computed)`.
 - Das Template **muss** berechnete Werte als `{{computed::feld}}` lesen, auch in Helfern: `rollGreater({values:'computed::erfolg 0'})`.
 - **R16:** Template-Klassen stehen ohne `sheet-` im Markup. Das CSS deckt `cva-X` **und** `sheet-cva-X` ab (Mixin `regel` in `_rolltemplate.scss`), weil unklar ist, ob Roll20 bei Templates präfixt.
+- **Würfel in Wurfreihenfolge (Platz-Technik):** Jeder Würfel hat einen Platz im Template: berechnetes Textfeld `w<i>` (Zeichen ⚀–⚅) und Zahlenfeld `k<i>` (0 normal, 1 Erfolg, 2 Eins bei kritischem Fehlschlag), beide per `finishRoll` gesetzt. Es gibt genau 30 Plätze (`regeln.WUERFEL_PLAETZE`, `regeln.wuerfelPlaetze`, befüllt in `_wuerfeln.js`, Pug-Schleife in `_rolltemplate.pug`, CSS in `_rolltemplate.scss`); Würfel 31 und folgende stehen als weißer Text in `w_rest`. Grund: Roll20 kann nur einen ganzen berechneten Wert einfärben, nicht einzelne Zeichen darin; darum ein Feld je Würfel. Der erste Würfel ist ausgefüllt (Farbfläche, dunkles Zeichen), die anderen sind Umrisse: Erfolg gold, Einsen nur bei kritischem Fehlschlag rot, sonst weiß. Bei fehlgeschlagener Auswertung sind die Felder mit `LEER_ZEICHEN`/`0` vorbelegt, damit Roll20 nicht „0“ zeigt.
 - Keine Zeichenfolge „eval“ und keine `/** … **/`-Kommentare in `cva.css` (Roll20 verwirft sonst Template-CSS) – per Test abgesichert.
 
 **Weitere getroffene Entscheidungen**

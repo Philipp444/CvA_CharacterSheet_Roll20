@@ -182,12 +182,21 @@ Siehe Abschnitt "Kampf-Tab (Task 12)" oben. Zusätzlich:
 
 - [x] **ERNEUT PRÜFEN (in der Team-Checkliste nicht bestanden bzw. offen):** **Design kommt an (Feedback 4):** Ursache (im Sandbox-Test eingegrenzt, Varianten A–J): Sobald das Bogen-CSS irgendwo eine eingebettete `data:`-URI enthält (Icons, Logo), übernimmt Roll20 nur den Schrift-Import in den Chat und verwirft alle Template-Regeln. Icons und Logo kommen jetzt als Dateien von GitHub, das CSS enthält kein `data:` mehr (außerdem rein ASCII, Haken per CSS gezeichnet). Prüfen: In der Console liefert `[...document.querySelectorAll('style')].some(s => s.textContent.includes('rolltemplate-cva'))` den Wert `true`. Jeder Wurf erscheint im Chat als dunkelblauer Kasten mit abgerundeten Ecken: Name groß und weiß, darunter (nur bei Einträgen mit eigener Fertigkeit) die Fertigkeit, Erfolge-Kasten mit weißem Rand (große Zahl, darunter "Erfolg"/"Erfolge"), Ergebnis-Kasten mit weißem Rand. Keine gelbe Inline-Roll-Box um die Erfolgszahl. Kommt nur Klartext an: im Chat per Rechtsklick "Untersuchen" prüfen, wie die Klassen heißen (`cva-roll…` oder `sheet-cva-roll…`, beide sind abgedeckt; `sheet-sheet-…` wäre ein Fehler) und ob in den Entwicklertools Regeln `.sheet-rolltemplate-cva .cva-roll` bzw. `.sheet-cva-roll` greifen, und melden.
 - [x] Je Ergebnis erscheint der passende Kasten: Erfolg, Fehlschlag, Ausgezeichneter Erfolg, Kritischer Fehlschlag (Doppelfall: beide). Optik gleicht den Figma-Frames `Roll-Template-*`.
-- [x] **Würfelsymbole (Feedback 4):** Unter dem Erfolge-Kasten stehen in einem umrandeten Kasten alle Würfel als Würfelzeichen (⚀–⚅), zuerst die Erfolgswürfel in Gold, dann die übrigen in Weiß (mit Prägung/Ausbildung/Sterbewert zählt die 5 als Erfolg und ist gold). Ohne Erfolgswürfel nur weiße Würfel, kein "0". Wurf mit 0 Würfeln: kein Würfelkasten. Die Zeichen sind gut lesbar groß (bei fehlender Systemschrift erscheinen Kästchen: bitte melden, mit Browser/Betriebssystem).
+- [ ] **Würfelsymbole (Feedback 4, Dezember geändert):** Unter dem Erfolge-Kasten stehen in einem umrandeten Kasten alle Würfel als Würfelzeichen (⚀–⚅) in der Reihenfolge, wie gewürfelt wurde (nicht sortiert). Der erste Würfel ist ausgefüllt (Fläche in seiner Farbe, dunkles Zeichen), die übrigen als Umriss. Erfolge sind gold (mit Prägung/Ausbildung/Sterbewert zählt die 5 als Erfolg); Einsen sind nur bei einem kritischen Fehlschlag rot, sonst weiß. Es gibt keine Trefferzonen-Auswertung. Wurf mit 0 Würfeln: kein Würfelkasten. Die Zeichen sind gut lesbar groß (bei fehlender Systemschrift erscheinen Kästchen: bitte melden, mit Browser/Betriebssystem).
 - [x] **Name nur einmal (Feedback 13):** Fertigkeitswurf (weißer oder goldener Würfel bei Athletik) zeigt "Athletik" nur als Namen, ohne zweite Zeile "Athletik". Waffe/Zauber zeigen weiterhin Name und darunter die Fertigkeit.
 - [x] Hover auf der Erfolgszahl zeigt die Einzelwürfel (Inline-Roll-Tooltip). Auf den Würfelsymbolen erscheint kein Tooltip.
 - [x] Optionale Zeilen: SG (ungleich 1), Schaden (bei GS und nur bei gelungener Probe; misslungen: keine Schadenszeile), Modifikatoren ("Name +1 Würfel"), Beschreibung, Kosten, Warnung "Ressource reicht nicht (MA)".
 - [x] **ERNEUT PRÜFEN (Entity-Escaping):** Sonderzeichen in Namen und Beschreibungen (`}}`, `]]`, `&`, `"`, `<`, `>`, Zeilenumbruch) zerstören das Template nicht (Entity-Escaping im Chat).
 - [x] Hinweis-Templates ("Eintrag nicht mehr vorhanden", "Nicht würfelbar", "Keine Verwendungen übrig") erscheinen ohne Würfel.
+
+## Trefferzonen-Würfel (Dezember)
+
+Regel im Team: Der erste W6 eines Angriffs bestimmt die Trefferzone und zählt ganz normal mit. Der Bogen zeigt ihn nur hervorgehoben (ausgefüllt), wertet die Zone aber nicht aus.
+
+- [ ] Die Würfel stehen in der Reihenfolge des Wurfs, nicht nach Erfolg sortiert (mehrere Würfe vergleichen: Erfolge und Nicht-Erfolge sind gemischt).
+- [ ] Der erste Würfel ist ausgefüllt (Fläche statt Umriss, dunkles Zeichen) und hat die passende Farbe: gold bei Erfolg, rot bei einer 1 im kritischen Fehlschlag, sonst weiß. Alle übrigen Würfel sind Umriss-Zeichen.
+- [ ] Rote Einsen erscheinen nur bei einem kritischen Fehlschlag (mindestens die Hälfte Einsen); ohne kritischen Fehlschlag sind Einsen weiß.
+- [ ] Ein Wurf mit mehr als 30 Würfeln (z. B. großer Zusatzwürfel-Wert im Panel) zeigt die Würfel 31 und folgende als weißen Text am Ende der Reihe; die ersten 30 sind normal gefärbt.
 
 ## Barrierefreiheit
 
