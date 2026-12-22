@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-12-22 (NSC-Bogen und Initiative-Modifikator umgesetzt, Roll20-Prüfung offen) · Branch `claude-test` (NSC-Commits noch nicht gepusht; Repo öffentlich: Bilder werden von dort geladen) · 457 automatische Tests grün
+Stand: 2026-12-22 (NSC-Bogen und Initiative-Modifikator umgesetzt, Roll20-Prüfung offen) · Branch `claude-test` (gepusht; Repo öffentlich: Bilder werden von dort geladen) · 457 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
