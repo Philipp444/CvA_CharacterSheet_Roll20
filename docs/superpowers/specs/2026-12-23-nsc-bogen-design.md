@@ -18,7 +18,7 @@ Spielleitungen sollen Nichtspielercharaktere (NSC) mit demselben Roll20-Bogen f�
 5. **Initiative** (NSC): frei eintragbares Textfeld, Standard „4“, Platz für bis zu drei höchstens zweistellige Zahlen mit Kommas („12, 34, 56“: höchstens 10 Zeichen). Keine Berechnung.
 
 ### Spieler-Bogen
-6. **Initiative-Modifikator:** Initiative = GW Reflexe + GW Wahrnehmung + Modifikator (Zahl, Standard 0), Feld beim Initiative-Kasten.
+6. **Initiative-Modifikator:** Initiative = GW Reflexe + GW Wahrnehmung + Modifikator (Zahl, Standard 0). Das Feld ist hinter einem **Zahnrad** am Initiative-Kasten versteckt (Team): Zahnrad anklicken blendet es ein, Technik wie die Zahnräder der Waffen (versteckter Spiegel, Schalter per Tastatur erreichbar, Fokusrahmen).
 
 ### Tabs im NSC-Modus
 7. Statt der sechs Spieler-Tabs gibt es zwei: **Aktionen** und **Beschreibung**.
@@ -38,7 +38,7 @@ Spielleitungen sollen Nichtspielercharaktere (NSC) mit demselben Roll20-Bogen f�
 13. Angriffe mit GS zeigen bei Gelingen den Schaden-Kasten (wie Waffen/Zauber). Ein Angriff gilt als **erprobt** (ausgezeichneter Erfolg möglich).
 14. Das Panel bietet beim NSC **keine** Modifikator-Kandidaten aus Talenten, Gaben, Kulturmerkmal oder magischen Gegenständen an (diese Daten gehören zum Spieler-Modus); die freien Felder (Zusatzwürfel, Bonus-Erfolge, Schadensbonus, SG, Ausgezeichnet ab) bleiben.
 15. Chat-Name: Stufe-Wurf „Stufe <n>“, Merkmal und Angriff mit ihrem Namen (leer: „Merkmal“ bzw. „Angriff“).
-16. NSC-Würfe sind wie Spielerwürfe öffentlich im Chat (kein Flüstern an die Spielleitung; nicht angefragt).
+16. **Flüstern (Team):** Haken „Würfe an die Spielleitung flüstern“, Standard **aus**, sichtbar im NSC-Modus beim Schalter. Angehakt gehen alle Würfe und Hinweise (z. B. „Nicht würfelbar“) aus diesem Bogen im NSC-Modus per `/w gm` nur an die Spielleitung; aus: öffentlich wie beim Spieler. Im Spieler-Modus wirkt der Haken nicht (Spieler-Bogen bleibt unverändert).
 17. Technisch: Der Wurfablauf und die Panel-Vorschau liefern heute 0 Würfel, wenn keine Fertigkeit gesetzt ist (`source/js/_wuerfeln.js`, `source/js/_panel.js`); NSC-Würfe tragen ihre Würfelzahl selbst und brauchen diese Bedingung angepasst (ohne den Spieler-Fall „Keine Fertigkeit gewählt“ zu ändern).
 
 ## Startwerte (Option B)
