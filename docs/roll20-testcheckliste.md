@@ -229,9 +229,9 @@ Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); 
 
 ## Feedback-Runde 3
 
-- [ ] **Rast-Knopf:** Der Knopf sitzt mittig und exakt in seinem Feld (kein Überstand).
-- [ ] **Rüstungs-Pfeil:** In einer Rüstungszeile steht der Pfeil am Zeilenende, ist per Tab das Element direkt nach "Kategorie" (vor den Beschreibungsfeldern); Leertaste klappt auf und zu; der Zustand bleibt nach Neuladen. Verbrauchsgegenstände sind unverändert.
-- [ ] **Standardzauber-Kopf:** Die Kopfzeile zeigt kein Zahnrad mehr.
-- [ ] **Waffen-Spalte "Merkmale":** In Ausrüstung und Kampf-Tab heißt die Spalte "Merkmale" (vorher "Modifikatoren"); bereits gespeicherte Einträge bleiben erhalten.
-- [ ] **Neue Waffe ist erprobt:** "Erprobt" ist bei neuer Waffe angehakt (auch bei nie gespeicherten bestehenden Waffen); bewusst abgehakte bleiben abgehakt.
-- [ ] **Chat: Schaden-Kasten:** Bei gelungener Waffenprobe mit GS steht ein Kasten "Schaden" rechts neben dem Erfolge-Kasten (gleicher Stil), die Zeile "Schaden: X" entfällt; ohne GS oder bei Misserfolg erscheint nur der Erfolge-Kasten.
+- [x] **Rast-Knopf:** Der Knopf sitzt mittig und exakt in seinem Feld (kein Überstand).
+- [x] **Rüstungs-Pfeil:** In einer Rüstungszeile steht der Pfeil am Zeilenende, ist per Tab das Element direkt nach "Kategorie" (vor den Beschreibungsfeldern); Leertaste klappt auf und zu; der Zustand bleibt nach Neuladen. Verbrauchsgegenstände sind unverändert.
+- [x] **Standardzauber-Kopf:** Die Kopfzeile zeigt kein Zahnrad mehr.
+- [x] **Waffen-Spalte "Merkmale":** In Ausrüstung und Kampf-Tab heißt die Spalte "Merkmale" (vorher "Modifikatoren"); bereits gespeicherte Einträge bleiben erhalten.
+- [x] **Neue Waffe ist erprobt:** "Erprobt" ist bei neuer Waffe angehakt (auch bei nie gespeicherten bestehenden Waffen); bewusst abgehakte bleiben abgehakt.
+- [x] **Chat: Schaden-Kasten:** Bei gelungener Waffenprobe mit GS steht ein Kasten "Schaden" rechts neben dem Erfolge-Kasten (gleicher Stil), die Zeile "Schaden: X" entfällt; ohne GS oder bei Misserfolg erscheint nur der Erfolge-Kasten.
