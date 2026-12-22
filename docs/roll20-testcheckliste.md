@@ -247,3 +247,24 @@ Diese Punkte weichen absichtlich vom Entwurf ab (Spec bzw. technische Gründe); 
 - [x] **Waffen-Spalte "Merkmale":** In Ausrüstung und Kampf-Tab heißt die Spalte "Merkmale" (vorher "Modifikatoren"); bereits gespeicherte Einträge bleiben erhalten.
 - [x] **Neue Waffe ist erprobt:** "Erprobt" ist bei neuer Waffe angehakt (auch bei nie gespeicherten bestehenden Waffen); bewusst abgehakte bleiben abgehakt.
 - [x] **Chat: Schaden-Kasten:** Bei gelungener Waffenprobe mit GS steht ein Kasten "Schaden" rechts neben dem Erfolge-Kasten (gleicher Stil), die Zeile "Schaden: X" entfällt; ohne GS oder bei Misserfolg erscheint nur der Erfolge-Kasten.
+
+## NSC-Bogen
+
+Schalter **Spieler / NSC** im Kopf bei AP/CP. Am besten mit einem bestehenden Charakter und einem neuen NSC prüfen.
+
+- [ ] **Bestehender Charakter:** Öffnet im Spieler-Modus, alle Werte und Tabs wie vorher.
+- [ ] **Umschalten:** Spieler → NSC → Spieler, auch nach Schließen und erneutem Öffnen: Der gewählte Modus bleibt, alle Werte beider Modi bleiben erhalten. Der Schalter ist per Tastatur bedienbar.
+- [ ] **NSC-Kopf:** Sichtbar sind Name, LP, AP, VW, Initiative, Größe, Art, Stufe (Standard 1) und der Flüster-Haken. Nicht sichtbar sind ST/FO/MA/MY, Verletzungen, Rüstungstabelle, Rast, CP, Kapitel, EP, Spezies, Beruf, Kultur. Nichts überlappt (Fenster 900, 1280 und maximiert).
+- [ ] **NSC-Initiative:** Freies Textfeld, Standard "4"; "12, 34, 56" passt vollständig und bleibt gespeichert.
+- [ ] **Tabs:** Nur "Aktionen" (beim ersten Öffnen aktiv) und "Beschreibung" (ein großes Textfeld); der Text bleibt gespeichert.
+- [ ] **Stufe-Wurf:** Die Zeile "Stufe <n>" folgt dem Feld im Kopf; weißer und goldener Würfel würfeln so viele Würfel wie die Stufe (leer oder 0: 1 Würfel).
+- [ ] **Merkmale, Startwert:** Neue Zeile, Name eintragen: Würfel werden auf Stufe + 3 gesetzt. Würfeln vor dem ersten Eintrag nimmt ebenfalls Stufe + 3. Chat zeigt den Namen (leer: "Merkmal").
+- [ ] **Angriffe, Startwert:** Neue Karte: Würfel = Stufe + 3, bei Stufe 1 aber 5. Mit GS zeigt ein gelungener Angriff den Schaden-Kasten; "Ausgezeichneter Erfolg" ist möglich.
+- [ ] **Startwerte bleiben:** Spätere Änderung der Stufe ändert gesetzte Würfelzahlen nicht; selbst eingetragene Werte (auch 0) bleiben.
+- [ ] **Text-Merkmale:** Zeilen mit Name und Text (z. B. Schadensresistenzen) anlegen und löschen; kein Würfelknopf.
+- [ ] **Trefferzonen:** "Anzahl" 1 bis 6 zeigt genau so viele Zeilen (Standard 4, ungültige Werte wie 0 oder 9 zeigen 4); Zeilen 1–4 sind mit Beine 1, Arme 2-3, Torso 4-5, Kopf 6 vorbelegt. Ausgeblendete Zeilen behalten ihren Inhalt.
+- [ ] **Zustände:** Unten im Tab "Aktionen"; derselbe Text steht im Spieler-Modus im Kampf-Tab.
+- [ ] **5 zählt nie:** Bei NSC-Würfen sind nur Sechsen Erfolge; der erste Würfel ist wie beim Spieler rosa bzw. lila.
+- [ ] **Panel (goldener Würfel):** Keine Boni aus Talenten, Gaben, Kulturmerkmal oder magischen Gegenständen; die freien Felder (Zusatzwürfel, Bonus-Erfolge, Schadensbonus, SG, Ausgezeichnet ab) wirken.
+- [ ] **Flüstern:** Standard aus (Würfe öffentlich). Angehakt gehen alle Würfe und Hinweise im NSC-Modus nur an die Spielleitung (auch aus Sicht eines Spieler-Kontos prüfen), samt Würfelfarben und Kästen. Zurück im Spieler-Modus ist wieder alles öffentlich, obwohl der Haken gesetzt bleibt.
+- [ ] **Spieler: Initiative-Modifikator:** Das Zahnrad am Initiative-Kasten blendet das Feld "Mod" ein und aus (auch per Tastatur); Initiative = GW Reflexe + GW Wahrnehmung + Mod, auch mit negativem Mod; der Wert bleibt gespeichert.

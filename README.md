@@ -3,6 +3,9 @@
 Roll20-Charakterbogen für "Chroniken von Arvenis", gebaut mit dem
 [K-Scaffold](https://kurohyou-studios.github.io/k-scaffold/) (Pug + SCSS + Sheetworker-JS).
 
+Der Bogen hat einen Schalter **Spieler / NSC** (im Kopf bei AP/CP): Der NSC-Modus zeigt einen verschlankten Bogen
+mit Stufe, Merkmalen, Angriffen und Trefferzonen; Umschalten ändert keine Daten.
+
 ## Entwickler-Anleitung
 
 1. Node.js 22.22 oder neuer (bzw. 24.15+) installieren (Vorgabe von jsdom 31 / vitest 5, siehe `engines` in `package.json`; Node 23 und 25 werden nicht unterstützt).

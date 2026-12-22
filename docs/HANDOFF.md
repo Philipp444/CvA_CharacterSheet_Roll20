@@ -1,6 +1,6 @@
 # Handoff: CvA Roll20-Charakterbogen
 
-Stand: 2026-12-22 (Trefferzonen-Würfel und Würfelfarben im Chat umgesetzt, Roll20-Prüfung offen; Feedback-Runde 3 umgesetzt) · Branch `claude-test` (gepusht, Repo öffentlich: Bilder werden von dort geladen) · 404 automatische Tests grün
+Stand: 2026-12-23 (NSC-Bogen und Initiative-Modifikator umgesetzt, Roll20-Prüfung offen) · Branch `claude-test` (NSC-Commits noch nicht gepusht; Repo öffentlich: Bilder werden von dort geladen) · 456 automatische Tests grün
 
 Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftrag, Arbeitsweise, Projektstand, Stolperfallen und das Team-Feedback (Runde 2, umgesetzt) am Ende.
 
@@ -8,7 +8,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 
 ## 1. Auftrag und Arbeitsweise (verbindlich)
 
-- **Nächste Aufgabe:** Das Team prüft die Punkte "Feedback-Runde 3" und den Abschnitt "Trefferzonen-Würfel (Dezember)" der Checkliste in Roll20 (Runde 3 ist umgesetzt); danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
+- **Nächste Aufgabe:** Das Team prüft den Abschnitt "NSC-Bogen" der Checkliste in Roll20 (inkl. Initiative-Modifikator beim Spieler; offen ist außerdem der Punkt "Würfelsymbole" unter "Roll-Template"); danach kommt neues Feedback (Runde 2 ist umgesetzt, Abschnitt 8 dient nur als Nachweis).
 - **Nutze das superpowers-Plugin** und arbeite mit **Subagents**:
   1. `superpowers:brainstorming` – Feedback verstehen, bei Unklarheiten **das Team fragen** (eine Frage nach der anderen bzw. gebündelt per Auswahlfragen), Annahmen ausdrücklich nennen.
   2. `superpowers:writing-plans` – Plan nach `docs/superpowers/plans/YYYY-MM-DD-feedback-runde-2.md`.
@@ -32,7 +32,7 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 - **Ausgezeichneter Erfolg:** ab 4 *gewürfelten* Erfolgen (im Panel pro Wurf einstellbar, Standard 4); bei Waffen nur, wenn **Erprobt**.
 - **Kritischer Fehlschlag:** mindestens die Hälfte der Würfel zeigt eine 1. Treffen beide zu, werden beide Ergebnisse angezeigt.
 - **SG** = benötigte Erfolge (Standard 1). Positive Bonus-Erfolge zählen nur bei Gelingen, negative immer (Minimum 0).
-- **Initiative** = GW Reflexe + GW Wahrnehmung. **Traglast** = GW Athletik + GW Zähigkeit + 4.
+- **Initiative** = GW Reflexe + GW Wahrnehmung + Modifikator (`initiative_mod`, Standard 0; das Feld liegt hinter einem Zahnrad im Initiative-Kasten). **Traglast** = GW Athletik + GW Zähigkeit + 4.
 - Begriffe (GS = Grundschaden, VW, RP, AP, CP …): Glossar-Zusammenfassung in der Spec, Abschnitt 5.
 
 **Bogen:** Kopfbereich (Ressourcen ST/FO/LP/MA/MY, Verletzungen, Rüstungstabelle, Rast, Initiative, Bio-Daten, AP/CP mit einstellbarem Maximum) + Tabs **Fertigkeiten, Kampf, Ausrüstung, Gaben, Talente, Bio**.
@@ -43,6 +43,14 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 - **Talente:** frei hinzufügbare Talentbäume als Unter-Tabs, je 5 Grade mit fester Slotzahl (4/4/4/4/2, Grad 3 nur Passiv).
 - **Ressourcenkosten** (ST/FO/MA/MY) werden automatisch abgezogen, RP nur über das Panel.
 
+**NSC-Modus** (Spec `2026-12-23-nsc-bogen-design.md`): Derselbe Bogen hat im Kopf bei AP/CP den Schalter **Spieler / NSC** (Standard Spieler, auch für nie gesetztes `bogen_typ`). Umschalten blendet nur um, die Daten beider Modi bleiben.
+
+- **Kopf:** Name, LP, AP, VW (eigener Kasten, dasselbe Attribut `vw`), Initiative als freies Textfeld (Standard "4", höchstens 10 Zeichen, z. B. "12, 34, 56"), Größe, Art, Stufe (Standard 1) und der Haken "Würfe an die Spielleitung flüstern" (Standard aus). Ausgeblendet: ST/FO/MA/MY, Verletzungen, Rüstungstabelle, Rast, CP, Kapitel, EP, Spezies/Beruf/Kultur, die sechs Spieler-Tabs.
+- **Tab Aktionen:** links Stufe-Wurf, Merkmale (Name, Würfel), Text-Merkmale (Name, Text, kein Wurf); rechts Angriffe (Karten: Name, AP, GS, RW, Schadensart, Würfel, Beschreibung) und Trefferzonen (Anzahl 1–6, Standard 4; Wurf, Zone, SR, Krit-Effekt; Zeilen 1–4 vorbelegt mit Beine 1, Arme 2-3, Torso 4-5, Kopf 6); darunter Zustände (dasselbe Feld wie im Kampf-Tab).
+- **Tab Beschreibung:** ein Textfeld.
+- **Startwerte** (nur Startwerte, keine laufende Berechnung): Merkmal Stufe + 3, Angriff Stufe + 3, bei Stufe 1 aber 5. Spätere Stufenänderungen ändern gesetzte Würfelzahlen nicht. Stufe leer/0/negativ gilt als 1.
+- **Würfeln:** gleicher Ablauf inkl. Trefferzonen-Würfel; die 5 zählt nie; Angriffe gelten als erprobt und zeigen mit GS den Schaden-Kasten; das Panel bietet nur die freien Felder, keine Boni aus Talenten, Gaben, Kulturmerkmal oder Gegenständen.
+
 ---
 
 ## 3. Wo was im Repo liegt
@@ -52,15 +60,16 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 | `docs/superpowers/specs/2026-11-20-cva-charakterbogen-design.md` | Ursprüngliche Spec (Regeln, Aufbau aller Tabs, Barrierefreiheit). Bindende Grundlage. |
 | `docs/superpowers/plans/2026-11-20-cva-charakterbogen.md` | Erster Umsetzungsplan (14 Tasks), Global Constraints, Bezeichner-Konventionen. |
 | `docs/superpowers/plans/2026-11-22-feedback-runde-1.md` | Feedback-Runde 1: Team-Entscheidungen und Annahmen. |
+| `docs/superpowers/specs/2026-12-23-nsc-bogen-design.md`, `docs/superpowers/plans/2026-12-23-nsc-bogen.md` | NSC-Bogen: Design (Team-Anforderungen) und Umsetzungsplan. |
 | `docs/roll20-testcheckliste.md` | Manuelle Roll20-Checkliste, vom Team ausgefüllt (Stand Runde 2), inkl. „Bewusste Abweichungen vom Figma“. |
 | `Planung/Feedback_Claude1.txt` | Rohes Feedback Runde 1. `Planung/NotizenBesprechung.txt`: frühe Besprechungsnotizen. |
 | `docs/design/*.png` | Alle Figma-Frames als PNG (Entwurf, Tabs, Roll-Templates, Designdokument). |
 | `README.md` | Entwickler-Anleitung (Node, `npm ci`, Build, Tests), Upload zu Roll20. |
 | `source/cva.pug`, `source/cva.scss` | Einstiegsdateien (K-Scaffold). |
-| `source/pug/_*.pug` | Partials je Bereich: `_kopf`, `_fertigkeiten`, `_kampf`, `_zustaende`, `_ausruestung`, `_gaben`, `_talente`, `_bio`, `_panel`, `_picker`, `_rolltemplate`, `_mixins` (eigene Mixins: Würfelknöpfe, Favoritstern, Buff-/Kostenfelder, Fertigkeitsauswahl …). |
-| `source/scss/_*.scss` | Styles je Bereich; `_basis` (Grundstil, Checkbox-Variablen, Roll20-`editmode`-Regel), `_felder` (Textfeld-Unterlinie), `_ikonen` (Icons als Hintergrundbilder aus `build/images/`), `_rolltemplate` (Chat). |
+| `source/pug/_*.pug` | Partials je Bereich: `_kopf`, `_fertigkeiten`, `_kampf`, `_zustaende`, `_ausruestung`, `_gaben`, `_talente`, `_bio`, `_nsc` (Tabs des NSC-Modus), `_panel`, `_picker`, `_rolltemplate`, `_mixins` (eigene Mixins: Würfelknöpfe, Favoritstern, Buff-/Kostenfelder, Fertigkeitsauswahl …). |
+| `source/scss/_*.scss` | Styles je Bereich; `_basis` (Grundstil, Checkbox-Variablen, Roll20-`editmode`-Regel), `_felder` (Textfeld-Unterlinie), `_ikonen` (Icons als Hintergrundbilder aus `build/images/`), `_nsc` (Umschalten Spieler/NSC und Layout des NSC-Tabs), `_rolltemplate` (Chat). |
 | `source/js/regeln.cjs`, `daten.cjs` | **Reine, getestete Regel- und Datenfunktionen** (Würfelauswertung, Kosten, Favoriten-Soll, Modifikator-Kandidaten, Template-Bau …). Laufen im Sheetworker als Globals und in Node für Tests. |
-| `source/js/_*.js` | Sheetworker: `_berechnungen` (GW/W/Initiative/Traglast/Kapitel, Opener), `_wuerfeln` (Wurfablauf), `_panel`, `_picker`, `_favoriten` (Spiegel-Sync), `_talente`, `_rast`. |
+| `source/js/_*.js` | Sheetworker: `_berechnungen` (GW/W/Initiative/Traglast/Kapitel, Opener), `_wuerfeln` (Wurfablauf), `_panel`, `_picker`, `_favoriten` (Spiegel-Sync), `_talente`, `_rast`, `_nsc` (Startwerte, Flüster-Präfix). |
 | `source/assets/` | SVG-Icons und Logo (aus Figma exportiert), Quelle für `build/images/` (`scripts/bilder.mjs`). |
 | `k.config.mjs` | K-Scaffold-Build: Pug-Locals (`daten`), Sass-Importer für die Bildadressen (`cva-ikonen`, `cva-bilder`) aus `scripts/bilder.mjs`. |
 | `scripts/sheet-json-bereinigen.mjs` | Postbuild: entfernt `preview` aus `build/sheet.json`. |
@@ -86,6 +95,13 @@ Dieses Dokument ist der Einstieg für den nächsten Agenten. Es beschreibt Auftr
 - **Proxy-Zuweisung** reiht die `affects` des Ziels ein, aber **nicht** dessen `triggeredFuncs`/`calculation`. `triggeredFuncs` laufen **vor** der eigenen `calculation`.
 - **Checkbox-Grundstil von K-Scaffold** nutzt CSS-Variablen (`--checkedBackColor` …), die jetzt in `_basis.scss` definiert sind. `--checkboxWidth/Height` bewusst **nicht** definieren, sonst bekommen die unsichtbaren Overlay-Checkboxen über Icons eine falsche Größe.
 - **Roll20 „Modify“-Modus:** `.repcontainer.editmode` – Regel in `_basis.scss` sorgt dafür, dass keine eigenen Elemente den Löschknopf verdecken.
+
+**NSC-Modus**
+
+- **Umschalten nur per CSS:** Der versteckte Spiegel `.bogen-typ-wert` (Attribut `bogen_typ`) steht als erstes Kind in `div.cva`; `.spieler-nur` / `.nsc-nur` werden per Geschwister-Selektor ausgeblendet (`scss/_nsc.scss`). Kein Sheetworker reagiert auf den Schalter. Nur der Wert `nsc` schaltet um. `vw` und `zustaende` kommen bewusst doppelt im Markup vor.
+- **`wuerfelFest` in den WurfDaten:** NSC-Würfe (Stufe `nsc:stufe`, Merkmal, Angriff) tragen ihre Würfelzahl selbst. Ohne dieses Kennzeichen liefern Wurfablauf und Panel-Vorschau ohne Fertigkeit 0 Würfel; das Panel merkt es sich in `panel_wuerfel_fest`.
+- **Startwert-Trigger:** Roll20 meldet das Anlegen einer Zeile nicht. `nscStartwert` (`js/_nsc.js`, `triggeredFuncs` an allen Feldern der Merkmal- und Angriffszeilen außer `wuerfel`) setzt den Startwert beim ersten geänderten Feld, solange `wuerfel` leer ist; wird vorher gewürfelt, gilt der Startwert der aktuellen Stufe (`regeln.nscWuerfel`). Eine eingetragene 0 bleibt 0 Würfel. Die `wuerfel`-Felder haben `value:''`, sonst wäre leer nicht von 0 zu unterscheiden.
+- **Flüster-Präfix:** `regeln.chatPraefix` liefert `/w gm ` nur im NSC-Modus mit Haken. Es steht vor jedem `startRoll` des Bogens (auch Hinweise wie "Nicht würfelbar"); neue `startRoll`-Aufrufe müssen es ebenfalls voranstellen. Im Spieler-Modus wirkt der Haken nicht.
 
 **Bilder und CSS**
 
