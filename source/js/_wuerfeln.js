@@ -143,9 +143,14 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
   const { rollId, results } = await startRoll(template);
   const ergebnis = { erfolge: 0, fehlschlag: 0, erfolg: 0, ausgezeichnet: 0, kritfehlschlag: 0 };
   if (regeln.gsGesetzt(daten_.gs)) ergebnis.schaden = 0;
-  // Wuerfelsymbole (Feedback 4) nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate).
-  // Vorbelegung vor dem try: scheitert die Auswertung, zeigt der Wuerfelkasten nichts statt der Platzhalter "0 0".
-  if (anzahl > 0) Object.assign(ergebnis, { wuerfel_erfolg: regeln.LEER_ZEICHEN, wuerfel_rest: regeln.LEER_ZEICHEN });
+  // Wuerfelplaetze nur, wenn das Template Platzhalter hat (mindestens ein Wuerfel, regeln.wurfTemplate): je Platz
+  // w<i> (Zeichen) und k<i> (Art), ab 31 Wuerfeln w_rest. Roll20 faerbt nur ganze computed-Werte, darum ein Feld je Wuerfel.
+  // Vorbelegung vor dem try: scheitert die Auswertung, zeigt der Wuerfelkasten nichts statt der Platzhalter "0".
+  const plaetzeAnzahl = Math.min(anzahl, regeln.WUERFEL_PLAETZE);
+  if (anzahl > 0) {
+    for (let i = 1; i <= plaetzeAnzahl; i++) Object.assign(ergebnis, { [`w${i}`]: regeln.LEER_ZEICHEN, [`k${i}`]: 0 });
+    if (anzahl > regeln.WUERFEL_PLAETZE) ergebnis.w_rest = regeln.LEER_ZEICHEN;
+  }
   try {
     const wuerfel = (((results || {}).erfolge || {}).dice) || [];
     // Erfolg-Mods einzeln uebergeben: negative gelten immer, positive nur bei gewuerfeltem Gelingen (Ruling R12)
@@ -157,11 +162,15 @@ const wurfAusfuehren = async (daten_, optionen, attributes) => {
       ausgezeichnetAb: opt.ausgezeichnetAb,
     });
     Object.assign(ergebnis, regeln.ergebnisFlags(e), { erfolge: e.gesamtErfolge });
-    // Leere Gruppe: LEER_ZEICHEN statt '', damit Roll20 nicht den Platzhalterwert 0 zeigt.
+    // Der erste Wuerfel ist die Trefferzone (Regel des Teams); Einsen nur bei kritischem Fehlschlag rot (Art 2).
+    // Nicht belegte Plaetze behalten die Vorbelegung (LEER_ZEICHEN, 0), damit Roll20 nicht "0" zeigt.
     if (anzahl > 0) {
-      const symbole = regeln.wuerfelSymbole(wuerfel, !!daten_.fuenfZaehlt);
-      ergebnis.wuerfel_erfolg = symbole.erfolg || regeln.LEER_ZEICHEN;
-      ergebnis.wuerfel_rest = symbole.rest || regeln.LEER_ZEICHEN;
+      const w = regeln.wuerfelPlaetze(wuerfel, !!daten_.fuenfZaehlt, !!e.kritFehlschlag);
+      w.plaetze.slice(0, plaetzeAnzahl).forEach((p, i) => {
+        ergebnis[`w${i + 1}`] = p.zeichen;
+        ergebnis[`k${i + 1}`] = p.art;
+      });
+      if (anzahl > regeln.WUERFEL_PLAETZE) ergebnis.w_rest = w.rest || regeln.LEER_ZEICHEN;
     }
     if ('schaden' in ergebnis) {
       const schaden = regeln.schaden(daten_.gs, e, mods.schaden + regeln.zahl(opt.extraSchaden));

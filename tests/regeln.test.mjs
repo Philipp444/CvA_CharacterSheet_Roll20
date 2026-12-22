@@ -1092,31 +1092,62 @@ describe('gwSoll / wFelderSoll (Feedback 9)', () => {
 });
 
 // Feedback 4 und 13 (Task 3): Wuerfelsymbole im Chat, Fertigkeitsname nur einmal
-describe('wuerfelSymbole', () => {
-  const { wuerfelSymbole } = regeln;
-  test('LEER_ZEICHEN ist ein Null-Breite-Leerzeichen (Platzhalter für leere Gruppen)', () => {
-    expect(regeln.LEER_ZEICHEN).toBe('\u200b');
+describe('wuerfelPlaetze', () => {
+  const { wuerfelPlaetze } = regeln;
+  const zeichen = (r) => r.plaetze.map((p) => p.zeichen);
+  const arten = (r) => r.plaetze.map((p) => p.art);
+  test('LEER_ZEICHEN ist ein Null-Breite-Leerzeichen (Platzhalter für leere Felder)', () => {
+    expect(regeln.LEER_ZEICHEN).toBe('​');
   });
-  test('Erfolgswürfel und übrige Würfel getrennt, absteigend', () => {
-    expect(wuerfelSymbole([1, 6, 3, 5], true)).toEqual({ erfolg: '⚅ ⚄', rest: '⚂ ⚀' });
-    expect(wuerfelSymbole([1, 6, 3, 5], false)).toEqual({ erfolg: '⚅', rest: '⚄ ⚂ ⚀' });
+  test('WUERFEL_PLAETZE ist 30', () => {
+    expect(regeln.WUERFEL_PLAETZE).toBe(30);
   });
-  test('alle sechs Augenzahlen', () => {
-    expect(wuerfelSymbole([2, 4, 1, 3], false)).toEqual({ erfolg: '', rest: '⚃ ⚂ ⚁ ⚀' });
+  test('Wurfreihenfolge bleibt, nur Erfolge (6) haben Art 1', () => {
+    const r = wuerfelPlaetze([3, 6, 1, 5, 2], false, false);
+    expect(zeichen(r)).toEqual(['⚂', '⚅', '⚀', '⚄', '⚁']);
+    expect(arten(r)).toEqual([0, 1, 0, 0, 0]);
+    expect(r.rest).toBe('');
   });
-  test('leer und ungültige Werte', () => {
-    expect(wuerfelSymbole([], false)).toEqual({ erfolg: '', rest: '' });
-    expect(wuerfelSymbole(undefined)).toEqual({ erfolg: '', rest: '' });
-    expect(wuerfelSymbole([0, 7, 'x', 6], false)).toEqual({ erfolg: '⚅', rest: '' });
+  test('Prägung: 5 zählt als Erfolg; Einsen bei kritischem Fehlschlag Art 2', () => {
+    expect(arten(wuerfelPlaetze([5, 1, 1], true, true))).toEqual([1, 2, 2]);
+  });
+  test('ohne kritischen Fehlschlag nie rot', () => {
+    expect(arten(wuerfelPlaetze([1, 1, 6], false, false))).toEqual([0, 0, 1]);
+  });
+  test('ungültige Werte fallen weg', () => {
+    const r = wuerfelPlaetze([0, 7, 'x', 2.5, 4], false, false);
+    expect(zeichen(r)).toEqual(['⚃']);
+  });
+  test('leer und undefined', () => {
+    expect(wuerfelPlaetze([], false, false)).toEqual({ plaetze: [], rest: '' });
+    expect(wuerfelPlaetze(undefined)).toEqual({ plaetze: [], rest: '' });
+  });
+  test('über 30 Würfel: Rest als Text', () => {
+    const r = wuerfelPlaetze(Array(33).fill(6), false, false);
+    expect(r.plaetze).toHaveLength(30);
+    expect(r.rest).toBe('⚅ ⚅ ⚅');
   });
 });
 
-describe('wurfTemplate: Würfelsymbole und Name nur einmal', () => {
+describe('wurfTemplate: Würfelplätze', () => {
   const { wurfTemplate } = regeln;
   const basis = { name: 'Großschwert', fertigkeitKey: 'athletik', fertigkeitName: 'Athletik', gs: null };
-  test('Platzhalter für die Würfelsymbole nur bei Würfeln', () => {
-    expect(wurfTemplate(basis, {}, 3)).toContain('{{wuerfel_erfolg=[[0]]}} {{wuerfel_rest=[[0]]}}');
-    expect(wurfTemplate(basis, {}, 0)).not.toContain('wuerfel_');
+  test('je Würfel ein Platz w<i>/k<i>', () => {
+    const s = wurfTemplate(basis, {}, 2);
+    expect(s).toContain('{{w1=[[0]]}} {{k1=[[0]]}}');
+    expect(s).toContain('{{w2=[[0]]}} {{k2=[[0]]}}');
+    expect(s).not.toContain('{{w3=');
+    expect(s).not.toContain('w_rest');
+    expect(s).not.toContain('wuerfel_erfolg');
+  });
+  test('ohne Würfel keine Plätze', () => {
+    expect(wurfTemplate(basis, {}, 0)).not.toContain('{{w1=');
+  });
+  test('31 Würfel: 30 Plätze plus w_rest', () => {
+    const s = wurfTemplate(basis, {}, 31);
+    expect(s).toContain('{{k30=[[0]]}}');
+    expect(s).not.toContain('w31');
+    expect(s).toContain('{{w_rest=[[0]]}}');
   });
   test('Fertigkeitswurf: keine Fertigkeitszeile (Name = Fertigkeit)', () => {
     const s = wurfTemplate({ ...basis, quelle: 'fertigkeit:athletik', name: 'Athletik' }, {}, 2);
